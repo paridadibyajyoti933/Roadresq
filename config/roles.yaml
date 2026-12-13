@@ -1,0 +1,7 @@
+roles: [operator, responder, hospital, admin]
+# admin may do everything; listed here for the UI role switcher
+demo_users:
+  - {username: operator1, role: operator, display_name: "Operator (demo)"}
+  - {username: admin1, role: admin, display_name: "Admin (demo)"}
+  - {username: responder1, role: responder, display_name: "Responder, any unit (demo)"}
+  - {username: hospital1, role: hospital, display_name: "Hospital desk, any facility (demo)"}

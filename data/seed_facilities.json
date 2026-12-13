@@ -1,0 +1,13 @@
+{
+  "_note": "Names are from public listings; coordinates are APPROXIMATE and UNVERIFIED. capability_tags and scheme_designated are SYNTHETIC demo values, NOT real hospital capability, bed or scheme data.",
+  "facilities": [
+    {"code": "F-AIIMS", "name": "AIIMS Bhubaneswar (name: public listing, unverified)", "lat": 20.2310, "lon": 85.7770, "capability_tags": ["TRAUMA_CENTRE", "NEURO", "BLOOD_BANK", "ICU"], "scheme_designated": true},
+    {"code": "F-SCB", "name": "SCB Medical College & Hospital, Cuttack (name: public listing, unverified)", "lat": 20.4740, "lon": 85.8930, "capability_tags": ["TRAUMA_CENTRE", "NEURO", "BLOOD_BANK", "ICU"], "scheme_designated": true},
+    {"code": "F-CAPITAL", "name": "Capital Hospital, Bhubaneswar (name: public listing, unverified)", "lat": 20.2660, "lon": 85.8235, "capability_tags": ["TRAUMA_CENTRE", "BLOOD_BANK", "ICU"], "scheme_designated": true},
+    {"code": "F-KIMS", "name": "KIMS Hospital, Bhubaneswar (name: public listing, unverified)", "lat": 20.3535, "lon": 85.8135, "capability_tags": ["TRAUMA_CENTRE", "NEURO", "ICU"], "scheme_designated": false},
+    {"code": "F-SUM", "name": "SUM Hospital, Bhubaneswar (name: public listing, unverified)", "lat": 20.2840, "lon": 85.7720, "capability_tags": ["NEURO", "BLOOD_BANK", "ICU"], "scheme_designated": true},
+    {"code": "F-HITECH", "name": "Hi-Tech Medical College & Hospital, Bhubaneswar (name: public listing, unverified)", "lat": 20.3240, "lon": 85.8590, "capability_tags": ["ICU"], "scheme_designated": false},
+    {"code": "F-CTC-DHH", "name": "District Headquarters Hospital, Cuttack (name: public listing, unverified)", "lat": 20.4630, "lon": 85.8835, "capability_tags": ["BLOOD_BANK"], "scheme_designated": true},
+    {"code": "F-CHC-PHUL", "name": "Community Health Centre, Phulnakhara (SYNTHETIC sample)", "lat": 20.3920, "lon": 85.8990, "capability_tags": [], "scheme_designated": false}
+  ]
+}

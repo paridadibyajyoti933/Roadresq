@@ -1,0 +1,64 @@
+"""RoadResQ 2.0 API. SIMULATED DEMO: no real services are integrated or dispatched."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+
+from app import errors
+from app.api import auth, incidents, stream
+from app.config import settings
+from app.db import init_db
+from app.services import closure  # noqa: F401  (registers the CLOSED guard)
+from app.services import metrics
+from app.services.bus import bus
+
+logging.basicConfig(level=logging.INFO, format='{"t":"%(asctime)s","lvl":"%(levelname)s","log":"%(name)s","msg":"%(message)s"}')
+log = logging.getLogger("roadresq")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    bus.bind_loop(asyncio.get_running_loop())
+    tasks = []
+    if settings.start_workers:
+        from app.workers import runner
+        tasks = runner.start_all()
+    log.info("startup complete; workers=%d", len(tasks))
+    yield
+    for t in tasks:
+        t.cancel()
+
+
+app = FastAPI(title="RoadResQ 2.0 API (SIMULATED DEMO)", version="2.0.0", lifespan=lifespan,
+              description="Coordination layer prototype. All external systems are SIMULATED adapters. "
+                          "Synthetic data only. Demo only: dial 112 in a real emergency.")
+errors.install(app)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True,
+                   allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def latency(request: Request, call_next):
+    t0 = time.perf_counter()
+    resp = await call_next(request)
+    route = request.scope.get("route")
+    path = getattr(route, "path", None)
+    if path and path.startswith("/api") and path != "/api/stream":
+        metrics.observe("api_latency", (time.perf_counter() - t0) * 1000,
+                        {"route": f"{request.method} {path}", "status": resp.status_code})
+    return resp
+
+
+for r in (auth.router, incidents.router, stream.router):
+    app.include_router(r)
+
+
+@app.get("/api/health", tags=["meta"])
+def health() -> dict:
+    return {"ok": True, "simulated": True, "notice": "SIMULATED DEMO / SYNTHETIC DATA"}

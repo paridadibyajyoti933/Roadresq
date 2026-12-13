@@ -1,0 +1,26 @@
+/* Design tokens. Status colours follow the Okabe-Ito colour-blind-safe palette; every colour is paired with text. */
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --ink: #111418;
+  --ink-2: #4a5260;
+  --line: #d5d9e0;
+  --accent: #0b57d0;
+  --danger: #b3261e;
+  --ok: #00704a;
+  --warn-bg: #fff4d6;
+  --warn-ink: #5c4200;
+  --p1: #d55e00;
+  --p2: #e69f00;
+  --p3: #0072b2;
+  --pnone: #6b7280;
+  --fresh: #009e73;
+  --delayed: #e69f00;
+  --stale: #d55e00;
+  --unavail: #6b7280;
+  --radius: 8px;
+  --gap: 12px;
+  --tap: 44px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}

@@ -1,0 +1,4 @@
+# Demo defaults for GPS fix freshness (seconds since last fix).
+fresh_max_s: 30
+delayed_max_s: 120
+stale_max_s: 300      # beyond this, or no fix at all => UNAVAILABLE

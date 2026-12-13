@@ -1,0 +1,19 @@
+# km/h defaults per OSM highway class when no maxspeed tag. Static, no live traffic.
+default_kmh: 30
+road_factor_haversine: 1.4    # fallback provider: straight line x factor
+haversine_kmh: 40
+classes:
+  motorway: 80
+  motorway_link: 50
+  trunk: 70
+  trunk_link: 45
+  primary: 55
+  primary_link: 40
+  secondary: 45
+  secondary_link: 35
+  tertiary: 35
+  tertiary_link: 30
+  unclassified: 30
+  residential: 25
+  living_street: 15
+  service: 15

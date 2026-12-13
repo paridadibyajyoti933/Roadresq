@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+frontend/dist/
+.pytest_cache/
+data/graph/cache/
+cache/
+frontend/node_modules/
+simulator/results/*.tmp
+*.tsbuildinfo

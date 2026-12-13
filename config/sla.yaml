@@ -1,0 +1,48 @@
+# Reference defaults, NOT official policy. Source note: NHAI highway ambulance
+# service levels as reported Aug 2026 -- verify before the pitch.
+note: "Reference defaults, not official policy."
+steps:
+  - key: alert_accepted          # responder acknowledges the dispatch
+    seconds: 60
+    source_note: "NHAI ambulance service level (reported Aug 2026), unverified"
+    owner_role: responder
+    escalation_target_role: operator
+    max_level: 3
+  - key: ambulance_moving        # responder departs, measured from acknowledgement
+    seconds: 120
+    source_note: "NHAI ambulance service level (reported Aug 2026), unverified"
+    owner_role: responder
+    escalation_target_role: operator
+    max_level: 3
+  - key: arrival                 # on scene, measured from departure
+    seconds: 600
+    per_km_beyond: 60            # +60 s per km beyond scale_km
+    scale_km: 10
+    source_note: "NHAI: 10 min within 10 km, scaled proportionally beyond (reported Aug 2026), unverified"
+    owner_role: responder
+    escalation_target_role: operator
+    max_level: 3
+  - key: delivered_to_hospital   # handover, measured from alert acceptance
+    seconds: 3600
+    source_note: "NHAI ambulance service level (reported Aug 2026), unverified"
+    owner_role: responder
+    escalation_target_role: operator
+    max_level: 3
+  - key: hospital_response       # hospital accepts/rejects a referral
+    seconds: 180
+    source_note: "Demo default"
+    owner_role: hospital
+    escalation_target_role: operator
+    max_level: 2
+  - key: verification            # operator verifies a new incident
+    seconds: 120
+    source_note: "Demo default"
+    owner_role: operator
+    escalation_target_role: admin
+    max_level: 2
+escalation_repeat_s: 60          # next level after this many seconds still overdue
+# ERSS 2.0 reporting stages, analytics view only (not enforced).
+erss_stages:
+  call_taker_s: 300
+  dispatcher_s: 300
+  vehicle_s: 3000

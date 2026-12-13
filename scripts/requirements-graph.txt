@@ -1,0 +1,2 @@
+# Only needed to rebuild data/graph/ (the built graph is committed).
+osmnx==2.2.0

@@ -1,0 +1,18 @@
+{
+  "_note": "SYNTHETIC demo resources. Codes, positions and capabilities are invented. sim_gps controls the SIMULATED GPS feed: ok | stale | none.",
+  "resources": [
+    {"code": "NHAI-AMB-01", "name": "NHAI Highway Ambulance 01 (Pahala)", "type": "NHAI_AMBULANCE", "agency": "NHAI (simulated)", "capability_tags": ["ALS", "TRAUMA_KIT"], "lat": 20.3196, "lon": 85.8789, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "NHAI-AMB-02", "name": "NHAI Highway Ambulance 02 (Phulnakhara)", "type": "NHAI_AMBULANCE", "agency": "NHAI (simulated)", "capability_tags": ["BLS", "TRAUMA_KIT"], "lat": 20.3937, "lon": 85.8957, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "NHAI-AMB-03", "name": "NHAI Highway Ambulance 03 (Jagatpur)", "type": "NHAI_AMBULANCE", "agency": "NHAI (simulated)", "capability_tags": ["ALS"], "lat": 20.4420, "lon": 85.9035, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "NHAI-AMB-04", "name": "NHAI Highway Ambulance 04 (Rasulgarh)", "type": "NHAI_AMBULANCE", "agency": "NHAI (simulated)", "capability_tags": ["ALS", "TRAUMA_KIT"], "lat": 20.2925, "lon": 85.8610, "availability": "AVAILABLE", "sim_gps": "stale"},
+    {"code": "108-AMB-01", "name": "108 Ambulance 01 (Master Canteen)", "type": "108_AMBULANCE", "agency": "108 service (simulated)", "capability_tags": ["BLS"], "lat": 20.2701, "lon": 85.8432, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "108-AMB-02", "name": "108 Ambulance 02 (Patia)", "type": "108_AMBULANCE", "agency": "108 service (simulated)", "capability_tags": ["ALS"], "lat": 20.3552, "lon": 85.8198, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "108-AMB-03", "name": "108 Ambulance 03 (Old Town)", "type": "108_AMBULANCE", "agency": "108 service (simulated)", "capability_tags": ["BLS"], "lat": 20.2405, "lon": 85.8351, "availability": "OFF_DUTY", "sim_gps": "ok"},
+    {"code": "108-AMB-04", "name": "108 Ambulance 04 (Buxi Bazar, Cuttack)", "type": "108_AMBULANCE", "agency": "108 service (simulated)", "capability_tags": ["BLS"], "lat": 20.4702, "lon": 85.8791, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "108-AMB-05", "name": "108 Ambulance 05 (CDA, Cuttack)", "type": "108_AMBULANCE", "agency": "108 service (simulated)", "capability_tags": ["ALS"], "lat": 20.4895, "lon": 85.8602, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "108-AMB-06", "name": "108 Ambulance 06 (Chandrasekharpur)", "type": "108_AMBULANCE", "agency": "108 service (simulated)", "capability_tags": ["BLS"], "lat": 20.3248, "lon": 85.8152, "availability": "AVAILABLE", "sim_gps": "none"},
+    {"code": "PVT-AMB-01", "name": "Private Ambulance 01 (Saheed Nagar)", "type": "PRIVATE_AMBULANCE", "agency": "Private operator (simulated)", "capability_tags": ["ALS", "TRAUMA_KIT"], "lat": 20.2902, "lon": 85.8451, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "PATROL-01", "name": "Highway Patrol 01 (NH-16)", "type": "PATROL", "agency": "Highway patrol (simulated)", "capability_tags": [], "lat": 20.3601, "lon": 85.8902, "availability": "AVAILABLE", "sim_gps": "ok"},
+    {"code": "CRANE-01", "name": "Recovery Crane 01", "type": "CRANE", "agency": "Highway recovery (simulated)", "capability_tags": [], "lat": 20.3005, "lon": 85.8702, "availability": "AVAILABLE", "sim_gps": "ok"}
+  ]
+}

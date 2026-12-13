@@ -1,0 +1,57 @@
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { getToken } from "./auth";
+
+export interface LiveMsg {
+  topic: string;
+  data: Record<string, unknown>;
+  published_at: string;
+}
+type Status = { connected: boolean; lastDelayMs: number | null };
+
+// One shared EventSource for the whole app; EventSource reconnects by itself.
+const handlers = new Set<(m: LiveMsg) => void>();
+const statusSubs = new Set<() => void>();
+let status: Status = { connected: false, lastDelayMs: null };
+let es: EventSource | null = null;
+let esToken: string | null = null;
+
+function setStatus(s: Partial<Status>) {
+  status = { ...status, ...s };
+  statusSubs.forEach((f) => f());
+}
+
+function ensure() {
+  const token = getToken();
+  if (es && esToken === token) return;
+  es?.close();
+  es = null;
+  esToken = token;
+  if (!token) return setStatus({ connected: false });
+  es = new EventSource(`/api/stream?token=${encodeURIComponent(token)}`);
+  es.onopen = () => setStatus({ connected: true });
+  es.onerror = () => setStatus({ connected: false });
+  es.onmessage = (ev) => {
+    const msg: LiveMsg = JSON.parse(ev.data);
+    // Event-to-dashboard delay; assumes server and browser clocks agree (same machine in the demo).
+    setStatus({ lastDelayMs: Math.max(0, Date.now() - Date.parse(msg.published_at)) });
+    handlers.forEach((h) => h(msg));
+  };
+}
+
+/** Subscribe to server events. The latest handler is always used, so callers need not memoise it. */
+export function useLive(handler: (m: LiveMsg) => void) {
+  const ref = useRef(handler);
+  ref.current = handler;
+  useEffect(() => {
+    ensure();
+    const h = (m: LiveMsg) => ref.current(m);
+    handlers.add(h);
+    return () => void handlers.delete(h);
+  }, []);
+}
+
+export function useLiveStatus(): Status {
+  return useSyncExternalStore((f) => (statusSubs.add(f), () => statusSubs.delete(f)), () => status);
+}
+
+export const reconnectLive = ensure;

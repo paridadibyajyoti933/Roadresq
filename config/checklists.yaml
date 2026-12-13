@@ -1,0 +1,52 @@
+# Tasks generated per incident. required=true blocks closure until DONE or NOT_APPLICABLE.
+on_verified:
+  - key: confirm_location
+    title: "Confirm exact location with reporter"
+    owner_role: operator
+    required: true
+  - key: inform_police
+    title: "Inform police within 24 h (cashless road-accident treatment scheme)"
+    owner_role: operator
+    required: true
+    due_s: 86400
+on_assigned:
+  - key: acknowledge_dispatch
+    title: "Acknowledge dispatch"
+    owner_role: responder
+    required: true
+    sla_key: alert_accepted
+  - key: depart
+    title: "Start moving to scene"
+    owner_role: responder
+    required: true
+    sla_key: ambulance_moving
+  - key: arrive_scene
+    title: "Arrive on scene"
+    owner_role: responder
+    required: true
+    sla_key: arrival
+  - key: submit_mist
+    title: "Submit MIST handover card"
+    owner_role: responder
+    required: true
+on_referral_selected:
+  - key: hospital_accept
+    title: "Accept or reject referral"
+    owner_role: hospital
+    required: true
+    sla_key: hospital_response
+  - key: team_ready
+    title: "Acknowledge, trauma team ready"
+    owner_role: hospital
+    required: true
+  - key: confirm_handover
+    title: "Confirm patient handover"
+    owner_role: hospital
+    required: true
+    sla_key: delivered_to_hospital
+on_received:
+  - key: verify_incident
+    title: "Verify incident report"
+    owner_role: operator
+    required: true
+    sla_key: verification
