@@ -71,3 +71,8 @@ dl.kv dd { margin: 0; }
 tr.sel { background: #eaf1ff; }
 .pick { flex-direction: row; align-items: center; gap: 6px; min-height: var(--tap); white-space: nowrap; cursor: pointer; }
 .pick input { min-height: 0; width: 20px; height: 20px; }
+.mobile { max-width: 480px; margin: 0 auto; }
+button.big { min-height: 64px; font-size: 18px; }
+.esc-panel { max-height: 220px; overflow: auto; }
+.esc-list { list-style: none; margin: 0; padding: 0; }
+.esc-list li { padding: 8px 0; border-bottom: 1px solid var(--line); }

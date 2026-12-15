@@ -1,0 +1,5 @@
+# SIMULATED notification adapter. Nothing is sent to any real person or service. Demo defaults.
+delay_s: 1.5          # time from "sent" to "delivered"
+loss_rate: 0.2        # share of attempts that are lost
+retry_base_s: 3       # wait before retry n = retry_base_s * 2^(n-1)
+max_retries: 3        # then the message is FAILED

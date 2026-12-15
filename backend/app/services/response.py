@@ -1,0 +1,71 @@
+"""Crew actions on an assignment: acknowledge, depart, arrive, transfer, reject."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from sqlalchemy import update
+from sqlalchemy.orm import Session
+
+from app.adapters import sim_notify
+from app.errors import conflict
+from app.models import Incident, Resource, ResourceAssignment
+from app.services import checklist, state_machine
+from app.services.clock import clock
+from app.services.events import Actor, record
+from app.services.lifecycle import release_assignment
+from app.services.tasks import complete_key
+
+
+@dataclass(frozen=True)
+class Step:
+    frm: str  # assignment status before
+    to: str  # assignment status after
+    stamp: str
+    state: str  # incident state after
+    done_key: str | None = None
+    next_key: str | None = None  # task whose SLA timer starts now
+
+
+STEPS = {
+    "acknowledge": Step("DISPATCHED", "ACKNOWLEDGED", "acknowledged_at", "ACKNOWLEDGED", "acknowledge_dispatch", "depart"),
+    "depart": Step("ACKNOWLEDGED", "EN_ROUTE", "departed_at", "EN_ROUTE", "depart", "arrive_scene"),
+    "arrive": Step("EN_ROUTE", "ON_SCENE", "arrived_at", "ON_SCENE", "arrive_scene"),
+    "transfer": Step("ON_SCENE", "TRANSPORTING", "transfer_at", "PATIENT_TRANSFER"),
+}
+REJECTABLE = ("ASSIGNED", "DISPATCHED", "ACKNOWLEDGED", "EN_ROUTE")
+
+
+def _claim(db: Session, a: ResourceAssignment, action: str, from_: tuple[str, ...], values: dict) -> Incident:
+    """Conditional update, so a crew action cannot race with the operator replacing the unit."""
+    if not db.execute(update(ResourceAssignment).where(
+            ResourceAssignment.id == a.id, ResourceAssignment.active.is_(True), ResourceAssignment.status.in_(from_))
+            .values(**values)).rowcount:
+        db.refresh(a)
+        raise conflict(f"Cannot {action}: this assignment is {a.status}")
+    db.refresh(a)
+    inc = db.get(Incident, a.incident_id)
+    db.refresh(inc)
+    return inc
+
+
+def advance(db: Session, a: ResourceAssignment, action: str, actor: Actor) -> None:
+    s, now = STEPS[action], clock.now()
+    inc = _claim(db, a, action, (s.frm,), {"status": s.to, s.stamp: now})
+    note = f"{db.get(Resource, a.resource_id).code}: {action}"
+    state_machine.transition(db, inc, s.state, actor, note=note)
+    if s.done_key:
+        complete_key(db, inc.id, s.done_key, actor, note)
+    if s.next_key:
+        checklist.start_timer(db, inc.id, s.next_key, now, a.distance_m and a.distance_m / 1000)
+    if action == "acknowledge" and (n := sim_notify.latest_dispatch(db, inc.id)):
+        n.acknowledged_at, n.delivery_status = now, "ACKED"
+
+
+def reject(db: Session, a: ResourceAssignment, reason: str, actor: Actor) -> None:
+    inc = _claim(db, a, "reject", REJECTABLE, {"rejected_at": clock.now(), "reject_reason": reason})
+    code = db.get(Resource, a.resource_id).code
+    release_assignment(db, a, actor, f"Rejected by crew: {reason}", "REJECTED")
+    record(db, inc, "ASSIGNMENT_REJECTED", actor, field="assignment", prev=a.id, new="REJECTED", note=reason,
+           data={"assignment_id": a.id, "resource_id": a.resource_id})
+    state_machine.transition(db, inc, "REASSIGNMENT_REQUIRED", actor, note=f"{code} rejected: {reason}")
+    checklist.generate(db, inc, "on_resource_needed")

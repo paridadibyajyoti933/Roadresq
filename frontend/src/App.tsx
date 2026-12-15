@@ -3,6 +3,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { IncidentPage } from "./pages/IncidentPage";
 import { Login } from "./pages/Login";
 import { PublicSOS } from "./pages/PublicSOS";
+import { Responder } from "./pages/Responder";
 import { logout, useSession } from "./state/auth";
 import { reconnectLive, useLiveStatus } from "./state/live";
 import { go, useRoute } from "./state/router";
@@ -32,6 +33,7 @@ export function App() {
   if (route === "/sos") page = <PublicSOS />;
   else if (route === "/login" || !session) page = <Login />;
   else if (m) page = <IncidentPage key={m[1]} id={Number(m[1])} />;
+  else if (route === "/responder" || (route === "/" && session.user.role === "responder")) page = <Responder />;
   else page = <Dashboard />;
 
   return (
@@ -40,7 +42,8 @@ export function App() {
       <header className="topbar">
         <a className="brand" href="#/">RoadResQ 2.0</a>
         <nav>
-          {session && <a href="#/">Dashboard</a>}
+          {session && session.user.role !== "responder" && <a href="#/">Dashboard</a>}
+          {session && ["responder", "admin"].includes(session.user.role) && <a href="#/responder">My assignments</a>}
           <a href="#/sos">Public SOS</a>
         </nav>
         <span className="spacer" />

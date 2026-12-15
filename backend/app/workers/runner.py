@@ -5,8 +5,9 @@ import asyncio
 import logging
 from collections.abc import Callable
 
+from app.adapters import sim_notify
 from app.db import SessionLocal
-from app.services import metrics, sim_gps
+from app.services import escalation, metrics, sim_gps
 
 log = logging.getLogger("roadresq.workers")
 
@@ -31,6 +32,18 @@ def _sim_gps() -> None:
         sim_gps.tick(db)
 
 
+def _notify() -> None:
+    with SessionLocal() as db:
+        sim_notify.tick(db)
+
+
+def _escalate() -> None:
+    with SessionLocal() as db:
+        escalation.tick(db)
+
+
 def start_all() -> list[asyncio.Task]:
     return [asyncio.create_task(every(5, "metrics", _flush_metrics)),
-            asyncio.create_task(every(5, "sim_gps", _sim_gps))]
+            asyncio.create_task(every(5, "sim_gps", _sim_gps)),
+            asyncio.create_task(every(1, "notify", _notify)),
+            asyncio.create_task(every(5, "escalation", _escalate))]

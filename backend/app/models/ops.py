@@ -62,7 +62,7 @@ class Notification(Base):
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime)
     acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime)
     retry_count: Mapped[int] = mapped_column(Integer, default=0)
-    delivery_status: Mapped[str] = mapped_column(String(12), default="QUEUED")  # QUEUED|SENT|DELIVERED|FAILED|ACKED
+    delivery_status: Mapped[str] = mapped_column(String(12), default="QUEUED")  # QUEUED|SENT|DELIVERED|FAILED|ACKED|CANCELLED
 
 
 class RouteRecord(Base):

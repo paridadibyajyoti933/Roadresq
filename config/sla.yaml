@@ -40,6 +40,15 @@ steps:
     owner_role: operator
     escalation_target_role: admin
     max_level: 2
+  - key: unit_assignment         # operator assigns a unit after prioritising or a rejection
+    seconds: 120
+    source_note: "Demo default"
+    owner_role: operator
+    escalation_target_role: admin
+    max_level: 2
+default_escalation:              # tasks with a due time but no SLA step
+  escalation_target_role: admin
+  max_level: 1
 escalation_repeat_s: 60          # next level after this many seconds still overdue
 # ERSS 2.0 reporting stages, analytics view only (not enforced).
 erss_stages:

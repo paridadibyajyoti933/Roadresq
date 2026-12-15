@@ -1,57 +1,21 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errorText } from "../api/client";
-import type { CandidateSet, Incident, Priority, Route, TimelineEvent } from "../api/types";
+import type { CandidateSet, Escalation, Incident, Priority, Route, Task, TimelineEvent } from "../api/types";
 import { Candidates, EtaSource } from "../components/Candidates";
-import { DueChip, FCOLOR, FreshnessChip, freshnessNow, PriorityChip, StateChip, useNow } from "../components/Chips";
+import { DispatchStatus, DueChip, FCOLOR, FreshnessChip, freshnessNow, PriorityChip, StateChip, useNow } from "../components/Chips";
 import { MapView } from "../components/MapView";
+import { ReasonForm } from "../components/ReasonForm";
+import { Checklist, Escalations } from "../components/Tasks";
 import { Timeline } from "../components/Timeline";
 import { useSession } from "../state/auth";
 import { useLive } from "../state/live";
-
-/** A form whose submit needs a reason (min 3 chars, also enforced by the API). */
-function ReasonForm({ title, submitLabel, danger, children, onSubmit }: {
-  title: string;
-  submitLabel: string;
-  danger?: boolean;
-  children?: ReactNode;
-  onSubmit: (reason: string) => Promise<unknown>;
-}) {
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <form
-      className="card stack"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        setErr(null);
-        try {
-          await onSubmit(reason.trim());
-          setReason("");
-        } catch (x) {
-          setErr(errorText(x));
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <h3>{title}</h3>
-      {children}
-      <label>
-        Reason (required)
-        <textarea value={reason} onChange={(e) => setReason(e.target.value)} required minLength={3} maxLength={1000} />
-      </label>
-      {err && <div className="alert error" role="alert">{err}</div>}
-      <button className={danger ? "danger" : ""} disabled={busy || reason.trim().length < 3}>{busy ? "Saving…" : submitLabel}</button>
-    </form>
-  );
-}
 
 export function IncidentPage({ id }: { id: number }) {
   const session = useSession();
   const [inc, setInc] = useState<(Incident & { fetchedAt: number }) | null>(null);
   const [events, setEvents] = useState<TimelineEvent[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [escs, setEscs] = useState<Escalation[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [decision, setDecision] = useState("VERIFIED");
   const [prio, setPrio] = useState<Priority | "">("");
@@ -68,9 +32,14 @@ export function IncidentPage({ id }: { id: number }) {
 
   const load = useCallback(async () => {
     try {
-      const [i, ev] = await Promise.all([api<Incident>(`/incidents/${id}`), api<TimelineEvent[]>(`/incidents/${id}/timeline`)]);
+      const [i, ev, t, es] = await Promise.all([
+        api<Incident>(`/incidents/${id}`), api<TimelineEvent[]>(`/incidents/${id}/timeline`),
+        api<Task[]>(`/incidents/${id}/tasks`), api<Escalation[]>(`/escalations?open=false&incident_id=${id}`),
+      ]);
       setInc({ ...i, fetchedAt: Date.now() });
       setEvents(ev);
+      setTasks(t);
+      setEscs(es);
       setErr(null);
     } catch (e) {
       setErr(errorText(e));
@@ -139,6 +108,9 @@ export function IncidentPage({ id }: { id: number }) {
         {inc.is_synthetic && <span className="chip flag">SYNTHETIC</span>}
       </div>
       {err && <div className="alert error" role="alert">{err}</div>}
+      {inc.workflow_state === "ESCALATED" && <div className="alert error">The crew has not acknowledged in time. The acknowledgement task stays open. {canAct && "You can replace the unit below."}</div>}
+      {inc.workflow_state === "TRACKING_STALE" && <div className="alert warn">Tracking is stale: the position of the assigned unit is not current.</div>}
+      {inc.workflow_state === "REASSIGNMENT_REQUIRED" && <div className="alert warn">No unit is assigned. A new unit is needed.</div>}
       {inc.dup_status === "FLAGGED" && (
         <div className="alert warn">Possible duplicate of <a href={`#/incidents/${inc.dup_of_id}`}>#{inc.dup_of_id}</a>. Both reports are kept; an operator decides (never auto-merged).</div>
       )}
@@ -191,7 +163,8 @@ export function IncidentPage({ id }: { id: number }) {
           <h2 style={{ margin: 0 }}>Assigned: {inc.assignment.resource.code}</h2>
           <StateChip s={inc.assignment.status} />
           <FreshnessChip r={inc.assignment.resource} fetchedAt={inc.fetchedAt} />
-          <span className="small">By {inc.assignment.assigned_by} at {new Date(inc.assignment.assigned_at).toLocaleTimeString()}. Assigned only: nothing has been sent to the crew.</span>
+          <span className="small">By {inc.assignment.assigned_by} at {new Date(inc.assignment.assigned_at).toLocaleTimeString()}.</span>
+          <span className="small">Dispatch message: <DispatchStatus d={inc.assignment.dispatch} /></span>
         </section>
       )}
       {candErr && <div className="alert error" role="alert">Candidates: {candErr}</div>}
@@ -248,6 +221,14 @@ export function IncidentPage({ id }: { id: number }) {
         </div>
       )}
       {!canAct && <p className="muted small">Signed in as {session?.user.role}: read-only view. Operators verify, prioritise and assign.</p>}
+
+      {session && tasks.length > 0 && <Checklist tasks={tasks} fetchedAt={inc.fetchedAt} user={session.user} onChanged={load} />}
+      {escs.length > 0 && (
+        <section className="card stack">
+          <h2>Escalations ({escs.filter((e) => !e.resolved_at).length} open)</h2>
+          <Escalations rows={escs} />
+        </section>
+      )}
 
       <section className="card stack">
         <h2>Timeline ({events.length} events, append-only)</h2>

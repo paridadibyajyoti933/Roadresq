@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
-import type { Incident, Resource } from "../api/types";
+import type { Escalation, Incident, Resource } from "../api/types";
 import { DueChip, FCOLOR, freshnessNow, PriorityChip, StateChip, useNow } from "../components/Chips";
 import { MapView, type MapPoint } from "../components/MapView";
+import { Escalations } from "../components/Tasks";
 import { useLive } from "../state/live";
 import { go } from "../state/router";
 
@@ -16,6 +17,7 @@ export function Dashboard() {
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [units, setUnits] = useState<{ list: Resource[]; fetchedAt: number }>({ list: [], fetchedAt: 0 });
+  const [escs, setEscs] = useState<Escalation[]>([]);
   const now = useNow(5000);
 
   const load = useCallback(async () => {
@@ -42,9 +44,19 @@ export function Dashboard() {
   }, []);
   useEffect(() => void loadUnits(), [loadUnits]);
 
+  const loadEscs = useCallback(async () => {
+    try {
+      setEscs(await api<Escalation[]>("/escalations"));
+    } catch (e) {
+      setErr(errorText(e));
+    }
+  }, []);
+  useEffect(() => void loadEscs(), [loadEscs]);
+
   // Live: fetch only the incident that changed and upsert it.
   useLive(async (m) => {
     if (m.topic === "resource.updated") return loadUnits();
+    if (m.topic === "escalation.created" || m.topic === "task.updated") return loadEscs();
     if (m.topic !== "incident.updated") return;
     const id = Number(m.data.id);
     try {
@@ -113,7 +125,11 @@ export function Dashboard() {
           </ul>
         )}
       </section>
-      <section className="stack" aria-label="Map">
+      <section className="stack" aria-label="Map and escalations">
+        <div className="card stack esc-panel" aria-live="polite">
+          <h2>Open escalations ({escs.length})</h2>
+          {escs.length === 0 ? <p className="muted small">None. Overdue steps appear here.</p> : <Escalations rows={escs} showIncident />}
+        </div>
         <MapView points={points} resources={unitPoints} selected={sel} onPick={(id) => (sel === id ? go(`/incidents/${id}`) : setSel(id))} />
         <div className="legend">
           <span><span className="dot" style={{ background: PCOLOR.P1 }} /> P1</span>

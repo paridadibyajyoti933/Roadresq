@@ -20,3 +20,8 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 14 | An operator may override capability, GPS and no-route exclusions with a reason, but not availability or unit type. | The human decides, but one unit cannot serve two incidents. |
 | 15 | The simulated `stale` GPS profile reports fixes 200 s late instead of stopping. | A stopped feed would turn UNAVAILABLE after 100 s, so the STALE case could not be demonstrated. |
 | 16 | Snapping uses only nodes reachable in both directions (36,420 of 36,476). | Avoids false "no route" results on one-way stubs at the map edge. |
+| 17 | The acknowledgement timer starts at assignment, not at "message sent". | If the message never gets out, the case must still escalate. |
+| 18 | Steps tied to a workflow action (`by_action` in `config/checklists.yaml`) cannot be ticked off by hand. | "Sent" is never "done": an operator's tick must not stand in for a crew acknowledgement. |
+| 19 | State changes use a conditional update (`WHERE workflow_state = <old>`). | A worker and a user can act at the same moment; the later one gets 409 instead of overwriting. |
+| 20 | A manual escalation does not replace the automatic one at the due time. | Otherwise raising the alarm early would suppress the ESCALATED state. |
+| 21 | Added an "Assign a unit" task with a 120 s demo-default timer, opened after prioritising and after a rejection. | Otherwise a rejected case would have no owner and no timer. |

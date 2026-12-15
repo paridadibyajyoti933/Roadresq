@@ -7,8 +7,9 @@ Updated: 2026-12-15. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M1 Core engine | DONE: gate passed |
 | M2 Live console | DONE: gate passed |
 | M3 Routing and ranking | DONE: gate passed |
-| M4 Closed loop | next |
-| M5–M9 | not started |
+| M4 Closed loop | DONE: gate passed |
+| M5 Hospital and closure | next |
+| M6–M9 | not started |
 
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
@@ -23,7 +24,7 @@ Updated: 2026-12-15. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Gate: duplicate POST returns one record; illegal transition 409; timeline lists every change; tests green.
 
 ## M2 Live console: what works
-- `GET /api/stream` SSE (incident.updated, task.updated, resource.updated; escalation.created arrives with M4). Keepalive every 15 s.
+- `GET /api/stream` SSE (incident.updated, task.updated, resource.updated, escalation.created). Keepalive every 15 s.
 - React + Vite + TypeScript app (`frontend/`): login with role switcher, persistent SIMULATED banner and "Dial 112" footer, live-connection badge with last event delay.
 - Dashboard: MapLibre map (OSM raster, attribution), incident list with priority, state, UNVERIFIED and duplicate flags, SLA countdown chip, live upsert from SSE.
 - Incident page: details, rule-based suggestion (labelled aid only), verify and prioritise forms (reason required), cancel, missing-before-closure list, append-only timeline.
@@ -39,14 +40,24 @@ Updated: 2026-12-15. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - UI: comparison table, excluded list, override reason, route line, assigned-unit card, dashboard unit markers coloured by freshness. Freshness ages on screen even if live updates stop.
 - Gate (checked in Chrome and in `tests/test_routing.py`, on a P1 incident created through the API at 20.36, 85.885): 6 ranked candidates, NHAI-AMB-04 flagged STALE, 108-AMB-03 excluded as off duty, each with a reason; assign and replace both wrote events.
 
+## M4 Closed loop: what works
+- Simulated dispatch message after every assignment: delay, random loss, retry with backoff, FAILED after the last retry (`config/notifications.yaml`). Sent, delivered and acknowledged are stored and shown separately. A replaced or cancelled unit gets a simulated stand-down message.
+- Crew actions: acknowledge, reject (reason required), depart, arrive, transfer. Crews can act only for their own unit. A repeated or out-of-order action returns 409.
+- SLA timers: acknowledgement from assignment, departure from acknowledgement, arrival from departure (scaled beyond 10 km). Assigning a unit has its own timer (demo default 120 s).
+- Escalation worker (every 5 s): level 1 at the due time, next level every 60 s up to the maximum, event and simulated notification each time. It never completes the task. Manual escalation is also possible.
+- TRACKING_STALE when the GPS of an en-route unit goes stale; back to EN_ROUTE when fixes return.
+- Units that rejected, or never acknowledged, an incident are excluded for that incident unless the operator overrides with a reason.
+- UI: responder page (mobile layout), escalation panel, checklist with countdowns, escalation list, dispatch message status.
+- Gate: `tests/test_response.py` (frozen clock: nothing at 59 s, escalated at 60 s, task still PENDING). In Chrome: the escalation appeared on the dashboard without refresh, the operator replaced the unit, the new crew went from accept to transfer.
+
 ## Simulated
+- Notifications: nothing is sent to any person or device.
 - GPS: a background worker gives seeded units a new fix about every 15–20 s (`ok`), 200 s late (`stale`) or never (`none`). Units do not move yet (M6).
 - All intake is synthetic; no real 112/ERSS, NHAI, 108, police or hospital connection.
 
 ## Stubbed or missing (planned in later milestones)
-- Assigning records a decision only: no dispatch notification, no crew tasks or SLA timers yet (M4).
+- After "Patient on board" the case cannot go further: MIST card, hospital referral and handover are M5.
 - The RESOURCE_UNAVAILABLE state is never entered automatically; with no eligible unit the UI says so and allows an override.
-- Notifications, responder actions, escalation worker and panel (M4). Only the metrics and simulated GPS workers run today.
 - Facilities/referrals/handover UI, intake adapters, dedup review UI (M5). The dedup review API exists.
 - Scenario runner, demo script, `scripts/demo` and `scripts/experiment` (M6, M7).
 - README is minimal until M9.
@@ -57,7 +68,9 @@ Updated: 2026-12-15. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - ETAs exclude the gap between a point and its nearest mapped road; the gap is shown and scored.
 - Frontend bundle is 1.3 MB (MapLibre); no code splitting yet.
 - SSE token is passed in the URL and shows in the API access log (see docs/decisions.md #4).
-- Rate limiter and SSE bus are in-process; run one API process only.
+- An escalation appears up to 5 s after the due time (worker interval).
+- The "cannot continue" reject path was tested through the API, not clicked through in the browser.
+- Rate limiter, workers and SSE bus are in-process; run one API process only.
 
 ## Measured numbers (this prototype, local machine)
 - POST incident API time: ~15 ms (curl). SSE delivery: 10–26 ms. POST to dashboard row: 83–97 ms.

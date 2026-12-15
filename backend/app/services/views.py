@@ -7,10 +7,12 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.adapters import sim_notify
 from app.config import policy
 from app.db import Base
 from app.models import Escalation, Incident, Resource, ResourceAssignment, Task
 from app.services import freshness, priority
+from app.services.checklist import by_action
 from app.services.clock import clock, iso
 from app.services.state_machine import allowed_from
 
@@ -27,6 +29,17 @@ def resource(r: Resource, now: datetime | None = None) -> dict[str, Any]:
     fr, age = freshness.classify(r.last_fix_at, now or clock.now())
     return {**row(r), "freshness": fr, "fix_age_s": None if age is None else round(age, 1),
             "freshness_policy": policy("freshness"), "simulated": True}
+
+
+def task(t: Task) -> dict[str, Any]:
+    return {**row(t), "by_action": by_action(t.key),
+            "seconds_left": t.due_at and round((t.due_at - clock.now()).total_seconds())}
+
+
+def escalation(db: Session, e: Escalation) -> dict[str, Any]:
+    t, inc = db.get(Task, e.task_id), db.get(Incident, e.incident_id)
+    return {**row(e), "task_title": t.title, "task_status": t.status, "owner_role": t.owner_role,
+            "incident_state": inc.workflow_state, "priority": inc.priority, "location_text": inc.location_text}
 
 
 def active_assignment(db: Session, incident_id: int) -> ResourceAssignment | None:
@@ -53,7 +66,8 @@ def incident(db: Session, inc: Incident, detail: bool = False) -> dict[str, Any]
            "assignment": None}
     if a:
         r = db.get(Resource, a.resource_id)
-        out["assignment"] = {**row(a), "resource": resource(r)}
+        n = sim_notify.latest_dispatch(db, inc.id)
+        out["assignment"] = {**row(a), "resource": resource(r), "dispatch": n and row(n)}
     if detail:
         from app.services.closure import missing_steps
         out["closure_missing"] = missing_steps(db, inc)

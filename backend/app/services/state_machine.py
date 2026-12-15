@@ -6,7 +6,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.errors import ApiError, conflict
 from app.models import Incident
@@ -81,6 +83,11 @@ def transition(db: Session, inc: Incident, to: str, actor: Actor, *, note: str |
     missing = guard(db, inc) if guard else []
     if missing:
         raise conflict(f"Cannot move to {to}: required steps missing", {"missing": missing})
-    inc.workflow_state = to
+    # Conditional update: a writer holding an outdated state gets 409 instead of overwriting the newer one.
+    db.flush()
+    if not db.execute(update(Incident).where(Incident.id == inc.id, Incident.workflow_state == frm)
+                      .values(workflow_state=to).execution_options(synchronize_session=False)).rowcount:
+        raise conflict(f"Incident changed while moving {frm} -> {to}; reload and try again")
+    set_committed_value(inc, "workflow_state", to)
     record(db, inc, "STATE_CHANGED", actor, field="workflow_state", prev=frm, new=to, note=note,
            source=source, data=data)

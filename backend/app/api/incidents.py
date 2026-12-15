@@ -127,6 +127,7 @@ def prioritise(incident_id: int, body: PrioritiseIn, db: Session = Depends(get_d
     if inc.workflow_state == "VERIFIED":
         state_machine.transition(db, inc, "PRIORITISED", actor, note=body.reason)
         state_machine.transition(db, inc, "RESOURCE_SEARCH", SYSTEM, note="Searching for resources")
+        checklist.generate(db, inc, "on_resource_needed")
     db.commit()
     return views.incident(db, inc, detail=True)
 
@@ -143,7 +144,7 @@ def candidates(incident_id: int, db: Session = Depends(get_db), _: User = Depend
 
 @router.post("/incidents/{incident_id}/assign")
 def assign(incident_id: int, body: AssignIn, db: Session = Depends(get_db), user: User = Depends(OPS)) -> dict:
-    """Assign or replace a unit (SIMULATED). This records a decision; it does not dispatch anything."""
+    """Assign or replace a unit. A SIMULATED dispatch message follows; no real service is contacted."""
     inc = get_incident(db, incident_id)
     allocation.assign(db, inc, body.resource_id, body.override_reason, actor_of(user))
     db.commit()

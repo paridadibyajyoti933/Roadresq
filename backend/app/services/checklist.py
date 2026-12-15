@@ -49,6 +49,20 @@ def generate(db: Session, inc: Incident, phase: str, *, start: datetime | None =
     return created
 
 
+def by_action(key: str) -> bool:
+    """True if only the workflow action itself may complete the task (a tick must never stand in for it)."""
+    return any(i["key"] == key and i.get("by_action") for items in policy("checklists").values() for i in items)
+
+
+def start_timer(db: Session, incident_id: int, key: str, start: datetime, distance_km: float | None = None) -> None:
+    """Set the due time of a step when the step before it completes."""
+    t = open_task(db, incident_id, key)
+    sec = sla_seconds(t.sla_key, distance_km) if t and t.sla_key else None
+    if sec:
+        t.due_at = start + timedelta(seconds=sec)
+        enqueue(db, "task.updated", {"incident_id": incident_id, "task_id": t.id})
+
+
 def open_task(db: Session, incident_id: int, key: str) -> Task | None:
     return db.scalars(select(Task).where(
         Task.incident_id == incident_id, Task.key == key,

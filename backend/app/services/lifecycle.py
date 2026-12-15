@@ -4,6 +4,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.adapters import sim_notify
 from app.models import Incident, Resource, ResourceAssignment, Task
 from app.services import checklist, state_machine
 from app.services.bus import enqueue
@@ -31,6 +32,8 @@ def release_assignment(db: Session, a: ResourceAssignment, actor: Actor, why: st
     inc = db.get(Incident, a.incident_id)
     record(db, inc, "RESOURCE_RELEASED", actor, field="assignment", prev=a.id, new=status, note=why,
            data={"resource_id": r.id, "assignment_id": a.id})
+    if a.dispatched_at and status in ("SUPERSEDED", "CANCELLED"):
+        sim_notify.queue(db, inc, "STAND_DOWN", "responder", r.code, {"assignment_id": a.id, "reason": why})
     enqueue(db, "resource.updated", {"id": r.id})
 
 

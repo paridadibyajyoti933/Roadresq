@@ -1,4 +1,5 @@
 # Tasks generated per incident. required=true blocks closure until DONE or NOT_APPLICABLE.
+# by_action=true: only the workflow action completes it; nobody can tick it off.
 on_verified:
   - key: confirm_location
     title: "Confirm exact location with reporter"
@@ -9,43 +10,58 @@ on_verified:
     owner_role: operator
     required: true
     due_s: 86400
+on_resource_needed:
+  - key: assign_unit
+    by_action: true
+    title: "Assign a unit"
+    owner_role: operator
+    required: true
+    sla_key: unit_assignment
 on_assigned:
   - key: acknowledge_dispatch
+    by_action: true
     title: "Acknowledge dispatch"
     owner_role: responder
     required: true
     sla_key: alert_accepted
   - key: depart
+    by_action: true
     title: "Start moving to scene"
     owner_role: responder
     required: true
     sla_key: ambulance_moving
   - key: arrive_scene
+    by_action: true
     title: "Arrive on scene"
     owner_role: responder
     required: true
     sla_key: arrival
   - key: submit_mist
+    by_action: true
     title: "Submit MIST handover card"
     owner_role: responder
     required: true
 on_referral_selected:
   - key: hospital_accept
+    by_action: true
     title: "Accept or reject referral"
     owner_role: hospital
     required: true
     sla_key: hospital_response
   - key: team_ready
+    by_action: true
     title: "Acknowledge, trauma team ready"
     owner_role: hospital
     required: true
   - key: confirm_handover
+    by_action: true
     title: "Confirm patient handover"
     owner_role: hospital
     required: true
     sla_key: delivered_to_hospital
 on_received:
   - key: verify_incident
+    by_action: true
     title: "Verify incident report"
     owner_role: operator
     required: true

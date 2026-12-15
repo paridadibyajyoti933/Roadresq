@@ -62,6 +62,38 @@ export interface Route extends RouteMeta {
   geometry: [number, number][];
 }
 
+/** SIMULATED dispatch message. */
+export interface Dispatch {
+  delivery_status: "QUEUED" | "SENT" | "DELIVERED" | "FAILED" | "ACKED" | "CANCELLED";
+  retry_count: number;
+}
+
+export interface Task {
+  id: number;
+  key: string;
+  owner_role: User["role"];
+  title: string;
+  status: string;
+  by_action: boolean;
+  completion_evidence: string | null;
+  escalation_level: number;
+  seconds_left: number | null;
+}
+
+export interface Escalation {
+  id: number;
+  incident_id: number;
+  level: number;
+  target_role: string;
+  reason: string;
+  created_at: string;
+  resolved_at: string | null;
+  resolution: string | null;
+  task_status: string;
+  owner_role: string;
+  location_text: string | null;
+}
+
 export interface Incident {
   id: number;
   received_at: string;
@@ -88,7 +120,7 @@ export interface Incident {
   allowed_transitions: string[];
   open_escalations: number;
   next_due: { task: string; key: string; owner_role: string; due_at: string; seconds_left: number } | null;
-  assignment: { id: number; status: string; assigned_at: string; assigned_by: string; resource: Resource } | null;
+  assignment: { id: number; status: string; assigned_at: string; assigned_by: string; resource: Resource; dispatch: Dispatch | null } | null;
   closure_missing?: string[];
 }
 

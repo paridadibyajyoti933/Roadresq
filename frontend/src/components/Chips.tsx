@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Freshness, Incident, Priority, Resource } from "../api/types";
+import type { Dispatch, Freshness, Incident, Priority, Resource } from "../api/types";
 
 export function PriorityChip({ p }: { p: Priority | null }) {
   return <span className={`chip ${p ? p.toLowerCase() : "pnone"}`}>{p ?? "Not set"}</span>;
@@ -39,17 +39,31 @@ export function FreshnessChip({ r, fetchedAt }: { r: Resource; fetchedAt: number
   );
 }
 
+/** Sent, delivered and acknowledged are separate facts. */
+const DISPATCH_TEXT: Record<Dispatch["delivery_status"], string> = {
+  QUEUED: "waiting to be sent",
+  SENT: "sent, delivery not confirmed",
+  DELIVERED: "delivered, not acknowledged by the crew",
+  ACKED: "acknowledged by the crew",
+  FAILED: "FAILED: never delivered",
+  CANCELLED: "cancelled",
+};
+export function DispatchStatus({ d }: { d: Dispatch | null }) {
+  if (!d) return <>none</>;
+  return <>{DISPATCH_TEXT[d.delivery_status]}{d.retry_count > 0 && ` (${d.retry_count} ${d.retry_count === 1 ? "retry" : "retries"})`} <span className="muted">(simulated)</span></>;
+}
+
 const fmt = (s: number) => `${s < 0 ? "-" : ""}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, "0")}`;
 
 /** SLA countdown for the next due task. Uses the server's seconds_left (server clock may be simulated). */
-export function DueChip({ due, fetchedAt }: { due: Incident["next_due"]; fetchedAt: number }) {
+export function DueChip({ due, fetchedAt }: { due: Pick<NonNullable<Incident["next_due"]>, "task" | "owner_role" | "seconds_left"> | null; fetchedAt: number }) {
   const now = useNow();
   if (!due) return null;
   const left = Math.round(due.seconds_left - (now - fetchedAt) / 1000);
   return (
     <span className={`chip ${left < 0 ? "late" : "state"}`} title={`${due.task} (owner: ${due.owner_role})`}>
       {left < 0 ? "OVERDUE " : "Due "}
-      {fmt(left)} · {due.task}
+      {fmt(left)}{due.task && ` · ${due.task}`}
     </span>
   );
 }

@@ -7,14 +7,16 @@ from typing import Any
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from app.adapters import sim_notify
 from app.config import policy
 from app.errors import bad_request, conflict, not_found
 from app.models import Incident, Resource, ResourceAssignment, RouteRecord
-from app.services import metrics, routing, state_machine, views
+from app.services import checklist, metrics, routing, state_machine, views
 from app.services.bus import enqueue
 from app.services.clock import clock, iso
 from app.services.events import Actor, record
 from app.services.lifecycle import release_assignment
+from app.services.tasks import complete_key
 
 ASSIGNABLE = ("AVAILABLE", "RETURNING")
 
@@ -53,6 +55,18 @@ def evaluate(db: Session, inc: Incident) -> Evaluation:
         return _evaluate(db, inc)
 
 
+def _past_failures(db: Session, incident_id: int) -> dict[int, str]:
+    """Units that already rejected or never acknowledged this incident: do not rank them first again."""
+    out = {}
+    for a in db.scalars(select(ResourceAssignment).where(ResourceAssignment.incident_id == incident_id,
+                                                          ResourceAssignment.active.is_(False))):
+        if a.rejected_at:
+            out[a.resource_id] = f"Crew rejected this incident: {a.reject_reason}"
+        elif a.dispatched_at and not a.acknowledged_at:
+            out[a.resource_id] = "Crew did not acknowledge an earlier dispatch for this incident"
+    return out
+
+
 def _evaluate(db: Session, inc: Incident) -> Evaluation:
     cfg = policy("scoring")
     required = set(cfg["required_capability_by_priority"][inc.priority])
@@ -64,6 +78,7 @@ def _evaluate(db: Session, inc: Incident) -> Evaluation:
     route = routing.matrix((inc.lat, inc.lon), [(r.last_lat, r.last_lon) for r in located], "to_origin")
     legs = {r.id: leg for r, leg in zip(located, route.legs)}
 
+    past = _past_failures(db, inc.id)
     candidates, excluded = [], []
     for r in rows:
         v, leg, caps = shown[r.id], legs.get(r.id), capabilities(r.capability_tags)
@@ -74,6 +89,8 @@ def _evaluate(db: Session, inc: Incident) -> Evaluation:
             hard.append("Already assigned to this incident")
         elif r.availability not in ASSIGNABLE:
             hard.append(f"Unavailable: {r.availability.replace('_', ' ').lower()}")
+        if r.id in past:
+            soft.append(past[r.id])
         if required - caps:
             soft.append(f"Missing required capability for {inc.priority}: {', '.join(sorted(required - caps))}")
         if v["freshness"] == "UNAVAILABLE":
@@ -108,7 +125,7 @@ def _evaluate(db: Session, inc: Incident) -> Evaluation:
 
 def assign(db: Session, inc: Incident, resource_id: int, reason: str | None, actor: Actor) -> ResourceAssignment:
     """Assign or reassign. Any choice other than rank 1, and any reassignment, needs a recorded reason.
-    The caller commits; raising leaves nothing changed. Nothing is dispatched here."""
+    The caller commits; raising leaves nothing changed. The simulated dispatch message is only queued here."""
     if inc.workflow_state not in state_machine.REASSIGNABLE:
         raise conflict(f"Cannot assign a resource while the incident is {inc.workflow_state}")
     ev = evaluate(db, inc)
@@ -157,5 +174,9 @@ def assign(db: Session, inc: Incident, resource_id: int, reason: str | None, act
                  "override": rank != 1, "why_not": why_not, "eta_s": pick["eta_s"],
                  "top_ranked": ev.candidates[0]["resource"]["code"] if ev.candidates else None,
                  **ev.route.meta()})
+    complete_key(db, inc.id, "assign_unit", actor, f"{code} assigned")
+    # The acknowledgement timer runs from the assignment, so a message that never gets out still escalates.
+    checklist.generate(db, inc, "on_assigned", start=a.assigned_at, assignment_id=a.id, timed_keys={"acknowledge_dispatch"})
+    sim_notify.queue(db, inc, "DISPATCH", "responder", code, {"assignment_id": a.id})
     enqueue(db, "resource.updated", {"id": resource_id})
     return a
