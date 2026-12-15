@@ -1,6 +1,7 @@
 """Request bodies. Every input is validated here."""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -85,7 +86,7 @@ class AssignIn(Strict):
 class LocationIn(Strict):
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
-    fix_at: str | None = None  # ISO time of the GPS fix; defaults to now
+    fix_at: datetime | None = None  # time of the GPS fix (UTC if no offset); defaults to now
 
 
 class AvailabilityIn(Strict):

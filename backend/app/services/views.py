@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import policy
 from app.db import Base
 from app.models import Escalation, Incident, Resource, ResourceAssignment, Task
 from app.services import freshness, priority
@@ -25,7 +26,7 @@ def row(obj: Base) -> dict[str, Any]:
 def resource(r: Resource, now: datetime | None = None) -> dict[str, Any]:
     fr, age = freshness.classify(r.last_fix_at, now or clock.now())
     return {**row(r), "freshness": fr, "fix_age_s": None if age is None else round(age, 1),
-            "simulated": True}
+            "freshness_policy": policy("freshness"), "simulated": True}
 
 
 def active_assignment(db: Session, incident_id: int) -> ResourceAssignment | None:

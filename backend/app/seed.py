@@ -12,6 +12,7 @@ from app.config import DATA_DIR, policy, settings
 from app.db import Base, SessionLocal, engine, init_db
 from app.models import Facility, Resource, User
 from app.services.clock import clock
+from app.services.sim_gps import LAG_S
 
 
 def seed(reset: bool = False) -> dict:
@@ -24,7 +25,7 @@ def seed(reset: bool = False) -> dict:
             return {"seeded": False, "reason": "already seeded (use --reset)"}
         res = json.loads((DATA_DIR / "seed_resources.json").read_text(encoding="utf-8"))["resources"]
         for r in res:
-            fix = {"ok": now, "stale": now - timedelta(seconds=200), "none": None}[r["sim_gps"]]
+            fix = {"ok": now, "stale": now - timedelta(seconds=LAG_S), "none": None}[r["sim_gps"]]
             db.add(Resource(code=r["code"], name=r["name"], type=r["type"], agency=r["agency"],
                             capability_tags=r["capability_tags"], availability=r["availability"],
                             base_lat=r["lat"], base_lon=r["lon"],

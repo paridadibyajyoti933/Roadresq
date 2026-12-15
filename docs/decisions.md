@@ -14,3 +14,9 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 8 | `maplibre-gl` excluded from Vite dependency pre-bundling. | Its ESM build loads its worker by relative URL; pre-bundling broke it ("Worker failed to load"). |
 | 9 | Session token kept in `localStorage`. | Demo with synthetic accounts; would be an httpOnly cookie in production. |
 | 10 | Map tiles from tile.openstreetmap.org (needs internet). Everything else runs offline. | Brief requires OSM raster tiles with attribution; no offline tile server in scope. |
+| 11 | Unit-to-incident ETAs search the reversed graph; incident-to-facility ETAs will search the forward graph. | Brief section 3 names the reversed graph for both, but one-way roads make the two directions differ. |
+| 12 | An ALS unit also satisfies a BLS requirement (`capability_implies` in `config/scoring.yaml`). | Otherwise P2 and P3 incidents would exclude the better-equipped units. |
+| 13 | Required capability excludes a unit; a missing *preferred* capability (TRAUMA_KIT for P1 and P2) adds the mismatch penalty. | Gives weight w2 a meaning once units missing a required capability are already filtered out. Demo default, not policy. |
+| 14 | An operator may override capability, GPS and no-route exclusions with a reason, but not availability or unit type. | The human decides, but one unit cannot serve two incidents. |
+| 15 | The simulated `stale` GPS profile reports fixes 200 s late instead of stopping. | A stopped feed would turn UNAVAILABLE after 100 s, so the STALE case could not be demonstrated. |
+| 16 | Snapping uses only nodes reachable in both directions (36,420 of 36,476). | Avoids false "no route" results on one-way stubs at the map edge. |

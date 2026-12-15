@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Incident, Priority } from "../api/types";
+import type { Freshness, Incident, Priority, Resource } from "../api/types";
 
 export function PriorityChip({ p }: { p: Priority | null }) {
   return <span className={`chip ${p ? p.toLowerCase() : "pnone"}`}>{p ?? "Not set"}</span>;
@@ -9,13 +9,34 @@ export function StateChip({ s }: { s: string }) {
   return <span className="chip state">{s.replace(/_/g, " ")}</span>;
 }
 
-function useNow(ms = 1000) {
+export function useNow(ms = 1000) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), ms);
     return () => clearInterval(t);
   }, [ms]);
   return now;
+}
+
+export const FCOLOR: Record<Freshness, string> = { FRESH: "#009e73", DELAYED: "#56b4e9", STALE: "#cc79a7", UNAVAILABLE: "#555555" };
+
+/** Freshness now, not when fetched: if updates stop arriving, a fix must still age to STALE on screen. */
+export function freshnessNow(r: Resource, fetchedAt: number, now: number): { state: Freshness; text: string } {
+  if (r.fix_age_s == null) return { state: "UNAVAILABLE", text: "no fix received" };
+  const age = r.fix_age_s + Math.max(0, now - fetchedAt) / 1000;
+  const p = r.freshness_policy;
+  const state = age < p.fresh_max_s ? "FRESH" : age <= p.delayed_max_s ? "DELAYED" : age <= p.stale_max_s ? "STALE" : "UNAVAILABLE";
+  return { state, text: `last fix ${Math.round(age)} s ago` };
+}
+
+export function FreshnessChip({ r, fetchedAt }: { r: Resource; fetchedAt: number }) {
+  const f = freshnessNow(r, fetchedAt, useNow());
+  return (
+    <span className="small nowrap">
+      <span className="dot" style={{ background: FCOLOR[f.state] }} /> <strong>{f.state}</strong>
+      <div className="muted">{f.text}</div>
+    </span>
+  );
 }
 
 const fmt = (s: number) => `${s < 0 ? "-" : ""}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, "0")}`;

@@ -8,8 +8,8 @@ from app.auth.deps import actor_of, current_user, require, sos_rate_limit
 from app.db import get_db
 from app.errors import ApiError, bad_request, conflict, not_found
 from app.models import Incident, IncidentEvent, User
-from app.schemas import CloseIn, DedupIn, IncidentCreate, IncidentPatch, PrioritiseIn, PublicSOS, ReasonIn, VerifyIn
-from app.services import checklist, intake, lifecycle, state_machine, views
+from app.schemas import AssignIn, CloseIn, DedupIn, IncidentCreate, IncidentPatch, PrioritiseIn, PublicSOS, ReasonIn, VerifyIn
+from app.services import allocation, checklist, intake, lifecycle, state_machine, views
 from app.services.events import SYSTEM, Actor, record
 from app.services.state_machine import TERMINAL
 from app.services.tasks import complete_key
@@ -127,6 +127,25 @@ def prioritise(incident_id: int, body: PrioritiseIn, db: Session = Depends(get_d
     if inc.workflow_state == "VERIFIED":
         state_machine.transition(db, inc, "PRIORITISED", actor, note=body.reason)
         state_machine.transition(db, inc, "RESOURCE_SEARCH", SYSTEM, note="Searching for resources")
+    db.commit()
+    return views.incident(db, inc, detail=True)
+
+
+@router.get("/incidents/{incident_id}/candidates")
+def candidates(incident_id: int, db: Session = Depends(get_db), _: User = Depends(OPS)) -> dict:
+    """Ranked units with "why" and excluded units with "why not". Never auto-selects."""
+    inc = get_incident(db, incident_id)
+    if inc.workflow_state in TERMINAL:
+        raise conflict(f"Incident is {inc.workflow_state}")
+    ev = allocation.evaluate(db, inc)
+    return {**ev.route.meta(), "candidates": ev.candidates, "excluded": ev.excluded}
+
+
+@router.post("/incidents/{incident_id}/assign")
+def assign(incident_id: int, body: AssignIn, db: Session = Depends(get_db), user: User = Depends(OPS)) -> dict:
+    """Assign or replace a unit (SIMULATED). This records a decision; it does not dispatch anything."""
+    inc = get_incident(db, incident_id)
+    allocation.assign(db, inc, body.resource_id, body.override_reason, actor_of(user))
     db.commit()
     return views.incident(db, inc, detail=True)
 

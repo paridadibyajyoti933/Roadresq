@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
-import type { Incident } from "../api/types";
-import { DueChip, PriorityChip, StateChip } from "../components/Chips";
+import type { Incident, Resource } from "../api/types";
+import { DueChip, FCOLOR, freshnessNow, PriorityChip, StateChip, useNow } from "../components/Chips";
 import { MapView, type MapPoint } from "../components/MapView";
 import { useLive } from "../state/live";
 import { go } from "../state/router";
@@ -15,6 +15,8 @@ export function Dashboard() {
   const [sel, setSel] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [units, setUnits] = useState<{ list: Resource[]; fetchedAt: number }>({ list: [], fetchedAt: 0 });
+  const now = useNow(5000);
 
   const load = useCallback(async () => {
     try {
@@ -30,8 +32,19 @@ export function Dashboard() {
   }, [activeOnly]);
   useEffect(() => void load(), [load]);
 
+  const loadUnits = useCallback(async () => {
+    try {
+      const list = await api<Resource[]>("/resources");
+      setUnits({ list, fetchedAt: Date.now() });
+    } catch (e) {
+      setErr(errorText(e));
+    }
+  }, []);
+  useEffect(() => void loadUnits(), [loadUnits]);
+
   // Live: fetch only the incident that changed and upsert it.
   useLive(async (m) => {
+    if (m.topic === "resource.updated") return loadUnits();
     if (m.topic !== "incident.updated") return;
     const id = Number(m.data.id);
     try {
@@ -47,6 +60,13 @@ export function Dashboard() {
       /* a later event or reload will catch up */
     }
   });
+
+  const unitPoints: MapPoint[] = useMemo(() => units.list.flatMap((r) => {
+    if (r.last_lat == null || r.last_lon == null) return [];
+    const f = freshnessNow(r, units.fetchedAt, Math.max(now, units.fetchedAt));
+    return [{ id: r.id, lat: r.last_lat, lon: r.last_lon, color: FCOLOR[f.state], label: `${r.code} (simulated): ${r.availability.replace(/_/g, " ").toLowerCase()}, GPS ${f.state}, ${f.text}` }];
+  }), [units, now]);
+  const hidden = units.list.filter((r) => r.last_lat == null).map((r) => r.code);
 
   const list = [...rows.values()].sort((a, b) => b.id - a.id);
   const points: MapPoint[] = list.map((i) => ({
@@ -94,13 +114,19 @@ export function Dashboard() {
         )}
       </section>
       <section className="stack" aria-label="Map">
-        <MapView points={points} selected={sel} onPick={(id) => (sel === id ? go(`/incidents/${id}`) : setSel(id))} />
+        <MapView points={points} resources={unitPoints} selected={sel} onPick={(id) => (sel === id ? go(`/incidents/${id}`) : setSel(id))} />
         <div className="legend">
           <span><span className="dot" style={{ background: PCOLOR.P1 }} /> P1</span>
           <span><span className="dot" style={{ background: PCOLOR.P2 }} /> P2</span>
           <span><span className="dot" style={{ background: PCOLOR.P3 }} /> P3</span>
           <span><span className="dot" style={{ background: "#9ca3af" }} /> Priority not set</span>
-          <span className="muted">Click a marker to select, click again to open. Resource markers arrive with routing (M3).</span>
+          <span className="muted">Large circles: incidents. Click to select, click again to open.</span>
+        </div>
+        <div className="legend">
+          {(Object.keys(FCOLOR) as (keyof typeof FCOLOR)[]).map((k) => (
+            <span key={k}><span className="dot" style={{ background: FCOLOR[k] }} /> GPS {k}</span>
+          ))}
+          <span className="muted">Small circles: simulated units at their last fix.{hidden.length > 0 && ` No position: ${hidden.join(", ")}.`}</span>
         </div>
       </section>
     </div>

@@ -9,6 +9,59 @@ export interface User {
   facility_id: number | null;
 }
 
+export type Freshness = "FRESH" | "DELAYED" | "STALE" | "UNAVAILABLE";
+
+export interface Resource {
+  id: number;
+  code: string;
+  name: string;
+  type: string;
+  agency: string;
+  capability_tags: string[];
+  availability: "AVAILABLE" | "ASSIGNED" | "RETURNING" | "OFF_DUTY";
+  last_lat: number | null;
+  last_lon: number | null;
+  last_fix_at: string | null;
+  freshness: Freshness;
+  fix_age_s: number | null;
+  freshness_policy: { fresh_max_s: number; delayed_max_s: number; stale_max_s: number };
+}
+
+/** Every ETA comes with these; the UI must show them. */
+export interface RouteMeta {
+  provider: string;
+  computed_at: string;
+  traffic_note: string;
+  origin_snap_m: number;
+}
+
+export interface Candidate {
+  resource: Resource;
+  rank: number;
+  eta_s: number;
+  distance_m: number;
+  score: number;
+  score_parts: Record<string, number>;
+  why: string;
+}
+
+export interface Excluded {
+  resource: Resource;
+  why_not: string[];
+  overridable: boolean;
+}
+
+export interface CandidateSet extends RouteMeta {
+  candidates: Candidate[];
+  excluded: Excluded[];
+}
+
+export interface Route extends RouteMeta {
+  eta_s: number;
+  distance_m: number;
+  geometry: [number, number][];
+}
+
 export interface Incident {
   id: number;
   received_at: string;
@@ -35,6 +88,7 @@ export interface Incident {
   allowed_transitions: string[];
   open_escalations: number;
   next_due: { task: string; key: string; owner_role: string; due_at: string; seconds_left: number } | null;
+  assignment: { id: number; status: string; assigned_at: string; assigned_by: string; resource: Resource } | null;
   closure_missing?: string[];
 }
 

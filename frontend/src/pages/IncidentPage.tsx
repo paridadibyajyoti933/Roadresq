@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, errorText } from "../api/client";
-import type { Incident, Priority, TimelineEvent } from "../api/types";
-import { DueChip, PriorityChip, StateChip } from "../components/Chips";
+import type { CandidateSet, Incident, Priority, Route, TimelineEvent } from "../api/types";
+import { Candidates, EtaSource } from "../components/Candidates";
+import { DueChip, FCOLOR, FreshnessChip, freshnessNow, PriorityChip, StateChip, useNow } from "../components/Chips";
 import { MapView } from "../components/MapView";
 import { Timeline } from "../components/Timeline";
 import { useSession } from "../state/auth";
@@ -54,6 +55,16 @@ export function IncidentPage({ id }: { id: number }) {
   const [err, setErr] = useState<string | null>(null);
   const [decision, setDecision] = useState("VERIFIED");
   const [prio, setPrio] = useState<Priority | "">("");
+  const [cands, setCands] = useState<(CandidateSet & { fetchedAt: number }) | null>(null);
+  const [candErr, setCandErr] = useState<string | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [route, setRoute] = useState<Route | null>(null);
+  const [routeErr, setRouteErr] = useState<string | null>(null);
+  const now = useNow(5000);
+
+  const canAct = session?.user.role === "operator" || session?.user.role === "admin";
+  const canAssign = canAct && !!inc?.priority
+    && ["RESOURCE_ASSIGNED", "REASSIGNMENT_REQUIRED"].some((s) => inc.allowed_transitions.includes(s));
 
   const load = useCallback(async () => {
     try {
@@ -66,14 +77,47 @@ export function IncidentPage({ id }: { id: number }) {
     }
   }, [id]);
   useEffect(() => void load(), [load]);
+  const loadCands = useCallback(async () => {
+    if (!canAssign) return setCands(null);
+    try {
+      const c = await api<CandidateSet>(`/incidents/${id}/candidates`);
+      setCands({ ...c, fetchedAt: Date.now() });
+      setCandErr(null);
+    } catch (e) {
+      setCandErr(errorText(e));
+    }
+  }, [id, canAssign]);
+  // Priority, place and the assigned unit all change the ranking.
+  useEffect(() => void loadCands(), [loadCands, inc?.priority, inc?.lat, inc?.lon, inc?.assignment?.id]);
+
+  // Route line: the unit being compared, else the assigned unit. No usable position, no line.
+  const unit = [...(cands?.candidates ?? []), ...(cands?.excluded ?? [])].find((c) => c.resource.id === picked)?.resource ?? inc?.assignment?.resource;
+  const unitAt = cands && unit !== inc?.assignment?.resource ? cands.fetchedAt : inc?.fetchedAt ?? 0;
+  const fresh = unit && freshnessNow(unit, unitAt, Math.max(now, unitAt));
+  const located = !!fresh && fresh.state !== "UNAVAILABLE" && unit.last_lat != null;
+  const ends = located && inc ? JSON.stringify({ from_lat: unit.last_lat, from_lon: unit.last_lon, to_lat: inc.lat, to_lon: inc.lon }) : null;
+  useEffect(() => {
+    setRoute(null);
+    setRouteErr(null);
+    if (!ends) return;
+    let live = true;
+    api<Route>("/routes/compute", { body: JSON.parse(ends) })
+      .then((r) => live && setRoute(r))
+      .catch((e) => live && setRouteErr(errorText(e)));
+    return () => void (live = false);
+  }, [ends]);
+
   useLive((m) => {
+    if (m.topic === "resource.updated") {
+      loadCands();
+      if (inc?.assignment) load();
+    }
     if ((m.topic === "incident.updated" && Number(m.data.id) === id) || (m.topic === "task.updated" && Number(m.data.incident_id) === id)) load();
   });
 
   if (err && !inc) return <div className="alert error" role="alert">{err}</div>;
   if (!inc) return <p className="muted">Loading incident…</p>;
 
-  const canAct = session?.user.role === "operator" || session?.user.role === "admin";
   const can = (s: string) => inc.allowed_transitions.includes(s);
   const verifyOptions = [
     can("VERIFYING") && ["START", "Start verification"],
@@ -120,8 +164,49 @@ export function IncidentPage({ id }: { id: number }) {
             </div>
           )}
         </section>
-        <MapView points={[{ id: inc.id, lat: inc.lat, lon: inc.lon, color: "#d55e00", label: `#${inc.id}` }]} small zoom={13} />
+        <section className="stack" aria-label="Map and route">
+          <MapView
+            points={[{ id: inc.id, lat: inc.lat, lon: inc.lon, color: "#d55e00", label: `#${inc.id}` }]}
+            resources={located ? [{ id: unit.id, lat: unit.last_lat!, lon: unit.last_lon!, color: FCOLOR[fresh.state], label: `${unit.code} (simulated), GPS ${fresh.state}, ${fresh.text}` }] : []}
+            route={route?.geometry}
+            small
+            zoom={13}
+          />
+          {unit && (
+            <div className="small">
+              <strong>{unit.code}</strong>{unit.id === inc.assignment?.resource.id ? " (assigned)" : " (comparing)"}:{" "}
+              {!located ? "no usable GPS position, so no route is shown." : routeErr ? routeErr : !route ? "computing route…" : (
+                <>
+                  {Math.floor(route.eta_s / 60)} min {Math.floor(route.eta_s % 60)} s, {(route.distance_m / 1000).toFixed(1)} km from its last fix. <EtaSource r={route} />
+                  <div className="muted">The line joins mapped junctions, so it may cut across bends.</div>
+                </>
+              )}
+            </div>
+          )}
+        </section>
       </div>
+
+      {inc.assignment && (
+        <section className="card row" aria-label="Assigned unit">
+          <h2 style={{ margin: 0 }}>Assigned: {inc.assignment.resource.code}</h2>
+          <StateChip s={inc.assignment.status} />
+          <FreshnessChip r={inc.assignment.resource} fetchedAt={inc.fetchedAt} />
+          <span className="small">By {inc.assignment.assigned_by} at {new Date(inc.assignment.assigned_at).toLocaleTimeString()}. Assigned only: nothing has been sent to the crew.</span>
+        </section>
+      )}
+      {candErr && <div className="alert error" role="alert">Candidates: {candErr}</div>}
+      {canAssign && !cands && !candErr && <p className="muted">Ranking units…</p>}
+      {canAssign && cands && (
+        <Candidates
+          incidentId={id}
+          data={cands}
+          fetchedAt={cands.fetchedAt}
+          replacing={!!inc.assignment}
+          picked={picked}
+          onPick={setPicked}
+          onAssigned={() => (setPicked(null), load())}
+        />
+      )}
 
       {canAct && open && (
         <div className="grid2">
@@ -162,7 +247,7 @@ export function IncidentPage({ id }: { id: number }) {
           )}
         </div>
       )}
-      {!canAct && <p className="muted small">Signed in as {session?.user.role}: read-only view. Operators verify and prioritise.</p>}
+      {!canAct && <p className="muted small">Signed in as {session?.user.role}: read-only view. Operators verify, prioritise and assign.</p>}
 
       <section className="card stack">
         <h2>Timeline ({events.length} events, append-only)</h2>

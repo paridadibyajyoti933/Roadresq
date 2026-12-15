@@ -2,6 +2,7 @@
 default_kmh: 30
 road_factor_haversine: 1.4    # fallback provider: straight line x factor
 haversine_kmh: 40
+max_snap_m: 3000              # farther than this from a mapped road: graph ETA is not used
 classes:
   motorway: 80
   motorway_link: 50

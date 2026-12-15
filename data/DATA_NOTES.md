@@ -3,7 +3,7 @@
 Everything in this folder is for a SIMULATED DEMO.
 
 - `seed_resources.json`: synthetic ambulances, patrol and crane. Codes, bases and capabilities are invented.
-  `sim_gps` drives the simulated GPS feed: `ok` (regular fixes), `stale` (fix stops after seeding), `none` (never reports).
+  `sim_gps` drives the simulated GPS feed: `ok` (regular fixes), `stale` (fixes arrive 200 s late), `none` (never reports).
 - `seed_facilities.json`: hospital names come from public listings. Coordinates are approximate and unverified.
   Capability tags and the scheme flag are **synthetic**. They are not real capability, bed or scheme data.
   Each facility gets `source` and `last_verified_at` set to the seed time, and is labelled simulated in the UI.

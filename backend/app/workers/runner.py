@@ -6,7 +6,7 @@ import logging
 from collections.abc import Callable
 
 from app.db import SessionLocal
-from app.services import metrics
+from app.services import metrics, sim_gps
 
 log = logging.getLogger("roadresq.workers")
 
@@ -26,5 +26,11 @@ def _flush_metrics() -> None:
         metrics.flush(db)
 
 
+def _sim_gps() -> None:
+    with SessionLocal() as db:
+        sim_gps.tick(db)
+
+
 def start_all() -> list[asyncio.Task]:
-    return [asyncio.create_task(every(5, "metrics", _flush_metrics))]
+    return [asyncio.create_task(every(5, "metrics", _flush_metrics)),
+            asyncio.create_task(every(5, "sim_gps", _sim_gps))]
