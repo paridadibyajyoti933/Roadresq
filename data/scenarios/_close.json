@@ -1,0 +1,5 @@
+[
+  {"as": "operator1", "call": "GET /incidents/{id}/tasks", "save": {"task": "key=inform_police.id"}},
+  {"say": "Operator records the police information step", "as": "operator1", "call": "POST /tasks/{task}/complete", "body": {"evidence": "Entered in the demo log; no real police contacted"}},
+  {"say": "Every required step is done: operator closes the case", "as": "operator1", "call": "POST /incidents/{id}/close", "body": {"disposition": "Patient handed over to {facility} (simulated)", "confirm": true}, "expect": {"workflow_state": "CLOSED"}}
+]

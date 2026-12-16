@@ -1,0 +1,4 @@
+[
+  {"say": "Operator verifies the report", "as": "operator1", "call": "POST /incidents/{id}/verify", "body": {"decision": "VERIFIED", "reason": "Second caller confirms the crash (simulated)"}, "expect": {"workflow_state": "VERIFIED"}},
+  {"say": "Operator sets the priority with a reason", "as": "operator1", "call": "POST /incidents/{id}/prioritise", "body": {"priority": "{priority}", "reason": "Operator decision after the call (simulated)"}, "expect": {"workflow_state": "RESOURCE_SEARCH"}}
+]

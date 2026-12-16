@@ -1,0 +1,16 @@
+{"title": "Duplicate reports from two channels",
+ "vars": {"priority": "P1", "facility": "F-SCB", "assign_reason": null, "lat": 20.46, "lon": 85.89, "place": "Link Road, Cuttack", "what": "Auto-rickshaw and car collision"},
+ "steps": [
+  {"say": "A citizen reports a crash with the public form", "call": "POST /public/sos", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "expect": {"status": "UNVERIFIED"}, "save": {"id": "id"}},
+  {"say": "The simulated 112 adapter pushes the same crash", "as": "operator1", "call": "POST /adapters/sim112", "body": {"event_id": "{run}", "timestamp": "{now}", "lat": 20.4602, "lon": "{lon}", "location_text": "{place}", "description": "{what}", "reported_injured_count": 2}, "expect": {"dup_status": "FLAGGED", "dup_of_id": "{id}", "workflow_state": "RECEIVED"}, "save": {"dup": "id"}},
+  {"say": "Both reports exist. The operator confirms the duplicate", "as": "operator1", "call": "POST /incidents/{dup}/dedup", "body": {"decision": "CONFIRMED", "reason": "Same place, time and vehicles"}, "expect": {"workflow_state": "CANCELLED", "dup_status": "CONFIRMED"}},
+  {"say": "The first report stays open and continues", "as": "operator1", "call": "GET /incidents/{id}", "expect": {"workflow_state": "RECEIVED"}},
+  {"include": "_verify"},
+  {"include": "_assign"},
+  {"include": "_to_scene"},
+  {"include": "_refer"},
+  {"include": "_board"},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"include": "_close"}
+]}

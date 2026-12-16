@@ -1,0 +1,18 @@
+{"title": "No acknowledgement, escalation, reassignment",
+ "vars": {"priority": "P1", "facility": "F-SCB", "assign_reason": null, "lat": 20.42, "lon": 85.901, "place": "NH-16 near Kathajodi bridge", "what": "Car and auto-rickshaw collision"},
+ "steps": [
+  {"say": "Operator records a call", "as": "operator1", "call": "POST /incidents", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "expect": {"verification_status": "UNVERIFIED"}, "save": {"id": "id"}},
+  {"include": "_verify"},
+  {"include": "_assign"},
+  {"say": "{unit} does not acknowledge. Waiting for the 60 s limit in real time", "as": "operator1", "call": "GET /incidents/{id}", "wait": 90, "expect": {"workflow_state": "ESCALATED"}, "save": {"silent": "assignment.resource.code"}},
+  {"say": "The case escalates and the task stays open", "as": "operator1", "call": "GET /incidents/{id}/tasks", "expect": {"key=acknowledge_dispatch.status": "PENDING", "key=acknowledge_dispatch.escalation_level": 1}},
+  {"set": {"assign_reason": "First unit did not acknowledge in time"}},
+  {"include": "_assign"},
+  {"say": "The silent unit is no longer ranked", "as": "operator1", "call": "GET /incidents/{id}/candidates", "expect": {"excluded": {"contains": ["{silent}", "did not acknowledge"]}}},
+  {"include": "_to_scene"},
+  {"include": "_refer"},
+  {"include": "_board"},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"include": "_close"}
+]}

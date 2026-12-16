@@ -1,0 +1,16 @@
+{"title": "Crew rejects with a reason",
+ "vars": {"priority": "P2", "facility": "F-CAPITAL", "assign_reason": null, "lat": 20.34, "lon": 85.822, "place": "Nandankanan Road near Patia", "what": "Car overturned"},
+ "steps": [
+  {"say": "Operator records a call", "as": "operator1", "call": "POST /incidents", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "expect": {"verification_status": "UNVERIFIED"}, "save": {"id": "id"}},
+  {"include": "_verify"},
+  {"include": "_assign"},
+  {"say": "{unit} rejects with a reason", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/reject", "body": {"reason": "Vehicle breakdown (simulated)"}, "expect": {"workflow_state": "REASSIGNMENT_REQUIRED", "assignment": null}},
+  {"say": "The ranking shows why that unit is out", "as": "operator1", "call": "GET /incidents/{id}/candidates", "expect": {"excluded": {"contains": ["Vehicle breakdown"]}}},
+  {"include": "_assign"},
+  {"include": "_to_scene"},
+  {"include": "_refer"},
+  {"include": "_board"},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"include": "_close"}
+]}

@@ -1,0 +1,4 @@
+[
+  {"as": "operator1", "call": "GET /incidents/{id}/tasks", "save": {"task": "key=confirm_location.id"}},
+  {"say": "Operator confirms the location", "as": "operator1", "call": "POST /tasks/{task}/complete", "body": {"evidence": "Reporter confirmed the landmark (simulated)"}}
+]

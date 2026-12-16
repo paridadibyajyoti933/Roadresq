@@ -1,0 +1,14 @@
+{"title": "Stale GPS is penalised, missing GPS is excluded",
+ "vars": {"priority": "P1", "facility": "F-CAPITAL", "assign_reason": null, "lat": 20.302, "lon": 85.866, "place": "NH-16 near Rasulgarh", "what": "Bus hit a parked truck"},
+ "steps": [
+  {"say": "Operator records a call", "as": "operator1", "call": "POST /incidents", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "expect": {"verification_status": "UNVERIFIED"}, "save": {"id": "id"}},
+  {"include": "_verify"},
+  {"say": "NHAI-AMB-04 is ranked with a STALE penalty; 108-AMB-06 has no GPS fix and is excluded", "as": "operator1", "call": "GET /incidents/{id}/candidates", "expect": {"candidates": {"contains": ["NHAI-AMB-04", "GPS STALE: position may be wrong"]}, "excluded": {"contains": ["108-AMB-06", "no fix received"]}}},
+  {"include": "_assign"},
+  {"include": "_to_scene"},
+  {"include": "_refer"},
+  {"include": "_board"},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"include": "_close"}
+]}

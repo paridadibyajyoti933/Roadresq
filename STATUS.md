@@ -9,8 +9,9 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M3 Routing and ranking | DONE: gate passed |
 | M4 Closed loop | DONE: gate passed |
 | M5 Hospital and closure | DONE: gate passed |
-| M6 Scenario runner and demo | next |
-| M7–M9 | not started |
+| M6 Scenario runner and demo | DONE: gate passed |
+| M7 Analytics and experiment | next |
+| M8–M9 | not started |
 
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
@@ -63,16 +64,25 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - UI: facility and closure page, hospital panel, MIST form on the responder page.
 - Gate: `tests/test_referral.py`. In Chrome: first hospital rejected, second accepted, MIST, team ready, handover, close refused with two open tasks, then closed after both were done.
 
+## M6 Scenario runner and demo: what works
+- `data/scenarios/*.json`: scenarios 1, 2, 3, 4, 5, 6 and 8, played by `simulator/scenario_runner/runner.py` through the real HTTP API as each role. A step that does not end as expected stops the run with the reason.
+- Units drive along the computed road route and send one GPS fix per second.
+- `scripts/demo.ps1` / `.sh`: seeds its own `demo.db` (the normal database is not touched), starts API and web app, plays 1, 2, 5 and 8. Options: other scenario numbers, `--speed`, `--pause`, `--delay`, `--exit`.
+- Incident page: the route line leads to the facility once the patient is on board.
+- Gate: the full demo ran on a fresh database with no manual step in 271 s (scenario 1 watched in Chrome). Scenarios 3, 4 and 6 also ran live. `tests/test_scenarios.py` plays every scenario with a frozen clock.
+
 ## Simulated
+- Units in scenarios move 60 times faster than their ETA (`--speed`). Recorded arrival and delivery times of demo incidents are therefore compressed: they are not evidence for any service level. The 60 s acknowledgement wait in scenario 2 is real time.
 - Notifications: nothing is sent to any person or device.
-- GPS: a background worker gives seeded units a new fix about every 15–20 s (`ok`), 200 s late (`stale`) or never (`none`). Units do not move yet (M6).
+- GPS: a background worker gives seeded units a new fix about every 15–20 s (`ok`), 200 s late (`stale`) or never (`none`). Units move only when a scenario drives them.
 - All intake is synthetic; no real 112/ERSS, NHAI, 108, police or hospital connection.
 
 ## Stubbed or missing (planned in later milestones)
 - The RESOURCE_UNAVAILABLE state is never entered automatically; with no eligible unit the UI says so and allows an override.
 - The crew has no separate "arrived at hospital" step; the next recorded fact after "patient on board" is the hospital's handover.
 - One referral and one MIST card per incident; several patients are M8.
-- Scenario runner, demo script, `scripts/demo` and `scripts/experiment` (M6, M7).
+- `scripts/experiment` (M7). Scenarios 7 and 9 (M8), 10 (P2).
+- `SIM_CLOCK_ENABLED` in `.env.example` has no effect yet.
 - README is minimal until M9.
 
 ## Known issues

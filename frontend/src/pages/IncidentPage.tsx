@@ -23,7 +23,7 @@ export function IncidentPage({ id }: { id: number }) {
   const [cands, setCands] = useState<(CandidateSet & { fetchedAt: number }) | null>(null);
   const [candErr, setCandErr] = useState<string | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
-  const [route, setRoute] = useState<Route | null>(null);
+  const [route, setRoute] = useState<(Route & { leg: string }) | null>(null);
   const [routeErr, setRouteErr] = useState<string | null>(null);
   const now = useNow(5000);
 
@@ -65,17 +65,21 @@ export function IncidentPage({ id }: { id: number }) {
   const unitAt = cands && unit !== inc?.assignment?.resource ? cands.fetchedAt : inc?.fetchedAt ?? 0;
   const fresh = unit && freshnessNow(unit, unitAt, Math.max(now, unitAt));
   const located = !!fresh && fresh.state !== "UNAVAILABLE" && unit.last_lat != null;
-  const ends = located && inc ? JSON.stringify({ from_lat: unit.last_lat, from_lon: unit.last_lon, to_lat: inc.lat, to_lon: inc.lon }) : null;
+  // With the patient on board the unit drives to the facility, not to the crash.
+  const transporting = unit?.id === inc?.assignment?.resource.id && inc?.assignment?.status === "TRANSPORTING";
+  const target = transporting ? inc?.referral?.facility : inc;
+  const ends = located && target ? JSON.stringify({ from_lat: unit.last_lat, from_lon: unit.last_lon, to_lat: target.lat, to_lon: target.lon }) : null;
+  const leg = `${unit?.id}:${transporting ? `facility ${inc?.referral?.facility_id}` : "crash"}`;
   useEffect(() => {
-    setRoute(null);
+    setRoute((r) => (ends && r?.leg === leg ? r : null)); // a moving unit keeps its line until the next one is ready
     setRouteErr(null);
     if (!ends) return;
     let live = true;
     api<Route>("/routes/compute", { body: JSON.parse(ends) })
-      .then((r) => live && setRoute(r))
+      .then((r) => live && setRoute({ ...r, leg }))
       .catch((e) => live && setRouteErr(errorText(e)));
     return () => void (live = false);
-  }, [ends]);
+  }, [ends, leg]);
 
   useLive((m) => {
     if (m.topic === "resource.updated") {
@@ -155,9 +159,9 @@ export function IncidentPage({ id }: { id: number }) {
           {unit && (
             <div className="small">
               <strong>{unit.code}</strong>{unit.id === inc.assignment?.resource.id ? " (assigned)" : " (comparing)"}:{" "}
-              {!located ? "no usable GPS position, so no route is shown." : routeErr ? routeErr : !route ? "computing route…" : (
+              {!located ? "no usable GPS position, so no route is shown." : !ends ? "patient on board, no facility contacted yet." : routeErr ? routeErr : !route ? "computing route…" : (
                 <>
-                  {Math.floor(route.eta_s / 60)} min {Math.floor(route.eta_s % 60)} s, {(route.distance_m / 1000).toFixed(1)} km from its last fix. <EtaSource r={route} />
+                  {Math.floor(route.eta_s / 60)} min {Math.floor(route.eta_s % 60)} s, {(route.distance_m / 1000).toFixed(1)} km from its last fix to {transporting ? inc.referral?.facility.name : "the crash"}. <EtaSource r={route} />
                   <div className="muted">The line joins mapped junctions, so it may cut across bends.</div>
                 </>
               )}

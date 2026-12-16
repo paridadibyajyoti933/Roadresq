@@ -13,3 +13,4 @@ cache/
 frontend/node_modules/
 simulator/results/*.tmp
 *.tsbuildinfo
+*.log

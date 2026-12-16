@@ -1,0 +1,14 @@
+{"title": "Case kept open because of an incomplete task",
+ "vars": {"priority": "P1", "facility": "F-SCB", "assign_reason": null, "lat": 20.385, "lon": 85.895, "place": "NH-16 near Phulnakhara", "what": "Car hit the road divider"},
+ "steps": [
+  {"say": "Operator records a call", "as": "operator1", "call": "POST /incidents", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "expect": {"verification_status": "UNVERIFIED"}, "save": {"id": "id"}},
+  {"include": "_verify"},
+  {"include": "_assign"},
+  {"include": "_to_scene"},
+  {"include": "_refer"},
+  {"include": "_board"},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"say": "Operator tries to close: refused, the police step is open", "as": "operator1", "call": "POST /incidents/{id}/close", "body": {"disposition": "Patient handed over to {facility} (simulated)", "confirm": true}, "status": 409, "expect": {"error.details.missing": {"contains": ["Inform police"]}}},
+  {"say": "The case stays open with a clear reason", "as": "operator1", "call": "GET /incidents/{id}", "expect": {"workflow_state": "HANDOVER", "closure_missing": {"contains": ["Inform police"]}}}
+]}

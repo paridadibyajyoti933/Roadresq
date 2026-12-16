@@ -1,0 +1,5 @@
+[
+  {"as": "operator1", "call": "GET /incidents/{id}/facility-options"},
+  {"as": "operator1", "call": "GET /facilities", "save": {"facility_id": "code={facility}.id", "fac_lat": "code={facility}.lat", "fac_lon": "code={facility}.lon"}},
+  {"say": "Operator compares facilities and contacts {facility}", "as": "operator1", "call": "POST /incidents/{id}/referrals", "body": {"facility_id": "{facility_id}", "reason": "Best trade-off of road time and capability (sample data)"}, "expect": {"status": "PENDING"}, "save": {"referral": "id"}}
+]

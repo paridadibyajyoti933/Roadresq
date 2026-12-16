@@ -1,0 +1,6 @@
+[
+  {"say": "{facility} accepts the patient", "as": "hosp-{facility}", "call": "POST /referrals/{referral}/response", "body": {"decision": "ACCEPTED", "reason": "Can receive (simulated)"}, "expect": {"status": "ACCEPTED", "team_ready_at": null}},
+  {"say": "{facility} acknowledges: team ready", "as": "hosp-{facility}", "call": "POST /referrals/{referral}/team-ready"},
+  {"drive": "{unit}", "to": ["{fac_lat}", "{fac_lon}"]},
+  {"say": "{facility} confirms the handover; {unit} is released", "as": "hosp-{facility}", "call": "POST /incidents/{id}/handover", "body": {"referral_id": "{referral}"}, "expect": {"workflow_state": "HANDOVER", "assignment": null}}
+]

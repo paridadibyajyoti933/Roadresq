@@ -1,0 +1,18 @@
+{"title": "Hospital rejects, second facility accepts",
+ "vars": {"priority": "P1", "facility": "F-CAPITAL", "assign_reason": null, "lat": 20.28, "lon": 85.85, "place": "Cuttack Road near Laxmisagar", "what": "Two-wheeler hit by truck"},
+ "steps": [
+  {"say": "Operator records a call", "as": "operator1", "call": "POST /incidents", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "expect": {"verification_status": "UNVERIFIED"}, "save": {"id": "id"}},
+  {"include": "_verify"},
+  {"include": "_assign"},
+  {"include": "_to_scene"},
+  {"include": "_refer"},
+  {"include": "_board"},
+  {"say": "{facility} rejects the patient", "as": "hosp-{facility}", "call": "POST /referrals/{referral}/response", "body": {"decision": "REJECTED", "reason": "Operation theatre in use (simulated)"}, "expect": {"status": "REJECTED"}},
+  {"say": "The case asks for the next facility", "as": "operator1", "call": "GET /incidents/{id}", "expect": {"workflow_state": "HOSPITAL_REJECTED", "referral": null}},
+  {"set": {"facility": "F-AIIMS"}},
+  {"include": "_refer"},
+  {"say": "The MIST card moved to {facility}", "as": "operator1", "call": "GET /incidents/{id}", "expect": {"workflow_state": "PATIENT_TRANSFER", "referral.mist_mechanism": "Synthetic: two-wheeler hit by truck"}},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"include": "_close"}
+]}

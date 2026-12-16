@@ -99,6 +99,8 @@ export interface Facility {
   id: number;
   code: string;
   name: string;
+  lat: number;
+  lon: number;
   capability_tags: string[];
   scheme_designated: boolean;
   source: string;

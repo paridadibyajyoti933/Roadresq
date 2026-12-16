@@ -31,3 +31,6 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 25 | Added a "Choose and contact a receiving facility" task (180 s demo default), opened on arrival and after a hospital rejection. | Otherwise a patient without a destination would have no owner and no timer. |
 | 26 | Intake adapter endpoints need the operator role. | No machine accounts in the demo; a real integration would use its own credentials. |
 | 27 | Sensor and AIS-140 incidents have no description; duplicate detection then uses distance and time only. | Generated text would never match a caller's words, so duplicates across channels would be missed. |
+| 28 | Scenarios are JSON lists of HTTP calls with expected results; shared parts are `_*.json` files. | The runner stays generic: a new scenario needs no new code, and it can do nothing a real user could not. |
+| 29 | `scripts/demo` uses its own `demo.db` and refuses to start if port 8000 or 5173 is in use. | It resets its database on every run and must never wipe working data or play into another server. |
+| 30 | Scenario units move faster than real time; timers are not accelerated. | An 8 minute drive is too long for a demo; a faster server clock would make every displayed time wrong. |

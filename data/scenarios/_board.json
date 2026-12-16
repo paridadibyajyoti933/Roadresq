@@ -1,0 +1,4 @@
+[
+  {"say": "Crew submits the MIST card", "as": "resp-{unit}", "call": "POST /referrals/{referral}/mist", "body": {"mechanism": "Synthetic: two-wheeler hit by truck", "injuries": "Synthetic: leg", "signs": "Synthetic: awake", "treatment": "Synthetic: splint"}},
+  {"say": "Patient on board, {unit} leaves the scene", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/transfer", "expect": {"workflow_state": "PATIENT_TRANSFER"}}
+]

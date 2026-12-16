@@ -1,0 +1,6 @@
+[
+  {"say": "{unit} acknowledges the simulated dispatch", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/acknowledge", "expect": {"workflow_state": "ACKNOWLEDGED"}},
+  {"say": "{unit} departs", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/depart", "expect": {"workflow_state": "EN_ROUTE"}},
+  {"drive": "{unit}", "to": ["{lat}", "{lon}"]},
+  {"say": "{unit} arrives on scene", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/arrive", "expect": {"workflow_state": "ON_SCENE"}}
+]

@@ -1,0 +1,13 @@
+{"title": "Happy path from report to closure",
+ "vars": {"priority": "P1", "facility": "F-CAPITAL", "assign_reason": null, "lat": 20.36, "lon": 85.885, "place": "NH-16 near Pahala", "what": "Two-wheeler hit by truck"},
+ "steps": [
+  {"say": "A citizen reports a crash with the public form", "call": "POST /public/sos", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "expect": {"status": "UNVERIFIED"}, "save": {"id": "id"}},
+  {"include": "_verify"},
+  {"include": "_assign"},
+  {"include": "_to_scene"},
+  {"include": "_refer"},
+  {"include": "_board"},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"include": "_close"}
+]}
