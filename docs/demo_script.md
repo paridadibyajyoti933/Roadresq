@@ -1,0 +1,36 @@
+# Demo script: two minutes
+
+One story, scenario 2: the first crew stays silent, RoadResQ notices, a second crew brings the patient in. The scenario plays itself; you open pages and talk. Times were measured on one run and may shift by a few seconds.
+
+## Before
+1. Stop `scripts/dev` if it runs.
+2. Run `.\scripts\demo.ps1 2 --delay 45`.
+3. Open <http://localhost:5173> and click **Operator (demo)**. The banner "SIMULATED DEMO / SYNTHETIC DATA" must stay in the picture.
+4. Start recording when the terminal prints "Operator records a call".
+
+## Story
+
+| Time | Screen | Say |
+|---|---|---|
+| 0:00 | Dashboard, the incident appears | "This is a simulation; nothing real is dispatched. A crash is reported on NH-16. An SOS alone does not bring help. RoadResQ coordinates what happens next." |
+| 0:05 | Click **Open** on the incident, show the ranked units | "The operator has verified the report and set the priority. Units are ranked by road time, capability and GPS age. Every unit has a reason, also the ones ruled out. A person decides." |
+| 0:25 | Assigned unit and its dispatch message | "The message was delivered. Delivered is not acknowledged, and the app never mixes the two." |
+| 0:40 | Checklist with the countdown | "Every step has an owner and a limit. This crew has 60 seconds. This wait is real time." |
+| 0:55 | "Missing before closure" | "This list shows what is still open. The case cannot be closed before it is empty." |
+| 1:08 | The red escalation message appears | "No answer. The case escalates by itself, and the task stays open. Nobody has to remember it." |
+| 1:12 | Assigned unit changes | "The operator replaces the unit with a reason. The silent one is now ruled out." |
+| 1:17 | Map: the unit drives | "The second crew accepts and drives. Movement is sped up 60 times. The ETA uses static road speeds, no live traffic." |
+| 1:35 | Click **Facility options, handover and closure** | "The operator compares hospitals side by side. These capabilities are sample data." |
+| 1:39 | Referral status | "Contacted, accepted, team ready, handed over: four separate facts, each from the person who did it." |
+| 1:52 | Handover confirmed | "The hospital confirms the handover, and only then the ambulance is free." |
+| 1:56 | State CLOSED | "Every step is done, so the case closes, with a complete timeline." |
+
+## If there is time
+- **Analytics:** "One silent crew cost 62 seconds; the chart shows where the time went." Use the number on the screen.
+- **Experiment:** "In a simulation of 100 incidents, none was left without an owner; with simple dispatch rules it was 10 to 23. It is not faster, it is more reliable." Always say "simulation".
+
+## Do not say
+- That RoadResQ is connected to 112, NHAI, 108, police or a hospital.
+- That it saves lives, shortens real response times or detects crashes.
+- "Live traffic" or "live beds".
+- Arrival times from the demo: the units drive 60 times too fast.

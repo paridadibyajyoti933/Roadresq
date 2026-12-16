@@ -2,4 +2,4 @@
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\_env.ps1"
 $api = Start-Process -FilePath $Py -ArgumentList "-m","uvicorn","app.main:app","--host","127.0.0.1","--port","8000","--reload" -WorkingDirectory "$Root\backend" -PassThru -NoNewWindow
-try { Push-Location "$Root\frontend"; npm run dev } finally { Pop-Location; Stop-Process -Id $api.Id -ErrorAction SilentlyContinue }
+try { Push-Location "$Root\frontend"; npm run dev } finally { Pop-Location; taskkill /T /F /PID $api.Id 2>$null | Out-Null }

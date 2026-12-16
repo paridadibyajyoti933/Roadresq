@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText } from "../api/client";
 import type { Incident } from "../api/types";
+import { EtaSource } from "../components/Candidates";
 import { DueChip, PriorityChip, StateChip } from "../components/Chips";
 import { ReasonForm } from "../components/ReasonForm";
 import { MistView, ReferralStatus } from "../components/Referral";
@@ -49,7 +50,7 @@ function ReferralCard({ inc, fetchedAt, onChanged }: { inc: Incident; fetchedAt:
         <dt>Patients</dt><dd>{inc.patients_count}</dd>
         <dt>Description</dt><dd>{inc.description ?? "-"}</dd>
         <dt>Ambulance</dt><dd>{inc.assignment ? `${inc.assignment.resource.code}: ${inc.assignment.status.replace(/_/g, " ").toLowerCase()}` : "released"}</dd>
-        <dt>Road time, crash site to here</dt><dd>{r.eta_s == null ? "unknown" : `${Math.round(r.eta_s / 60)} min`} <span className="muted small">(computed {new Date(r.contacted_at).toLocaleTimeString()}; static road speeds, no live traffic; not a live arrival time)</span></dd>
+        <dt>Road time, crash site to here</dt><dd>{r.eta_s == null ? "unknown" : `${Math.round(r.eta_s / 60)} min`} <span className="muted small">(not a live arrival time)</span> {r.eta_source && <EtaSource r={r.eta_source} />}</dd>
       </dl>
       <ReferralStatus r={r} />
       <MistView r={r} />

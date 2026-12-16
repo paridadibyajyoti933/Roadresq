@@ -59,7 +59,7 @@ def test_options_show_trade_off_and_select_nothing(client, op, transfer):
     assert etas == sorted(etas) and "nearest by road" in d["options"][0]["trade_off"]
     by = {o["facility"]["code"]: o for o in d["options"]}
     assert "lacks" in by["F-CHC-PHUL"]["trade_off"] and by["F-AIIMS"]["lacks"] == []
-    assert all(o["facility"]["source"] and o["facility"]["last_verified_at"] for o in d["options"])
+    assert all(o["facility"]["source"] and o["facility"]["last_verified_at"] is None for o in d["options"])
     assert get(client, op, f"/incidents/{i}")["referral"] is None
     assert client.get(f"/api/incidents/{i}/facility-options", headers=auth(client, "hospital1")).status_code == 403
 
@@ -71,6 +71,7 @@ def test_happy_path_closes_only_after_handover_and_tasks(client, op, transfer):
     assert any("Handover not confirmed" in m for m in close(client, op, i).json()["error"]["details"]["missing"])
     ref = contact(client, op, i, "F-CAPITAL")
     assert ref["status"] == "PENDING" and ref["team_ready_at"] is None
+    assert ref["eta_source"]["provider"] == "OSM road graph" and "no live traffic" in ref["eta_source"]["traffic_note"]
     give = {"referral_id": ref["id"]}
     assert post(client, hosp, f"/referrals/{ref['id']}/team-ready").status_code == 409  # not accepted yet
     assert answer(client, auth(client, "hosp-f-scb"), ref, "ACCEPTED").status_code == 403  # another facility

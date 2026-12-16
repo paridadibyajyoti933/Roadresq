@@ -12,7 +12,7 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M6 Scenario runner and demo | DONE: gate passed |
 | M7 Analytics and experiment | DONE: gate passed |
 | M8 P1 features | DONE |
-| M9 | next |
+| M9 Hardening and submission | in progress |
 
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
@@ -95,12 +95,10 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - GPS: a background worker gives seeded units a new fix about every 15–20 s (`ok`), 200 s late (`stale`) or never (`none`). Units move only when a scenario drives them.
 - All intake is synthetic; no real 112/ERSS, NHAI, 108, police or hospital connection.
 
-## Stubbed or missing (planned in later milestones)
+## Stubbed or missing
 - The RESOURCE_UNAVAILABLE state is never entered automatically; with no eligible unit the UI says so and allows an override.
 - The crew has no separate "arrived at hospital" step; the next recorded fact after "patient on board" is the hospital's handover.
 - A case has one unit, one referral and one MIST card. Each further patient who needs a separate unit gets a linked case.
-- `SIM_CLOCK_ENABLED` in `.env.example` has no effect yet.
-- README is minimal until M9.
 
 ## Known issues
 - Steps stored offline count at the time of receipt, so SLA figures show them as late. The device time is only in the timeline.
@@ -111,7 +109,7 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - The route line joins mapped junctions (the graph file has no road geometry), so it cuts across bends. Distances and ETAs use true road lengths.
 - ETAs exclude the gap between a point and its nearest mapped road; the gap is shown and scored.
 - Frontend bundle is 1.3 MB (MapLibre); no code splitting yet.
-- SSE token is passed in the URL and shows in the API access log (see docs/decisions.md #4).
+- SSE token is passed in the URL and shows in the API access log (see docs/decisions.md #4 and #41).
 - An escalation appears up to 5 s after the due time (worker interval).
 - Facility ETAs start at the crash site, also when the patient is already on the way (labelled in the UI).
 - The justified-exception closure was tested through the API, not clicked through in the browser.

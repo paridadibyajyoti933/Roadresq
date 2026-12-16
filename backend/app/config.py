@@ -34,7 +34,6 @@ class Settings:
         self.demo_password = os.environ.get("DEMO_PASSWORD", "demo1234")
         self.token_ttl_s = int(os.environ.get("TOKEN_TTL_S", "43200"))
         self.routing_provider = os.environ.get("ROUTING_PROVIDER", "auto")
-        self.sim_clock_enabled = os.environ.get("SIM_CLOCK_ENABLED", "true").lower() == "true"
         self.sos_rate_limit_per_min = int(os.environ.get("SOS_RATE_LIMIT_PER_MIN", "5"))
         self.cors_origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
         self.start_workers = os.environ.get("START_WORKERS", "true").lower() == "true"

@@ -6,7 +6,7 @@ Everything in this folder is for a SIMULATED DEMO.
   `sim_gps` drives the simulated GPS feed: `ok` (regular fixes), `stale` (fixes arrive 200 s late), `none` (never reports).
 - `seed_facilities.json`: hospital names come from public listings. Coordinates are approximate and unverified.
   Capability tags and the scheme flag are **synthetic**. They are not real capability, bed or scheme data.
-  Each facility gets `source` and `last_verified_at` set to the seed time, and is labelled simulated in the UI.
+  Each facility has a `source`. `last_verified_at` stays empty, because nobody has verified this data; the UI shows "never".
 - `graph/bbsr_ctc.json.gz`: drive road graph of Bhubaneswar–Cuttack from OpenStreetMap
   (© OpenStreetMap contributors, ODbL 1.0), built by `scripts/build_graph.py` with OSMnx.
   Edge travel time uses static speeds (OSM `maxspeed` or `config/speeds.yaml`). It has no live traffic.

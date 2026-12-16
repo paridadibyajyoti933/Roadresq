@@ -37,7 +37,7 @@ def seed(reset: bool = False) -> dict:
                             capability_tags=f["capability_tags"], scheme_designated=f["scheme_designated"],
                             contact_ref=f"SIM-DESK-{f['code']}",
                             source="Seed sample: name from public listing; capability/scheme SYNTHETIC",
-                            last_verified_at=now, is_synthetic=True))
+                            last_verified_at=None, is_synthetic=True))
         db.flush()
         pw = hash_password(settings.demo_password)
         for u in policy("roles")["demo_users"]:

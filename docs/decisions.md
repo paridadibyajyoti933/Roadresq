@@ -43,3 +43,5 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 37 | Crew actions are stored on the device before sending, also when online. | A lost reply is then retried with the same key and cannot be recorded twice. |
 | 38 | A reroute suggestion needs both signs: distance from the planned line and a higher road ETA. | The line cuts bends, and GPS can snap to the other carriageway; either sign alone would raise false alarms. |
 | 39 | After a declined suggestion the app stays quiet for the rest of that leg. | The crew has decided; repeated prompts distract a driver. |
+| 40 | `last_verified_at` of the sample facilities is empty and shown as "never". | The seed time looked like a check that nobody made, next to real hospital names. |
+| 41 | A token in the URL is accepted only by `/api/stream`. | URLs end up in logs; only `EventSource` needs it. |

@@ -18,7 +18,9 @@ from app.services.events import Actor
 
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     auth = request.headers.get("authorization", "")
-    token = auth[7:] if auth.lower().startswith("bearer ") else request.query_params.get("token", "")
+    token = auth[7:] if auth.lower().startswith("bearer ") else ""
+    if not token and request.url.path == "/api/stream":  # EventSource cannot send headers
+        token = request.query_params.get("token", "")
     data = read_token(token) if token else None
     user = db.get(User, data["uid"]) if data else None
     if not user:

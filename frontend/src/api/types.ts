@@ -131,6 +131,7 @@ export interface Referral {
   reason: string | null;
   team_ready_at: string | null;
   eta_s: number | null;
+  eta_source: { provider: string; computed_at: string; traffic_note: string } | null;
   handover_at: string | null;
   handover_confirmed_by: string | null;
   mist_mechanism: string | null;

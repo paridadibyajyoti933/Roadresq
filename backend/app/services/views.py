@@ -10,10 +10,11 @@ from sqlalchemy.orm import Session
 from app.adapters import sim_notify
 from app.config import policy
 from app.db import Base
-from app.models import Escalation, Facility, FacilityReferral, Incident, Resource, ResourceAssignment, Task
+from app.models import Escalation, Facility, FacilityReferral, Incident, Resource, ResourceAssignment, RouteRecord, Task
 from app.services import freshness, priority
 from app.services.checklist import by_action
 from app.services.clock import clock, iso
+from app.services.routing import TRAFFIC_NOTE
 from app.services.state_machine import allowed_from
 
 
@@ -57,7 +58,12 @@ def live_referral(db: Session, incident_id: int) -> FacilityReferral | None:
 
 def referral(db: Session, r: FacilityReferral) -> dict[str, Any]:
     n = sim_notify.latest(db, r.incident_id, "REFERRAL") if r.selected else None
-    return {**row(r), "facility": row(db.get(Facility, r.facility_id)), "message": n and row(n)}
+    route = next((x for x in db.scalars(select(RouteRecord).where(
+        RouteRecord.incident_id == r.incident_id, RouteRecord.purpose == "facility").order_by(RouteRecord.id.desc()))
+        if x.result["facility_id"] == r.facility_id), None)
+    return {**row(r), "eta_source": route and {"provider": route.provider, "computed_at": iso(route.computed_at),
+                                               "traffic_note": TRAFFIC_NOTE},
+            "facility": row(db.get(Facility, r.facility_id)), "message": n and row(n)}
 
 
 def incident(db: Session, inc: Incident, detail: bool = False) -> dict[str, Any]:

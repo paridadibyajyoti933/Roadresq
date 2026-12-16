@@ -49,7 +49,7 @@ function Options({ inc, onChanged }: { inc: Incident; onChanged: () => void }) {
                 <td className="small">{o.facility.capability_tags.join(", ").replace(/_/g, " ") || "none listed"}</td>
                 <td>{o.facility.scheme_designated ? "Yes" : "No"}</td>
                 <td className="small">{o.trade_off}</td>
-                <td className="small muted">{o.facility.source}. Last verified: {o.facility.last_verified_at ? new Date(o.facility.last_verified_at).toLocaleString() : "never"} (simulated)</td>
+                <td className="small muted">{o.facility.source}. Last verified: {o.facility.last_verified_at ? new Date(o.facility.last_verified_at).toLocaleString() : "never"} (simulated sample)</td>
               </tr>
             ))}
           </tbody>

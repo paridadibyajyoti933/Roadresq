@@ -83,6 +83,21 @@ def test_role_permissions(client):
                        headers=auth(client, "admin1")).status_code == 200
 
 
+def test_only_the_listed_endpoints_are_public(client):
+    public = set()
+    for path, ops in client.app.openapi()["paths"].items():
+        for method in ops:
+            if path != "/api/stream" and client.request(method, path.replace("{action}", "depart").replace("{", "").replace(
+                    "}", "")).status_code != 401:
+                public.add(path)
+    assert public == {"/api/auth/login", "/api/auth/demo-users", "/api/health", "/api/public/sos"}
+
+
+def test_url_token_works_only_for_the_stream(client, op):
+    token = op["Authorization"].removeprefix("Bearer ")
+    assert client.get(f"/api/incidents?token={token}").status_code == 401
+
+
 def test_bad_token_rejected(client):
     assert client.get("/api/incidents", headers={"Authorization": "Bearer abc.def"}).status_code == 401
 
