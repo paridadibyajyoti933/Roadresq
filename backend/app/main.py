@@ -10,10 +10,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import errors
-from app.api import auth, incidents, resources, response, routes, stream
+from app.api import adapters, auth, incidents, referrals, resources, response, routes, stream
 from app.config import settings
 from app.db import init_db
-from app.services import closure  # noqa: F401  (registers the CLOSED guard)
 from app.services import metrics, routing
 from app.services.bus import bus
 
@@ -56,7 +55,8 @@ async def latency(request: Request, call_next):
     return resp
 
 
-for r in (auth.router, incidents.router, resources.router, response.router, routes.router, stream.router):
+for r in (auth.router, incidents.router, adapters.router, resources.router, response.router, referrals.router,
+          routes.router, stream.router):
     app.include_router(r)
 
 

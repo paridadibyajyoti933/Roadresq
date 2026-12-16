@@ -38,6 +38,8 @@ export function errorText(e: unknown): string {
     const parts = e.details.map((d: { loc?: string[]; msg?: string }) => `${(d.loc ?? []).slice(1).join(".")}: ${d.msg}`);
     return `${e.message}: ${parts.join("; ")}`;
   }
+  const missing = (e.details as { missing?: string[] } | null)?.missing;
+  if (missing) return `${e.message}: ${missing.join("; ")}`;
   if (e.details && typeof e.details === "object") return `${e.message} (${JSON.stringify(e.details)})`;
   return e.message;
 }

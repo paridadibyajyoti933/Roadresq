@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import { Dashboard } from "./pages/Dashboard";
+import { FacilityPage } from "./pages/FacilityPage";
+import { Hospital } from "./pages/Hospital";
 import { IncidentPage } from "./pages/IncidentPage";
 import { Login } from "./pages/Login";
 import { PublicSOS } from "./pages/PublicSOS";
@@ -29,11 +31,13 @@ export function App() {
   }, [session, isPublic]);
 
   let page;
-  const m = route.match(/^\/incidents\/(\d+)$/);
+  const m = route.match(/^\/incidents\/(\d+)(\/facility)?$/);
   if (route === "/sos") page = <PublicSOS />;
   else if (route === "/login" || !session) page = <Login />;
+  else if (m?.[2]) page = <FacilityPage key={m[1]} id={Number(m[1])} />;
   else if (m) page = <IncidentPage key={m[1]} id={Number(m[1])} />;
   else if (route === "/responder" || (route === "/" && session.user.role === "responder")) page = <Responder />;
+  else if (route === "/hospital" || (route === "/" && session.user.role === "hospital")) page = <Hospital />;
   else page = <Dashboard />;
 
   return (
@@ -42,8 +46,9 @@ export function App() {
       <header className="topbar">
         <a className="brand" href="#/">RoadResQ 2.0</a>
         <nav>
-          {session && session.user.role !== "responder" && <a href="#/">Dashboard</a>}
+          {session && ["operator", "admin"].includes(session.user.role) && <a href="#/">Dashboard</a>}
           {session && ["responder", "admin"].includes(session.user.role) && <a href="#/responder">My assignments</a>}
+          {session && ["hospital", "admin"].includes(session.user.role) && <a href="#/hospital">Referrals</a>}
           <a href="#/sos">Public SOS</a>
         </nav>
         <span className="spacer" />

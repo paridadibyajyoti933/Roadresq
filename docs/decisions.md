@@ -25,3 +25,9 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 19 | State changes use a conditional update (`WHERE workflow_state = <old>`). | A worker and a user can act at the same moment; the later one gets 409 instead of overwriting. |
 | 20 | A manual escalation does not replace the automatic one at the due time. | Otherwise raising the alarm early would suppress the ESCALATED state. |
 | 21 | Added an "Assign a unit" task with a 120 s demo-default timer, opened after prioritising and after a rejection. | Otherwise a rejected case would have no owner and no timer. |
+| 22 | Facility capabilities compared per priority are set in `config/scoring.yaml` and never exclude a facility. | The operator must see the trade-off; only a human may rule a hospital out. |
+| 23 | The operator may close from PATIENT_TRANSFER and HOSPITAL_REJECTED, but only with a justified exception. | Otherwise a case where the hospital desk never confirms could never be closed. The guard still blocks closure without a handover or an exception. |
+| 24 | A justified exception ends the referral, releases the unit and marks handover steps NOT_APPLICABLE, not DONE. | It stands in for the handover only; police and location tasks still block. |
+| 25 | Added a "Choose and contact a receiving facility" task (180 s demo default), opened on arrival and after a hospital rejection. | Otherwise a patient without a destination would have no owner and no timer. |
+| 26 | Intake adapter endpoints need the operator role. | No machine accounts in the demo; a real integration would use its own credentials. |
+| 27 | Sensor and AIS-140 incidents have no description; duplicate detection then uses distance and time only. | Generated text would never match a caller's words, so duplicates across channels would be missed. |

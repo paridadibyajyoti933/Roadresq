@@ -3,6 +3,7 @@ import { api, errorText } from "../api/client";
 import type { CandidateSet, Escalation, Incident, Priority, Route, Task, TimelineEvent } from "../api/types";
 import { Candidates, EtaSource } from "../components/Candidates";
 import { DispatchStatus, DueChip, FCOLOR, FreshnessChip, freshnessNow, PriorityChip, StateChip, useNow } from "../components/Chips";
+import { DuplicateReview } from "../components/DuplicateReview";
 import { MapView } from "../components/MapView";
 import { ReasonForm } from "../components/ReasonForm";
 import { Checklist, Escalations } from "../components/Tasks";
@@ -111,9 +112,15 @@ export function IncidentPage({ id }: { id: number }) {
       {inc.workflow_state === "ESCALATED" && <div className="alert error">The crew has not acknowledged in time. The acknowledgement task stays open. {canAct && "You can replace the unit below."}</div>}
       {inc.workflow_state === "TRACKING_STALE" && <div className="alert warn">Tracking is stale: the position of the assigned unit is not current.</div>}
       {inc.workflow_state === "REASSIGNMENT_REQUIRED" && <div className="alert warn">No unit is assigned. A new unit is needed.</div>}
-      {inc.dup_status === "FLAGGED" && (
-        <div className="alert warn">Possible duplicate of <a href={`#/incidents/${inc.dup_of_id}`}>#{inc.dup_of_id}</a>. Both reports are kept; an operator decides (never auto-merged).</div>
-      )}
+      {inc.workflow_state === "HOSPITAL_REJECTED" && <div className="alert error">The hospital rejected the referral. A new facility is needed.</div>}
+      {inc.dup_status === "FLAGGED" && <DuplicateReview inc={inc} canAct={canAct} onChanged={load} />}
+      {inc.assignment || inc.referral || ["HANDOVER", "CLOSED"].includes(inc.workflow_state) ? (
+        <section className="card row">
+          <h2 style={{ margin: 0 }}>Hospital</h2>
+          <span className="small">{inc.referral ? `${inc.referral.facility.name}: ${inc.referral.handover_at ? "handover confirmed" : inc.referral.status.toLowerCase()}` : "No facility contacted."}</span>
+          <a href={`#/incidents/${id}/facility`}>Facility options, handover and closure</a>
+        </section>
+      ) : null}
       <div className="grid2">
         <section className="card stack">
           <h2>Details</h2>
@@ -126,6 +133,7 @@ export function IncidentPage({ id }: { id: number }) {
             <dt>Reported injured</dt><dd>{inc.reported_injured_count}</dd>
             <dt>Patients</dt><dd>{inc.patients_count}</dd>
             <dt>Description</dt><dd>{inc.description ?? "-"}</dd>
+            {inc.source_payload && <><dt>Source data (simulated)</dt><dd className="mono small">{Object.entries(inc.source_payload).map(([k, v]) => `${k}: ${v}`).join("; ")}</dd></>}
             <dt>Priority</dt><dd>{inc.priority ? `${inc.priority}: ${inc.priority_reason}` : "Not set"}</dd>
             <dt>Rule-based suggestion</dt><dd>{inc.suggested_priority}: {inc.suggested_priority_reason} <span className="muted small">(aid only; a human decides)</span></dd>
           </dl>

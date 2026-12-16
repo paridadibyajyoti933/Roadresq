@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.adapters import sim_notify
 from app.errors import conflict
 from app.models import Incident, Resource, ResourceAssignment
-from app.services import checklist, state_machine
+from app.services import checklist, state_machine, views
 from app.services.clock import clock
 from app.services.events import Actor, record
 from app.services.lifecycle import release_assignment
@@ -57,7 +57,9 @@ def advance(db: Session, a: ResourceAssignment, action: str, actor: Actor) -> No
         complete_key(db, inc.id, s.done_key, actor, note)
     if s.next_key:
         checklist.start_timer(db, inc.id, s.next_key, now, a.distance_m and a.distance_m / 1000)
-    if action == "acknowledge" and (n := sim_notify.latest_dispatch(db, inc.id)):
+    if action == "arrive" and not views.live_referral(db, inc.id):
+        checklist.generate(db, inc, "on_destination_needed")
+    if action == "acknowledge" and (n := sim_notify.latest(db, inc.id, "DISPATCH")):
         n.acknowledged_at, n.delivery_status = now, "ACKED"
 
 

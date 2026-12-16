@@ -9,7 +9,7 @@ from app.db import get_db
 from app.errors import ApiError, bad_request, conflict, not_found
 from app.models import Incident, IncidentEvent, User
 from app.schemas import AssignIn, CloseIn, DedupIn, IncidentCreate, IncidentPatch, PrioritiseIn, PublicSOS, ReasonIn, VerifyIn
-from app.services import allocation, checklist, intake, lifecycle, state_machine, views
+from app.services import allocation, checklist, closure, intake, lifecycle, state_machine, views
 from app.services.events import SYSTEM, Actor, record
 from app.services.state_machine import TERMINAL
 from app.services.tasks import complete_key
@@ -25,7 +25,7 @@ def get_incident(db: Session, incident_id: int) -> Incident:
     return inc
 
 
-def _create(db: Session, fields: dict, actor: Actor, response: Response, source: str) -> dict:
+def create(db: Session, fields: dict, actor: Actor, response: Response, source: str) -> dict:
     inc, created = intake.create_incident(db, fields, actor, source=source)
     if created:
         lifecycle.on_created(db, inc)
@@ -37,7 +37,7 @@ def _create(db: Session, fields: dict, actor: Actor, response: Response, source:
 @router.post("/incidents", status_code=201)
 def create_incident(body: IncidentCreate, response: Response, db: Session = Depends(get_db),
                     user: User = Depends(require("operator", "responder"))) -> dict:
-    return _create(db, body.model_dump(), actor_of(user), response, "api")
+    return create(db, body.model_dump(), actor_of(user), response, "api")
 
 
 @router.post("/public/sos", status_code=201, dependencies=[Depends(sos_rate_limit)])
@@ -45,7 +45,7 @@ def public_sos(body: PublicSOS, response: Response, request: Request, db: Sessio
     """Public citizen SOS (SIMULATED DEMO). Creates an UNVERIFIED incident; dispatches nothing."""
     fields = {**body.model_dump(), "source_type": "CITIZEN_SOS", "location_confidence": "MEDIUM",
               "patients_count": max(1, body.reported_injured_count)}
-    out = _create(db, fields, Actor("public", "public"), response, "public_form")
+    out = create(db, fields, Actor("public", "public"), response, "public_form")
     return {"id": out["id"], "status": out["verification_status"], "idempotent_replay": out["idempotent_replay"],
             "message": "Report received for operator verification. This is a demo: dial 112 in a real emergency."}
 
@@ -189,9 +189,7 @@ def close(incident_id: int, body: CloseIn, db: Session = Depends(get_db), user: 
                    new=body.disposition)
             inc.disposition = body.disposition
         if body.exception_reason:
-            record(db, inc, "CLOSURE_EXCEPTION", actor, field="closure_exception", prev=inc.closure_exception,
-                   new=body.exception_reason, note="Justified exception in place of hospital handover")
-            inc.closure_exception = body.exception_reason
+            closure.record_exception(db, inc, body.exception_reason, actor)
         state_machine.transition(db, inc, "CLOSED", actor, note=body.disposition)
     except ApiError:
         db.rollback()

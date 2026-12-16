@@ -44,8 +44,9 @@ TRANSITIONS: dict[str, dict[str, set[str]]] = {
     "TRACKING_STALE": {"EN_ROUTE": {SYS, RESP}, "ON_SCENE": {RESP}, "REASSIGNMENT_REQUIRED": {OP},
                        "RESOURCE_ASSIGNED": {OP}},
     "ON_SCENE": {"PATIENT_TRANSFER": {RESP}, "CLOSED": {OP}},
-    "PATIENT_TRANSFER": {"HANDOVER": {HOSP}, "HOSPITAL_REJECTED": {HOSP, SYS}},
-    "HOSPITAL_REJECTED": {"PATIENT_TRANSFER": {OP, SYS}},
+    "PATIENT_TRANSFER": {"HANDOVER": {HOSP}, "HOSPITAL_REJECTED": {HOSP, SYS},
+                         "CLOSED": {OP}},  # without a handover the guard demands a justified exception
+    "HOSPITAL_REJECTED": {"PATIENT_TRANSFER": {OP, SYS}, "CLOSED": {OP}},
     "HANDOVER": {"CLOSED": {OP}},
 }
 # Cancellation is allowed from any non-terminal state by the operator (reason required by API).

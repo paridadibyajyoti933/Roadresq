@@ -5,8 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.adapters import sim_notify
-from app.models import Incident, Resource, ResourceAssignment, Task
-from app.services import checklist, state_machine
+from app.models import Facility, Incident, Resource, ResourceAssignment, Task
+from app.services import checklist, state_machine, views
 from app.services.bus import enqueue
 from app.services.clock import clock
 from app.services.events import SYSTEM, Actor, record
@@ -37,9 +37,25 @@ def release_assignment(db: Session, a: ResourceAssignment, actor: Actor, why: st
     enqueue(db, "resource.updated", {"id": r.id})
 
 
+def withdraw_referral(db: Session, inc: Incident, actor: Actor, why: str) -> None:
+    """End the current referral, if any. The row stays as history; its open tasks become not applicable."""
+    r = views.live_referral(db, inc.id)
+    if not r:
+        return
+    r.selected = False
+    code = db.get(Facility, r.facility_id).code
+    for t in db.scalars(select(Task).where(Task.referral_id == r.id,
+                                          Task.status.in_(["PENDING", "IN_PROGRESS", "BLOCKED"]))):
+        complete(db, t, SYSTEM, f"Referral ended: {why}", status="NOT_APPLICABLE")
+    record(db, inc, "REFERRAL_ENDED", actor, field="facility", prev=code, note=why, data={"referral_id": r.id})
+    if r.status != "REJECTED":
+        sim_notify.queue(db, inc, "REFERRAL_WITHDRAWN", "hospital", code, {"referral_id": r.id, "reason": why})
+
+
 def end_case(db: Session, inc: Incident, to: str, actor: Actor, reason: str) -> None:
     """CANCELLED or REJECTED: release resources, mark open tasks not applicable."""
     state_machine.transition(db, inc, to, actor, note=reason)
+    withdraw_referral(db, inc, actor, f"Incident {to.lower()}: {reason}")
     for a in db.scalars(select(ResourceAssignment).where(ResourceAssignment.incident_id == inc.id,
                                                           ResourceAssignment.active.is_(True))):
         release_assignment(db, a, actor, f"Incident {to.lower()}: {reason}", "CANCELLED")

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.adapters import sim_notify
 from app.config import policy
 from app.db import Base
-from app.models import Escalation, Incident, Resource, ResourceAssignment, Task
+from app.models import Escalation, Facility, FacilityReferral, Incident, Resource, ResourceAssignment, Task
 from app.services import freshness, priority
 from app.services.checklist import by_action
 from app.services.clock import clock, iso
@@ -48,6 +48,18 @@ def active_assignment(db: Session, incident_id: int) -> ResourceAssignment | Non
         .order_by(ResourceAssignment.id.desc())).first()
 
 
+def live_referral(db: Session, incident_id: int) -> FacilityReferral | None:
+    """The current referral, until it is rejected, withdrawn or handed over."""
+    return db.scalars(select(FacilityReferral).where(
+        FacilityReferral.incident_id == incident_id, FacilityReferral.selected.is_(True),
+        FacilityReferral.handover_at.is_(None)).order_by(FacilityReferral.id.desc())).first()
+
+
+def referral(db: Session, r: FacilityReferral) -> dict[str, Any]:
+    n = sim_notify.latest(db, r.incident_id, "REFERRAL") if r.selected else None
+    return {**row(r), "facility": row(db.get(Facility, r.facility_id)), "message": n and row(n)}
+
+
 def incident(db: Session, inc: Incident, detail: bool = False) -> dict[str, Any]:
     sp, sr = priority.suggest(inc)
     open_tasks = db.scalars(select(Task).where(Task.incident_id == inc.id,
@@ -63,12 +75,16 @@ def incident(db: Session, inc: Incident, detail: bool = False) -> dict[str, Any]
            "next_due": None if not nxt else {"task": nxt.title, "key": nxt.key, "owner_role": nxt.owner_role,
                                              "due_at": iso(nxt.due_at),
                                              "seconds_left": round((nxt.due_at - clock.now()).total_seconds())},
-           "assignment": None}
+           "assignment": None, "referral": None}
     if a:
         r = db.get(Resource, a.resource_id)
-        n = sim_notify.latest_dispatch(db, inc.id)
+        n = sim_notify.latest(db, inc.id, "DISPATCH")
         out["assignment"] = {**row(a), "resource": resource(r), "dispatch": n and row(n)}
+    refs = db.scalars(select(FacilityReferral).where(FacilityReferral.incident_id == inc.id)
+                      .order_by(FacilityReferral.id.desc())).all()
+    out["referral"] = next((referral(db, r) for r in refs if r.selected), None)
     if detail:
         from app.services.closure import missing_steps
         out["closure_missing"] = missing_steps(db, inc)
+        out["referrals"] = [referral(db, r) for r in refs]
     return out

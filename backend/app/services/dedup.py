@@ -18,6 +18,10 @@ def _words(s: str | None) -> set[str]:
     return set(re.findall(r"[a-z0-9]{3,}", (s or "").lower()))
 
 
+def _text(i: Incident) -> str:
+    return f"{i.description or ''} {i.location_text or ''}"
+
+
 def similarity(a: str | None, b: str | None) -> float | None:
     wa, wb = _words(a), _words(b)
     if not wa or not wb:
@@ -35,7 +39,7 @@ def check(db: Session, inc: Incident) -> Incident | None:
         d = haversine_m(inc.lat, inc.lon, other.lat, other.lon)
         if d > cfg["radius_m"]:
             continue
-        sim = similarity(f"{inc.description} {inc.location_text}", f"{other.description} {other.location_text}")
+        sim = similarity(_text(inc), _text(other))
         if sim is not None and sim < cfg["text_similarity_min"]:
             continue
         if best is None or d < best[0]:

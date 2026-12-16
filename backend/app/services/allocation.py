@@ -28,7 +28,7 @@ class Evaluation:
     excluded: list[dict[str, Any]]
 
 
-def _eta_text(s: float) -> str:
+def eta_text(s: float) -> str:
     return f"{int(s // 60)} min {int(s % 60):02d} s"
 
 
@@ -106,7 +106,7 @@ def _evaluate(db: Session, inc: Incident) -> Evaluation:
             continue
         missing_pref = sorted(preferred - caps)
         parts = score_parts(leg.eta_s, len(missing_pref), r.availability, leg.snap_m, v["freshness"])
-        why = [f"ETA {_eta_text(leg.eta_s)}, {leg.distance_m / 1000:.1f} km", f"has {', '.join(r.capability_tags)}"]
+        why = [f"ETA {eta_text(leg.eta_s)}, {leg.distance_m / 1000:.1f} km", f"has {', '.join(r.capability_tags)}"]
         if missing_pref:
             why.append(f"lacks preferred {', '.join(missing_pref)} (+{parts['capability']})")
         why.append("idle" if r.availability == "AVAILABLE" else f"returning, not idle (+{parts['availability']})")
@@ -164,7 +164,7 @@ def assign(db: Session, inc: Incident, resource_id: int, reason: str | None, act
                        result={"resource_id": resource_id, "eta_s": pick["eta_s"], "distance_m": pick["distance_m"]}))
     db.flush()
     eta = "ETA unknown" if pick["eta_s"] is None else (
-        f"ETA {_eta_text(pick['eta_s'])} ({ev.route.provider}, {routing.TRAFFIC_NOTE}, "
+        f"ETA {eta_text(pick['eta_s'])} ({ev.route.provider}, {routing.TRAFFIC_NOTE}, "
         f"computed {iso(ev.route.computed_at)})")
     state_machine.transition(db, inc, "RESOURCE_ASSIGNED", actor, note=f"{code} assigned; {eta}")
     record(db, inc, "RESOURCE_REASSIGNED" if old else "RESOURCE_ASSIGNED", actor, field="resource",

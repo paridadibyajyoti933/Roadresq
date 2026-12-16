@@ -3,6 +3,7 @@ import { api, errorText } from "../api/client";
 import type { Incident } from "../api/types";
 import { DispatchStatus, DueChip, PriorityChip, StateChip } from "../components/Chips";
 import { ReasonForm } from "../components/ReasonForm";
+import { MistForm } from "../components/Referral";
 import { useSession } from "../state/auth";
 import { useLive, useLiveStatus } from "../state/live";
 
@@ -56,7 +57,19 @@ function AssignmentCard({ inc, fetchedAt, onChanged }: { inc: Incident; fetchedA
           {busy ? "Saving…" : next[1]}
         </button>
       ) : (
-        <p className="muted">{a.status === "ASSIGNED" ? "Waiting for the dispatch message." : "No further crew action here. Hospital handover arrives in milestone M5."}</p>
+        <p className="muted">{a.status === "ASSIGNED" ? "Waiting for the dispatch message." : "Patient on board. The hospital confirms the handover; that releases your unit."}</p>
+      )}
+      <div>
+        <h3>Receiving facility</h3>
+        {!inc.referral ? <p className="muted small">{inc.workflow_state === "HOSPITAL_REJECTED" ? "The hospital rejected the patient. " : ""}No facility yet. The operator chooses and contacts one.</p> : (
+          <p className="small"><strong>{inc.referral.facility.name}</strong>: {inc.referral.status === "PENDING" ? "contacted, no answer yet" : inc.referral.team_ready_at ? "accepted, team ready" : "accepted, team not ready yet"}</p>
+        )}
+      </div>
+      {inc.referral && ["ON_SCENE", "TRANSPORTING"].includes(a.status) && (
+        <details open={!inc.referral.mist_submitted_at}>
+          <summary>MIST card {inc.referral.mist_submitted_at ? "(submitted: open to correct)" : "(required before handover)"}</summary>
+          <MistForm key={inc.referral.id} r={inc.referral} onSaved={onChanged} />
+        </details>
       )}
       {REJECTABLE.includes(a.status) && (
         <details>

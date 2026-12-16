@@ -40,17 +40,17 @@ export function FreshnessChip({ r, fetchedAt }: { r: Resource; fetchedAt: number
 }
 
 /** Sent, delivered and acknowledged are separate facts. */
-const DISPATCH_TEXT: Record<Dispatch["delivery_status"], string> = {
-  QUEUED: "waiting to be sent",
-  SENT: "sent, delivery not confirmed",
-  DELIVERED: "delivered, not acknowledged by the crew",
-  ACKED: "acknowledged by the crew",
-  FAILED: "FAILED: never delivered",
-  CANCELLED: "cancelled",
+const DISPATCH_TEXT: Record<Dispatch["delivery_status"], (who: string) => string> = {
+  QUEUED: () => "waiting to be sent",
+  SENT: () => "sent, delivery not confirmed",
+  DELIVERED: (who) => `delivered, not acknowledged by the ${who}`,
+  ACKED: (who) => `acknowledged by the ${who}`,
+  FAILED: () => "FAILED: never delivered",
+  CANCELLED: () => "cancelled",
 };
-export function DispatchStatus({ d }: { d: Dispatch | null }) {
+export function DispatchStatus({ d, who = "crew" }: { d: Dispatch | null; who?: string }) {
   if (!d) return <>none</>;
-  return <>{DISPATCH_TEXT[d.delivery_status]}{d.retry_count > 0 && ` (${d.retry_count} ${d.retry_count === 1 ? "retry" : "retries"})`} <span className="muted">(simulated)</span></>;
+  return <>{DISPATCH_TEXT[d.delivery_status](who)}{d.retry_count > 0 && ` (${d.retry_count} ${d.retry_count === 1 ? "retry" : "retries"})`} <span className="muted">(simulated)</span></>;
 }
 
 const fmt = (s: number) => `${s < 0 ? "-" : ""}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, "0")}`;

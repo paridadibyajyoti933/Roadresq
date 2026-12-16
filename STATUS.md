@@ -1,6 +1,6 @@
 # STATUS
 
-Updated: 2026-12-15. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing is dispatched.
+Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing is dispatched.
 
 | Milestone | State |
 |-----------|-------|
@@ -8,8 +8,9 @@ Updated: 2026-12-15. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M2 Live console | DONE: gate passed |
 | M3 Routing and ranking | DONE: gate passed |
 | M4 Closed loop | DONE: gate passed |
-| M5 Hospital and closure | next |
-| M6–M9 | not started |
+| M5 Hospital and closure | DONE: gate passed |
+| M6 Scenario runner and demo | next |
+| M7–M9 | not started |
 
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
@@ -50,15 +51,27 @@ Updated: 2026-12-15. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - UI: responder page (mobile layout), escalation panel, checklist with countdowns, escalation list, dispatch message status.
 - Gate: `tests/test_response.py` (frozen clock: nothing at 59 s, escalated at 60 s, task still PENDING). In Chrome: the escalation appeared on the dashboard without refresh, the operator replaced the unit, the new crew went from accept to transfer.
 
+## M5 Hospital and closure: what works
+- Facility options side by side: road ETA from the crash site, capability compared for the priority, scheme flag, source, last verified time and a plain-language trade-off. Nothing is preselected; a reason is always required.
+- Referral flow with separate facts: contacted, message delivered, accepted or rejected (reason), MIST card, team ready, handover confirmed. Each is recorded by the role that did it, and a hospital desk can act only for its own facility.
+- A facility can be contacted from crew acknowledgement on. A hospital may still reject after accepting, until the handover.
+- After a rejection the operator gets a timed task and the remaining facilities first; the rejecting one is listed last with its reason. The MIST card moves to the next facility.
+- Handover needs acceptance, MIST card and team ready. It releases the ambulance; the case stays open.
+- Closure is blocked with the exact missing steps. A justified exception replaces only the hospital handover; other open tasks still block.
+- SIMULATED intake adapters: `/api/adapters/sensor-msd`, `/ais140`, `/sim112`. Each creates an UNVERIFIED incident; a resend returns the same record.
+- Duplicate review: both reports side by side, operator decides, both stay on record.
+- UI: facility and closure page, hospital panel, MIST form on the responder page.
+- Gate: `tests/test_referral.py`. In Chrome: first hospital rejected, second accepted, MIST, team ready, handover, close refused with two open tasks, then closed after both were done.
+
 ## Simulated
 - Notifications: nothing is sent to any person or device.
 - GPS: a background worker gives seeded units a new fix about every 15–20 s (`ok`), 200 s late (`stale`) or never (`none`). Units do not move yet (M6).
 - All intake is synthetic; no real 112/ERSS, NHAI, 108, police or hospital connection.
 
 ## Stubbed or missing (planned in later milestones)
-- After "Patient on board" the case cannot go further: MIST card, hospital referral and handover are M5.
 - The RESOURCE_UNAVAILABLE state is never entered automatically; with no eligible unit the UI says so and allows an override.
-- Facilities/referrals/handover UI, intake adapters, dedup review UI (M5). The dedup review API exists.
+- The crew has no separate "arrived at hospital" step; the next recorded fact after "patient on board" is the hospital's handover.
+- One referral and one MIST card per incident; several patients are M8.
 - Scenario runner, demo script, `scripts/demo` and `scripts/experiment` (M6, M7).
 - README is minimal until M9.
 
@@ -69,6 +82,8 @@ Updated: 2026-12-15. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Frontend bundle is 1.3 MB (MapLibre); no code splitting yet.
 - SSE token is passed in the URL and shows in the API access log (see docs/decisions.md #4).
 - An escalation appears up to 5 s after the due time (worker interval).
+- Facility ETAs start at the crash site, also when the patient is already on the way (labelled in the UI).
+- The justified-exception closure was tested through the API, not clicked through in the browser.
 - The "cannot continue" reject path was tested through the API, not clicked through in the browser.
 - Rate limiter, workers and SSE bus are in-process; run one API process only.
 

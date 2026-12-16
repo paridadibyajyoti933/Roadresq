@@ -3,7 +3,7 @@ import { api, errorText } from "../api/client";
 import type { CandidateSet, Excluded } from "../api/types";
 import { FreshnessChip } from "./Chips";
 
-const mins = (s: number) => `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, "0")} s`;
+export const mins = (s: number) => `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, "0")} s`;
 
 /** Every ETA is shown with its provider, time and the no-traffic note. */
 export function EtaSource({ r }: { r: { provider: string; computed_at: string; traffic_note: string } }) {

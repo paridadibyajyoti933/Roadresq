@@ -108,7 +108,7 @@ def test_crew_flow_and_timers(client, op, dispatched):
             assert task(client, op, i, nxt)["seconds_left"] > 0
     assert task(client, op, i, "arrive_scene")["status"] == "DONE"
     with SessionLocal() as db:
-        assert sim_notify.latest_dispatch(db, i).delivery_status == "ACKED"
+        assert sim_notify.latest(db, i, "DISPATCH").delivery_status == "ACKED"
 
 
 def test_late_acknowledgement_after_escalation(client, op, dispatched):

@@ -41,6 +41,13 @@ on_assigned:
     title: "Submit MIST handover card"
     owner_role: responder
     required: true
+on_destination_needed:          # on arrival without a facility, and after a hospital rejection
+  - key: select_facility
+    by_action: true
+    title: "Choose and contact a receiving facility"
+    owner_role: operator
+    required: true
+    sla_key: facility_selection
 on_referral_selected:
   - key: hospital_accept
     by_action: true

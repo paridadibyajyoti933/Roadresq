@@ -14,6 +14,10 @@ preferred_capability_by_priority:   # each one missing adds capability_mismatch
   P1: [TRAUMA_KIT]
   P2: [TRAUMA_KIT]
   P3: []
+facility_capability_by_priority:    # compared side by side in the destination options; never excludes a facility
+  P1: [TRAUMA_CENTRE, BLOOD_BANK, ICU]
+  P2: [TRAUMA_CENTRE]
+  P3: []
 capability_implies:                 # an advanced unit also covers basic life support
   ALS: [BLS]
 assignable_types: [NHAI_AMBULANCE, 108_AMBULANCE, PRIVATE_AMBULANCE]

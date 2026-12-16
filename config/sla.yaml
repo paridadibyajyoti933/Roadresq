@@ -46,6 +46,12 @@ steps:
     owner_role: operator
     escalation_target_role: admin
     max_level: 2
+  - key: facility_selection      # operator contacts a facility after arrival on scene or a rejection
+    seconds: 180
+    source_note: "Demo default"
+    owner_role: operator
+    escalation_target_role: admin
+    max_level: 2
 default_escalation:              # tasks with a due time but no SLA step
   escalation_target_role: admin
   max_level: 1

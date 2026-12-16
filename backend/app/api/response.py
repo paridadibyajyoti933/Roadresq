@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api", tags=["response"])
 CREW = require("responder")
 
 
-def _own(user: User, a: ResourceAssignment) -> None:
+def own_unit(user: User, a: ResourceAssignment) -> None:
     if user.role == "responder" and user.resource_id not in (None, a.resource_id):
         raise ApiError(403, "forbidden", "This assignment belongs to another unit")
 
@@ -28,7 +28,7 @@ def _assignment(db: Session, assignment_id: int, user: User) -> ResourceAssignme
     a = db.get(ResourceAssignment, assignment_id)
     if not a:
         raise not_found(f"Assignment {assignment_id}")
-    _own(user, a)
+    own_unit(user, a)
     return a
 
 
@@ -72,7 +72,7 @@ def _task(db: Session, task_id: int, user: User) -> Task:
     if user.role not in ("operator", "admin", t.owner_role):
         raise ApiError(403, "forbidden", f"This task belongs to role: {t.owner_role}")
     if t.assignment_id:
-        _own(user, db.get(ResourceAssignment, t.assignment_id))
+        own_unit(user, db.get(ResourceAssignment, t.assignment_id))
     return t
 
 

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.config import policy
 from app.errors import ApiError
-from app.models import Incident, Notification, Resource, ResourceAssignment
+from app.models import FacilityReferral, Incident, Notification, Resource, ResourceAssignment
 from app.services import metrics, state_machine
 from app.services.clock import clock
 from app.services.events import SYSTEM, record
@@ -34,9 +34,9 @@ def lost() -> bool:
     return random.random() < policy("notifications")["loss_rate"]
 
 
-def latest_dispatch(db: Session, incident_id: int) -> Notification | None:
+def latest(db: Session, incident_id: int, message_type: str) -> Notification | None:
     return db.scalars(select(Notification).where(
-        Notification.incident_id == incident_id, Notification.message_type == "DISPATCH")
+        Notification.incident_id == incident_id, Notification.message_type == message_type)
         .order_by(Notification.id.desc())).first()
 
 
@@ -56,7 +56,9 @@ def _step(db: Session, n: Notification) -> None:
     inc = db.get(Incident, n.incident_id)
     dispatch = n.message_type == "DISPATCH"
     a = db.get(ResourceAssignment, n.payload["assignment_id"], populate_existing=True) if dispatch else None
-    if a and not a.active:
+    r = (db.get(FacilityReferral, n.payload["referral_id"], populate_existing=True)
+         if n.message_type == "REFERRAL" else None)
+    if (a and not a.active) or (r and not r.selected):
         n.delivery_status = "CANCELLED"
         return
     if n.delivery_status == "QUEUED":
@@ -70,17 +72,18 @@ def _step(db: Session, n: Notification) -> None:
     elif now >= n.sent_at + timedelta(seconds=cfg["delay_s"]):
         if not lost():
             n.delivery_status, n.delivered_at = "DELIVERED", now
-            event, note = "DISPATCH_DELIVERED", "Simulated message delivered; crew has not acknowledged yet"
+            who = "crew has not acknowledged" if a else "hospital has not answered"
+            event, note = "DELIVERED", f"Simulated message delivered; {who} yet"
         elif n.retry_count >= cfg["max_retries"]:
             n.delivery_status = "FAILED"
-            event, note = "DISPATCH_FAILED", f"Simulated message lost {n.retry_count + 1} times; no more retries"
+            event, note = "FAILED", f"Simulated message lost {n.retry_count + 1} times; no more retries"
         else:
             n.retry_count += 1
             n.delivery_status = "QUEUED"
-            event, note = "DISPATCH_LOST", f"Simulated message lost; retry {n.retry_count} of {cfg['max_retries']}"
-        if a:
-            record(db, inc, event, SYSTEM, note=note, source="sim_notify",
-                   data={"assignment_id": a.id, "notification_id": n.id})
+            event, note = "LOST", f"Simulated message lost; retry {n.retry_count} of {cfg['max_retries']}"
+        if a or r:
+            record(db, inc, f"{n.message_type}_{event}", SYSTEM, note=note, source="sim_notify",
+                   data={**n.payload, "notification_id": n.id})
 
 
 def _mark_dispatched(db: Session, a: ResourceAssignment, inc: Incident, n: Notification) -> bool:

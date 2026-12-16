@@ -62,7 +62,7 @@ export interface Route extends RouteMeta {
   geometry: [number, number][];
 }
 
-/** SIMULATED dispatch message. */
+/** SIMULATED message to a crew or a hospital. */
 export interface Dispatch {
   delivery_status: "QUEUED" | "SENT" | "DELIVERED" | "FAILED" | "ACKED" | "CANCELLED";
   retry_count: number;
@@ -94,6 +94,43 @@ export interface Escalation {
   location_text: string | null;
 }
 
+/** Synthetic sample data, never live capacity. */
+export interface Facility {
+  id: number;
+  code: string;
+  name: string;
+  capability_tags: string[];
+  scheme_designated: boolean;
+  source: string;
+  last_verified_at: string | null;
+}
+
+export interface FacilityOptions extends RouteMeta {
+  origin: string;
+  compared_capabilities: string[];
+  options: { facility: Facility; eta_s: number | null; distance_m: number | null; rejected: boolean; trade_off: string }[];
+}
+
+export interface Referral {
+  id: number;
+  facility_id: number;
+  facility: Facility;
+  contacted_at: string;
+  response_at: string | null;
+  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  reason: string | null;
+  team_ready_at: string | null;
+  eta_s: number | null;
+  handover_at: string | null;
+  handover_confirmed_by: string | null;
+  mist_mechanism: string | null;
+  mist_injuries: string | null;
+  mist_signs: string | null;
+  mist_treatment: string | null;
+  mist_submitted_at: string | null;
+  message: Dispatch | null;
+}
+
 export interface Incident {
   id: number;
   received_at: string;
@@ -114,6 +151,8 @@ export interface Incident {
   dup_of_id: number | null;
   dup_status: string;
   disposition: string | null;
+  closure_exception: string | null;
+  source_payload: Record<string, unknown> | null;
   is_synthetic: boolean;
   suggested_priority: Priority;
   suggested_priority_reason: string;
@@ -121,6 +160,8 @@ export interface Incident {
   open_escalations: number;
   next_due: { task: string; key: string; owner_role: string; due_at: string; seconds_left: number } | null;
   assignment: { id: number; status: string; assigned_at: string; assigned_by: string; resource: Resource; dispatch: Dispatch | null } | null;
+  referral: Referral | null;
+  referrals?: Referral[];
   closure_missing?: string[];
 }
 
