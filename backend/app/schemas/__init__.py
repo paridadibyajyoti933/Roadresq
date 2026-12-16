@@ -136,3 +136,7 @@ class Point(Strict):
 class MatrixIn(Strict):
     origin: Point
     targets: list[Point] = Field(min_length=1, max_length=200)
+
+
+class EventDelayIn(Strict):
+    ms: float = Field(ge=0, le=600_000)

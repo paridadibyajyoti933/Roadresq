@@ -65,6 +65,13 @@ dl.kv dt { color: var(--ink-2); }
 dl.kv dd { margin: 0; }
 .live { font-size: 12.5px; }
 .live .on { color: var(--ok); font-weight: 700; } .live .off { color: var(--danger); font-weight: 700; }
+.wf { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; align-items: center; font-size: 13px; }
+.wf .track { position: relative; height: 24px; border-left: 1px solid var(--line); margin-right: 90px; }
+.wf .bar { position: absolute; top: 4px; height: 16px; min-width: 2px; background: var(--p3); border-radius: 0 4px 4px 0; }
+.wf .bar span { position: absolute; left: calc(100% + 6px); line-height: 16px; white-space: nowrap; color: var(--ink); }
+.wf .track:hover, .wf .track:focus-visible { background: #f0f2f5; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--gap); }
+.tiles strong { display: block; font-size: 26px; line-height: 1.2; }
 .nowrap { white-space: nowrap; }
 .scroll { overflow-x: auto; }
 .wide { min-width: 720px; }

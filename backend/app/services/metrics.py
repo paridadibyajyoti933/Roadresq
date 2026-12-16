@@ -1,9 +1,10 @@
 """Prototype latency measurements. In-memory buffer, flushed to the metrics table by a worker."""
 from __future__ import annotations
 
+import math
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 
 from sqlalchemy.orm import Session
@@ -38,3 +39,8 @@ def flush(db: Session) -> int:
     db.add_all(batch)
     db.commit()
     return len(batch)
+
+
+def percentile(values: Sequence[float], p: float) -> float | None:
+    """Nearest rank: always a value that was measured."""
+    return sorted(values)[max(0, math.ceil(p / 100 * len(values)) - 1)] if values else None

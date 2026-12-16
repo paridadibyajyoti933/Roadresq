@@ -10,8 +10,9 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M4 Closed loop | DONE: gate passed |
 | M5 Hospital and closure | DONE: gate passed |
 | M6 Scenario runner and demo | DONE: gate passed |
-| M7 Analytics and experiment | next |
-| M8–M9 | not started |
+| M7 Analytics and experiment | DONE: gate passed |
+| M8 P1 features | next |
+| M9 | not started |
 
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
@@ -71,6 +72,14 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Incident page: the route line leads to the facility once the patient is on board.
 - Gate: the full demo ran on a fresh database with no manual step in 271 s (scenario 1 watched in Chrome). Scenarios 3, 4 and 6 also ran live. `tests/test_scenarios.py` plays every scenario with a frozen clock.
 
+## M7 Analytics and experiment: what works
+- `/api/analytics/lifecycle`, `/sla`, `/waterfall/{id}` and `/api/metrics/latency` (operator, admin), all read from stored events, tasks and metrics.
+- Analytics page: time per stage for one incident with the steps that passed their limit, SLA pass rates, ERSS-style stages, acknowledgement delay, stale-GPS detections, cases correctly left open, latency table.
+- The browser reports its event-to-dashboard delay (at most one sample per 10 s), so it is stored and shown.
+- `scripts/experiment.ps1` / `.sh`: SimPy simulation, 100 seeded incidents, two baselines and RoadResQ. Writes CSV files and charts to `simulator/results/`. Method, assumptions and limits: `docs/metrics_method.md`.
+- Result (simulation, 4 seeds): RoadResQ leaves no incident without an owner (baselines 10 to 23 of 100) and sends a capable unit more often. It is NOT faster: median acknowledgement is 5 to 10 s slower and median arrival is about the same or slower.
+- Gate: the same seed gives byte-identical `summary.csv` and `incidents.csv`; the page shows the waterfall of the demo incident (checked in Chrome).
+
 ## Simulated
 - Units in scenarios move 60 times faster than their ETA (`--speed`). Recorded arrival and delivery times of demo incidents are therefore compressed: they are not evidence for any service level. The 60 s acknowledgement wait in scenario 2 is real time.
 - Notifications: nothing is sent to any person or device.
@@ -81,7 +90,7 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - The RESOURCE_UNAVAILABLE state is never entered automatically; with no eligible unit the UI says so and allows an override.
 - The crew has no separate "arrived at hospital" step; the next recorded fact after "patient on board" is the hospital's handover.
 - One referral and one MIST card per incident; several patients are M8.
-- `scripts/experiment` (M7). Scenarios 7 and 9 (M8), 10 (P2).
+- Scenarios 7 and 9 (M8), 10 (P2).
 - `SIM_CLOCK_ENABLED` in `.env.example` has no effect yet.
 - README is minimal until M9.
 
@@ -100,3 +109,5 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 ## Measured numbers (this prototype, local machine)
 - POST incident API time: ~15 ms (curl). SSE delivery: 10–26 ms. POST to dashboard row: 83–97 ms.
 - Route search, 13 targets, 36k-node graph (40 random origins): p50 161 ms, p95 192 ms uncached; about 2 ms cached. Graph load at startup: about 1 s.
+- 2026-12-16, one short demo run (scenarios 2 and 8, 218 API calls): API p50 11 ms, p95 64 ms. Matching p50 9 ms, max 181 ms (7 samples). Incident persistence 1.4 and 13.7 ms (2 samples). Server publish to browser: 1 ms (1 sample, same machine).
+- Experiment run, 879 routing searches, cached and uncached: see `simulator/results/latency.csv`.

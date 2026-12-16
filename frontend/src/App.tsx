@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Analytics } from "./pages/Analytics";
 import { Dashboard } from "./pages/Dashboard";
 import { FacilityPage } from "./pages/FacilityPage";
 import { Hospital } from "./pages/Hospital";
@@ -38,6 +39,7 @@ export function App() {
   else if (m) page = <IncidentPage key={m[1]} id={Number(m[1])} />;
   else if (route === "/responder" || (route === "/" && session.user.role === "responder")) page = <Responder />;
   else if (route === "/hospital" || (route === "/" && session.user.role === "hospital")) page = <Hospital />;
+  else if (route === "/analytics") page = <Analytics />;
   else page = <Dashboard />;
 
   return (
@@ -46,7 +48,7 @@ export function App() {
       <header className="topbar">
         <a className="brand" href="#/">RoadResQ 2.0</a>
         <nav>
-          {session && ["operator", "admin"].includes(session.user.role) && <a href="#/">Dashboard</a>}
+          {session && ["operator", "admin"].includes(session.user.role) && <><a href="#/">Dashboard</a><a href="#/analytics">Analytics</a></>}
           {session && ["responder", "admin"].includes(session.user.role) && <a href="#/responder">My assignments</a>}
           {session && ["hospital", "admin"].includes(session.user.role) && <a href="#/hospital">Referrals</a>}
           <a href="#/sos">Public SOS</a>

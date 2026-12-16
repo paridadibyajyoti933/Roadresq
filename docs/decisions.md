@@ -34,3 +34,6 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 28 | Scenarios are JSON lists of HTTP calls with expected results; shared parts are `_*.json` files. | The runner stays generic: a new scenario needs no new code, and it can do nothing a real user could not. |
 | 29 | `scripts/demo` uses its own `demo.db` and refuses to start if port 8000 or 5173 is in use. | It resets its database on every run and must never wipe working data or play into another server. |
 | 30 | Scenario units move faster than real time; timers are not accelerated. | An 8 minute drive is too long for a demo; a faster server clock would make every displayed time wrong. |
+| 31 | An SLA step counts as missed when its limit passed before it was done, also if it was dropped later. Steps still running, or dropped earlier, are not counted. | Otherwise replacing a silent unit would erase the miss. |
+| 32 | The experiment adds a second baseline (road ETA only). | It shows how much comes from better routing and how much from timeouts and filters. |
+| 33 | Experiment latency goes to its own file. | Wall-clock times differ on every run; every other output must repeat exactly. |

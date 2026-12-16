@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { api } from "../api/client";
 import { getToken } from "./auth";
 
 export interface LiveMsg {
@@ -14,6 +15,7 @@ const statusSubs = new Set<() => void>();
 let status: Status = { connected: false, lastDelayMs: null };
 let es: EventSource | null = null;
 let esToken: string | null = null;
+let reportedAt = 0;
 
 function setStatus(s: Partial<Status>) {
   status = { ...status, ...s };
@@ -33,7 +35,12 @@ function ensure() {
   es.onmessage = (ev) => {
     const msg: LiveMsg = JSON.parse(ev.data);
     // Event-to-dashboard delay; assumes server and browser clocks agree (same machine in the demo).
-    setStatus({ lastDelayMs: Math.max(0, Date.now() - Date.parse(msg.published_at)) });
+    const ms = Math.max(0, Date.now() - Date.parse(msg.published_at));
+    setStatus({ lastDelayMs: ms });
+    if (Date.now() - reportedAt > 10_000) { // a sample for the latency table, not every event
+      reportedAt = Date.now();
+      api("/metrics/event-delay", { body: { ms } }).catch(() => undefined);
+    }
     handlers.forEach((h) => h(msg));
   };
 }

@@ -1,0 +1,17 @@
+metric,BASELINE,BASELINE_ROAD_ETA,ROADRESQ
+Incidents,100,100,100
+Incidents stuck without an owner,10,10,0
+"Report to acknowledgement, median s (acknowledged only)",63.9,66.3,73.6
+"Report to acknowledgement, p95 s (acknowledged only)",122.6,352.8,352.8
+"Acknowledged within 5 min of the report, % of all",87.0,85.0,93.0
+"Report to arrival, median s (arrived only)",1046.3,999.3,1043.3
+"Report to arrival, p95 s (arrived only)",2888.8,2909.5,2909.7
+"Acknowledged within 60 s, % of all",85.0,85.0,79.0
+"Moving within 120 s, % of all",90.0,90.0,99.0
+"On scene within limit, % of all",33.0,37.0,38.0
+"Delivered within 60 min, % of all",62.0,61.0,69.0
+"Responding unit has the required capability, %",83.3,86.7,97.0
+"Responding unit chosen on a fresh GPS position, %",66.7,71.1,77.0
+Stale or missing GPS flags raised,0,0,214
+"Cases with an unfinished step, kept open",0,0,17
+"Cases with an unfinished step, closed anyway",15,15,0
