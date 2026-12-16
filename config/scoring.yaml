@@ -5,7 +5,6 @@ weights:
   availability_penalty: 600    # resource not idle (e.g. returning) but assignable
   location_uncertainty: 1.0    # per metre of snap distance / fix staleness proxy
   stale_penalty: 240           # extra seconds-equivalent for STALE fix
-  coverage: 0                  # P2 coverage-aware penalty, off by default
 required_capability_by_priority:
   P1: [ALS]
   P2: [BLS]

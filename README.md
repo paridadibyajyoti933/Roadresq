@@ -71,7 +71,7 @@ All scripts exist as `.ps1` and `.sh`:
 | `setup` | Creates `.venv`, installs packages, copies `.env.example` to `.env` |
 | `seed` | **Deletes** the data in the normal database and loads the demo data |
 | `dev` | Starts the API and the web app |
-| `demo` | Fresh `demo.db`, starts both servers, plays scenarios 1, 2, 5 and 8 (about 4.5 min). Stop `dev` first |
+| `demo` | Fresh `demo.db`, starts both servers, plays scenarios 1, 2, 5 and 8 (about 5 min). Stop `dev` first |
 | `test` | Backend tests, then type check and build of the web app |
 | `experiment` | Batch simulation; writes to `simulator/results/` |
 | `build_graph` | Rebuilds the road graph from OpenStreetMap. Not needed: the graph is in the repository |

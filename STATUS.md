@@ -12,7 +12,7 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M6 Scenario runner and demo | DONE: gate passed |
 | M7 Analytics and experiment | DONE: gate passed |
 | M8 P1 features | DONE |
-| M9 Hardening and submission | in progress |
+| M9 Hardening and submission | DONE: gate passed |
 
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
@@ -88,6 +88,14 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Reroute suggestion: a unit more than 300 m off its planned route whose road ETA rose by more than 60 s gets a suggestion (`reroute` in `config/scoring.yaml`). The crew accepts or declines; nothing is applied by itself.
 - Scenarios 7 (two patients), 9 (connectivity loss and replay) and 10 (route deviation).
 - Checked: `tests/test_field.py`; scenarios 7, 9 and 10 ran live. In Chrome with API and web server stopped: two crew steps stored, page reloaded offline, then both replayed in order, once each, after the restart. Linked case and reroute card were also clicked through.
+
+## M9 Hardening and submission: what was done
+- Audit against brief section 2. One violation found and fixed: the hospital page showed a road time without its provider (rule 7).
+- Two weak points fixed: sample facilities showed the seed time as "last verified" and now show "never"; a login token in the URL is now accepted only by the live stream.
+- Dead settings removed (`SIM_CLOCK_ENABLED`, the unread coverage weight). `setup.ps1` stops with a clear message when a step fails; `dev.ps1` also stops the API's child process.
+- New documents: README, `docs/architecture.md`, `docs/api.md`, `docs/limitations.md`, `docs/demo_script.md`.
+- Gate (Windows 11): a fresh clone, in a folder with a space in its name, ran setup (187 s), tests, demo (exit 0, 287 s), seed, dev and scenario 3 using only the README commands. Scenario 2, the two-minute story, took 1 min 54 s from report to closure and was followed in Chrome.
+- Not tested: Linux and macOS; a computer without Python or npm caches.
 
 ## Simulated
 - Units in scenarios move 60 times faster than their ETA (`--speed`). Recorded arrival and delivery times of demo incidents are therefore compressed: they are not evidence for any service level. The 60 s acknowledgement wait in scenario 2 is real time.
