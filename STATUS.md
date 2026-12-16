@@ -11,8 +11,8 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M5 Hospital and closure | DONE: gate passed |
 | M6 Scenario runner and demo | DONE: gate passed |
 | M7 Analytics and experiment | DONE: gate passed |
-| M8 P1 features | next |
-| M9 | not started |
+| M8 P1 features | DONE |
+| M9 | next |
 
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
@@ -80,6 +80,15 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Result (simulation, 4 seeds): RoadResQ leaves no incident without an owner (baselines 10 to 23 of 100) and sends a capable unit more often. It is NOT faster: median acknowledgement is 5 to 10 s slower and median arrival is about the same or slower.
 - Gate: the same seed gives byte-identical `summary.csv` and `incidents.csv`; the page shows the waterfall of the demo incident (checked in Chrome).
 
+## M8 P1 features: what works
+- Crew app works without a connection: every crew step, rejection and MIST card is stored in IndexedDB first, then sent in order. Waiting steps are marked NOT SENT YET; the operator keeps seeing the last confirmed state. A step the API refuses stays visible until the crew dismisses it.
+- Replay is safe: each tap has a key, and the API records it once. A step received more than 10 s late gets a RECORDED_OFFLINE event with the device time and the time of receipt.
+- The web app is installable and starts without a connection after the first visit (service worker, last assignment list kept on the device until sign-out).
+- Several patients: the operator adds a linked case per patient. Each has its own unit, hospital, checklist and closure; cases of one crash link to each other.
+- Reroute suggestion: a unit more than 300 m off its planned route whose road ETA rose by more than 60 s gets a suggestion (`reroute` in `config/scoring.yaml`). The crew accepts or declines; nothing is applied by itself.
+- Scenarios 7 (two patients), 9 (connectivity loss and replay) and 10 (route deviation).
+- Checked: `tests/test_field.py`; scenarios 7, 9 and 10 ran live. In Chrome with API and web server stopped: two crew steps stored, page reloaded offline, then both replayed in order, once each, after the restart. Linked case and reroute card were also clicked through.
+
 ## Simulated
 - Units in scenarios move 60 times faster than their ETA (`--speed`). Recorded arrival and delivery times of demo incidents are therefore compressed: they are not evidence for any service level. The 60 s acknowledgement wait in scenario 2 is real time.
 - Notifications: nothing is sent to any person or device.
@@ -89,12 +98,15 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 ## Stubbed or missing (planned in later milestones)
 - The RESOURCE_UNAVAILABLE state is never entered automatically; with no eligible unit the UI says so and allows an override.
 - The crew has no separate "arrived at hospital" step; the next recorded fact after "patient on board" is the hospital's handover.
-- One referral and one MIST card per incident; several patients are M8.
-- Scenarios 7 and 9 (M8), 10 (P2).
+- A case has one unit, one referral and one MIST card. Each further patient who needs a separate unit gets a linked case.
 - `SIM_CLOCK_ENABLED` in `.env.example` has no effect yet.
 - README is minimal until M9.
 
 ## Known issues
+- Steps stored offline count at the time of receipt, so SLA figures show them as late. The device time is only in the timeline.
+- Accepting or declining a reroute needs a connection; it is not stored offline.
+- There is no warning when a case covering several patients is closed; the incident page shows how many patients a case covers.
+- The service worker stays registered for `localhost:5173` in the browser. It only serves stored copies when that address does not answer.
 - Map tiles need internet.
 - The route line joins mapped junctions (the graph file has no road geometry), so it cuts across bends. Distances and ETAs use true road lengths.
 - ETAs exclude the gap between a point and its nearest mapped road; the gap is shown and scored.

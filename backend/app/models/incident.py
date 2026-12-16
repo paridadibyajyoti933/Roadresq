@@ -30,6 +30,7 @@ class Incident(Base):
     workflow_state: Mapped[str] = mapped_column(String(24), default="RECEIVED", index=True)
     dup_of_id: Mapped[int | None] = mapped_column(ForeignKey("incidents.id"))
     dup_status: Mapped[str] = mapped_column(String(20), default="NONE")  # NONE|FLAGGED|CONFIRMED|DISMISSED
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("incidents.id"))  # same crash, another patient
     disposition: Mapped[str | None] = mapped_column(Text)
     closure_exception: Mapped[str | None] = mapped_column(Text)
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=True)

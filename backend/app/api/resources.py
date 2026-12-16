@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import timedelta, timezone
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select, update
@@ -14,7 +14,7 @@ from app.models import Resource, User
 from app.schemas import AvailabilityIn, LocationIn
 from app.services import views
 from app.services.bus import enqueue
-from app.services.clock import clock
+from app.services.clock import clock, naive_utc
 
 router = APIRouter(prefix="/api/resources", tags=["resources"])
 log = logging.getLogger("roadresq.resources")
@@ -40,9 +40,7 @@ def update_location(resource_id: int, body: LocationIn, db: Session = Depends(ge
                     user: User = Depends(CREW)) -> dict:
     """Record a GPS fix. A fix older than the stored one is ignored, so late replays never move a unit back."""
     r, now = _own_resource(db, resource_id, user), clock.now()
-    fix = body.fix_at or now
-    if fix.tzinfo:
-        fix = fix.astimezone(timezone.utc).replace(tzinfo=None)
+    fix = naive_utc(body.fix_at or now)
     if fix > now + timedelta(seconds=5):
         raise bad_request("fix_at is in the future")
     if r.last_fix_at is None or fix >= r.last_fix_at:

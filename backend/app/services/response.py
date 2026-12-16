@@ -2,15 +2,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.adapters import sim_notify
 from app.errors import conflict
-from app.models import Incident, Resource, ResourceAssignment
+from app.models import ClientAction, Incident, Resource, ResourceAssignment
 from app.services import checklist, state_machine, views
-from app.services.clock import clock
+from app.services.clock import clock, iso, naive_utc
 from app.services.events import Actor, record
 from app.services.lifecycle import release_assignment
 from app.services.tasks import complete_key
@@ -33,6 +35,31 @@ STEPS = {
     "transfer": Step("ON_SCENE", "TRANSPORTING", "transfer_at", "PATIENT_TRANSFER"),
 }
 REJECTABLE = ("ASSIGNED", "DISPATCHED", "ACKNOWLEDGED", "EN_ROUTE")
+LATE_S = 10  # an action received later than this after the tap is marked as recorded offline
+
+
+def first_time(db: Session, a: ResourceAssignment, action: str, key: str | None, occurred_at: datetime | None,
+               actor: Actor) -> bool:
+    """False if this very tap is already recorded. The key is saved in the same transaction as the action."""
+    if not key:
+        return True
+    now, at = clock.now(), occurred_at and naive_utc(occurred_at)
+    assignment_id = a.id
+    db.add(ClientAction(key=key, assignment_id=assignment_id, action=action, occurred_at=at, received_at=now))
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        old = db.get(ClientAction, key)
+        if (old.assignment_id, old.action) != (assignment_id, action):
+            raise conflict("This action key was already used for another action") from None
+        return False
+    if at and (now - at).total_seconds() > LATE_S:
+        record(db, db.get(Incident, a.incident_id), "RECORDED_OFFLINE", actor, source="crew_app",
+               note=f"'{action}' was recorded on the crew device at {iso(at)} and received "
+                    f"{(now - at).total_seconds():.0f} s later. Recorded times and limits use the time of receipt.",
+               data={"assignment_id": a.id, "action": action, "occurred_at": iso(at)})
+    return True
 
 
 def _claim(db: Session, a: ResourceAssignment, action: str, from_: tuple[str, ...], values: dict) -> Incident:

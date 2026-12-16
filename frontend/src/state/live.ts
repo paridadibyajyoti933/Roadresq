@@ -31,7 +31,12 @@ function ensure() {
   if (!token) return setStatus({ connected: false });
   es = new EventSource(`/api/stream?token=${encodeURIComponent(token)}`);
   es.onopen = () => setStatus({ connected: true });
-  es.onerror = () => setStatus({ connected: false });
+  es.onerror = () => {
+    setStatus({ connected: false });
+    if (es?.readyState !== EventSource.CLOSED) return; // it retries by itself
+    es = null; // after an HTTP error it gives up, e.g. while the API restarts
+    setTimeout(ensure, 3000);
+  };
   es.onmessage = (ev) => {
     const msg: LiveMsg = JSON.parse(ev.data);
     // Event-to-dashboard delay; assumes server and browser clocks agree (same machine in the demo).

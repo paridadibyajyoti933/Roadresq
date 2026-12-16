@@ -1,0 +1,21 @@
+{"title": "Crew phone loses the connection, then replays its action",
+ "vars": {"priority": "P1", "facility": "F-CAPITAL", "assign_reason": null, "lat": 20.36, "lon": 85.885, "place": "NH-16 near Pahala", "what": "Two-wheeler hit by truck"},
+ "steps": [
+  {"say": "Operator records a call", "as": "operator1", "call": "POST /incidents", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "save": {"id": "id"}},
+  {"include": "_verify"},
+  {"include": "_assign"},
+  {"say": "{unit} acknowledges and departs", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/acknowledge"},
+  {"as": "resp-{unit}", "call": "POST /assignments/{assignment}/depart"},
+  {"include": "_refer"},
+  {"say": "The crew phone loses its connection (the vehicle tracker is a separate device)"},
+  {"drive": "{unit}", "to": ["{lat}", "{lon}"]},
+  {"say": "{unit} arrives; the phone stores the arrival", "set": {"arrived_at": "{now}"}, "hold": 12},
+  {"say": "The operator still sees the last confirmed state", "as": "operator1", "call": "GET /incidents/{id}", "expect": {"workflow_state": "EN_ROUTE"}},
+  {"say": "Connection is back: the phone replays the arrival", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/arrive", "body": {"key": "{run}-arrive", "occurred_at": "{arrived_at}"}, "expect": {"workflow_state": "ON_SCENE"}},
+  {"say": "The reply got lost, so the phone sends it again: nothing changes", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/arrive", "body": {"key": "{run}-arrive", "occurred_at": "{arrived_at}"}, "expect": {"workflow_state": "ON_SCENE"}},
+  {"say": "The timeline shows the device time and the time of receipt", "as": "operator1", "call": "GET /incidents/{id}/timeline", "expect": {"event_type=RECORDED_OFFLINE.source": "crew_app"}},
+  {"include": "_board"},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"include": "_close"}
+]}

@@ -45,6 +45,18 @@ class Escalation(Base):
     resolution: Mapped[str | None] = mapped_column(Text)
 
 
+class ClientAction(Base):
+    """One row per crew action that came with a key, so a replay after lost connectivity is recognised."""
+
+    __tablename__ = "client_actions"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("resource_assignments.id"))
+    action: Mapped[str] = mapped_column(String(16))
+    occurred_at: Mapped[datetime | None] = mapped_column(DateTime)  # time on the crew device, not trusted
+    received_at: Mapped[datetime] = mapped_column(DateTime)
+
+
 class Notification(Base):
     """SIMULATED notification adapter records. Nothing is sent to real people."""
 

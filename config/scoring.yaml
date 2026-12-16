@@ -18,6 +18,9 @@ facility_capability_by_priority:    # compared side by side in the destination o
   P1: [TRAUMA_CENTRE, BLOOD_BANK, ICU]
   P2: [TRAUMA_CENTRE]
   P3: []
+reroute:                            # suggest a new route only when both limits are passed
+  off_route_m: 300                  # distance from the planned route line
+  eta_increase_s: 60                # road ETA above the lowest one seen on this leg
 capability_implies:                 # an advanced unit also covers basic life support
   ALS: [BLS]
 assignable_types: [NHAI_AMBULANCE, 108_AMBULANCE, PRIVATE_AMBULANCE]

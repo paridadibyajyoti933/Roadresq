@@ -4,7 +4,8 @@ Usage: python simulator/scenario_runner/runner.py 1 5 [--speed 60] [--pause 1]  
 
 A step may hold: say, include (another file), set (variables), as (username), call ("METHOD /path"), body,
 status (expected HTTP status, default any 2xx), expect ({path: value or {"contains": [...]}}), save ({name: path}),
-wait (repeat a GET until expect holds, up to N seconds), drive (unit code) with to ([lat, lon]).
+wait (repeat a GET until expect holds, up to N seconds), hold (seconds), drive (unit code) with to ([lat, lon]).
+{run} is unique per scenario, {now} is the time of the current step.
 A path is dotted: "candidates.0.resource.code"; "code=F-SCB.id" picks the list item whose code is F-SCB.
 """
 from __future__ import annotations
@@ -72,7 +73,7 @@ class Runner:
         if not path:
             raise ScenarioError(f"No scenario {number} in {SCENARIOS}")
         doc = json.loads(path.read_text(encoding="utf-8"))
-        self.vars = {"run": uuid.uuid4().hex, "now": datetime.now(timezone.utc).isoformat(), **doc["vars"]}
+        self.vars = {"run": uuid.uuid4().hex, **doc["vars"]}
         print(f"\n== Scenario {number}: {doc['title']} (SIMULATED)", flush=True)
         self.steps(doc["steps"])
 
@@ -97,11 +98,13 @@ class Runner:
     def step(self, raw: dict) -> None:
         if "include" in raw:
             return self.steps(json.loads((SCENARIOS / f"{raw['include']}.json").read_text(encoding="utf-8")))
+        self.vars["now"] = datetime.now(timezone.utc).isoformat()
         s = {k: v if k == "expect" else self.fill(v) for k, v in raw.items()}
         if "say" in s:
             print(f"  {s['say']}", flush=True)
             self.sleep(self.pause)
         self.vars.update(s.get("set", {}))
+        self.sleep(s.get("hold", 0))
         if "drive" in s:
             self.drive(s["drive"], s["to"])
         if "call" not in s:

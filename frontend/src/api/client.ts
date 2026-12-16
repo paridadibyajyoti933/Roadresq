@@ -7,6 +7,8 @@ export class ApiError extends Error {
   }
 }
 
+const unreachable = () => new ApiError(0, "network", "Cannot reach the RoadResQ API. Is the backend running?");
+
 export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const headers: Record<string, string> = {};
   const token = getToken();
@@ -20,9 +22,10 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     });
   } catch {
-    throw new ApiError(0, "network", "Cannot reach the RoadResQ API. Is the backend running?");
+    throw unreachable();
   }
   const data = await res.json().catch(() => null);
+  if (res.status >= 500 && !data?.error) throw unreachable(); // a proxy answered, not the API
   if (!res.ok) {
     const e = data?.error ?? {};
     if (res.status === 401 && token) logout();

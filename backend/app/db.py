@@ -47,6 +47,9 @@ def init_db(eng=None) -> None:
         with eng.begin() as conn:
             for ddl in APPEND_ONLY_DDL:
                 conn.exec_driver_sql(ddl)
+            # create_all never alters a table, so databases made before M8 need the new column.
+            if "parent_id" not in {c[1] for c in conn.exec_driver_sql("PRAGMA table_info(incidents)")}:
+                conn.exec_driver_sql("ALTER TABLE incidents ADD COLUMN parent_id INTEGER REFERENCES incidents(id)")
 
 
 def get_db() -> Iterator[Session]:

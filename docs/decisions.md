@@ -37,3 +37,9 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 31 | An SLA step counts as missed when its limit passed before it was done, also if it was dropped later. Steps still running, or dropped earlier, are not counted. | Otherwise replacing a silent unit would erase the miss. |
 | 32 | The experiment adds a second baseline (road ETA only). | It shows how much comes from better routing and how much from timeouts and filters. |
 | 33 | Experiment latency goes to its own file. | Wall-clock times differ on every run; every other output must repeat exactly. |
+| 34 | Another patient of the same crash is a linked incident (`parent_id`), not a second assignment on one incident. | One state machine, checklist and closure guard per patient; closing one case cannot hide an open step of another. |
+| 35 | A case may cover several patients; closure does not demand one case per patient. | One ambulance can carry two patients, and the reported number is often wrong. The page shows the number covered. |
+| 36 | Offline crew steps are recorded at the time of receipt; the device time is kept in the timeline. | A device clock is not trusted, and the operator could not act on the step before it arrived. |
+| 37 | Crew actions are stored on the device before sending, also when online. | A lost reply is then retried with the same key and cannot be recorded twice. |
+| 38 | A reroute suggestion needs both signs: distance from the planned line and a higher road ETA. | The line cuts bends, and GPS can snap to the other carriageway; either sign alone would raise false alarms. |
+| 39 | After a declined suggestion the app stays quiet for the rest of that leg. | The crew has decided; repeated prompts distract a driver. |

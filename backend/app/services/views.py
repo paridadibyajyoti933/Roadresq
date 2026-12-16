@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.adapters import sim_notify
@@ -77,14 +77,21 @@ def incident(db: Session, inc: Incident, detail: bool = False) -> dict[str, Any]
                                              "seconds_left": round((nxt.due_at - clock.now()).total_seconds())},
            "assignment": None, "referral": None}
     if a:
+        from app.services.rerouting import suggestion
         r = db.get(Resource, a.resource_id)
         n = sim_notify.latest(db, inc.id, "DISPATCH")
-        out["assignment"] = {**row(a), "resource": resource(r), "dispatch": n and row(n)}
+        out["assignment"] = {**row(a), "resource": resource(r), "dispatch": n and row(n),
+                             "reroute": suggestion(db, a)}
     refs = db.scalars(select(FacilityReferral).where(FacilityReferral.incident_id == inc.id)
                       .order_by(FacilityReferral.id.desc())).all()
     out["referral"] = next((referral(db, r) for r in refs if r.selected), None)
     if detail:
         from app.services.closure import missing_steps
         out["closure_missing"] = missing_steps(db, inc)
+        root = inc.parent_id or inc.id
+        out["same_crash"] = [{"id": i.id, "workflow_state": i.workflow_state, "priority": i.priority,
+                              "patients_count": i.patients_count} for i in db.scalars(select(Incident).where(
+                                  or_(Incident.id == root, Incident.parent_id == root), Incident.id != inc.id)
+                                  .order_by(Incident.id))]
         out["referrals"] = [referral(db, r) for r in refs]
     return out

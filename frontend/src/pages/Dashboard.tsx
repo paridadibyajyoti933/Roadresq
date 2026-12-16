@@ -112,6 +112,7 @@ export function Dashboard() {
                     <StateChip s={i.workflow_state} />
                     {i.verification_status === "UNVERIFIED" && <span className="chip flag">UNVERIFIED</span>}
                     {i.dup_status === "FLAGGED" && <span className="chip flag">Possible duplicate of #{i.dup_of_id}</span>}
+                    {i.parent_id && <span className="chip state">Same crash as #{i.parent_id}</span>}
                     {i.open_escalations > 0 && <span className="chip late">{i.open_escalations} escalation(s)</span>}
                   </div>
                   <div className="small">{i.location_text ?? `${i.lat.toFixed(4)}, ${i.lon.toFixed(4)}`} · {i.source_type.replace(/_/g, " ")} · {new Date(i.received_at).toLocaleTimeString()}</div>

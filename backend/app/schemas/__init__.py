@@ -67,6 +67,25 @@ class ReasonIn(Strict):
     reason: str = Reason
 
 
+class CrewStamp(Strict):
+    """Sent by the crew app with every action: a replay with the same key changes nothing."""
+    key: str | None = Field(None, min_length=8, max_length=64)
+    occurred_at: datetime | None = None  # device time of the tap
+
+
+class RejectIn(CrewStamp):
+    reason: str = Reason
+
+
+class RerouteIn(Strict):
+    decision: Literal["ACCEPTED", "DECLINED"]
+    reason: str | None = Field(None, min_length=3, max_length=1000)
+
+
+class AddPatientIn(PrioritiseIn):
+    idempotency_key: str = Field(min_length=8, max_length=128)
+
+
 class DedupIn(Strict):
     decision: Literal["CONFIRMED", "DISMISSED"]
     reason: str = Reason
@@ -109,7 +128,7 @@ class ReferralResponseIn(Strict):
     reason: str = Reason
 
 
-class MistIn(Strict):
+class MistIn(CrewStamp):
     mechanism: str = Field(min_length=2, max_length=1000)
     injuries: str = Field(min_length=2, max_length=1000)
     signs: str = Field(min_length=2, max_length=1000)

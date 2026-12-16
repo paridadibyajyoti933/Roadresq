@@ -62,6 +62,14 @@ export interface Route extends RouteMeta {
   geometry: [number, number][];
 }
 
+/** Only a suggestion: the crew accepts or declines. */
+export interface Reroute extends RouteMeta {
+  off_route_m: number;
+  later_s: number;
+  eta_s: number;
+  distance_m: number;
+}
+
 /** SIMULATED message to a crew or a hospital. */
 export interface Dispatch {
   delivery_status: "QUEUED" | "SENT" | "DELIVERED" | "FAILED" | "ACKED" | "CANCELLED";
@@ -151,6 +159,7 @@ export interface Incident {
   priority_reason: string | null;
   workflow_state: string;
   dup_of_id: number | null;
+  parent_id: number | null;
   dup_status: string;
   disposition: string | null;
   closure_exception: string | null;
@@ -161,10 +170,11 @@ export interface Incident {
   allowed_transitions: string[];
   open_escalations: number;
   next_due: { task: string; key: string; owner_role: string; due_at: string; seconds_left: number } | null;
-  assignment: { id: number; status: string; assigned_at: string; assigned_by: string; resource: Resource; dispatch: Dispatch | null } | null;
+  assignment: { id: number; status: string; assigned_at: string; assigned_by: string; resource: Resource; dispatch: Dispatch | null; reroute: Reroute | null } | null;
   referral: Referral | null;
   referrals?: Referral[];
   closure_missing?: string[];
+  same_crash?: { id: number; workflow_state: string; priority: Priority | null; patients_count: number }[];
 }
 
 export interface TimelineEvent {

@@ -8,11 +8,10 @@ from app.auth.deps import actor_of, current_user, require, sos_rate_limit
 from app.db import get_db
 from app.errors import ApiError, bad_request, conflict, not_found
 from app.models import Incident, IncidentEvent, User
-from app.schemas import AssignIn, CloseIn, DedupIn, IncidentCreate, IncidentPatch, PrioritiseIn, PublicSOS, ReasonIn, VerifyIn
-from app.services import allocation, checklist, closure, intake, lifecycle, state_machine, views
-from app.services.events import SYSTEM, Actor, record
+from app.schemas import AddPatientIn, AssignIn, CloseIn, DedupIn, IncidentCreate, IncidentPatch, PrioritiseIn, PublicSOS, ReasonIn, VerifyIn
+from app.services import allocation, closure, intake, lifecycle, state_machine, views
+from app.services.events import Actor, record
 from app.services.state_machine import TERMINAL
-from app.services.tasks import complete_key
 
 router = APIRouter(prefix="/api", tags=["incidents"])
 OPS = require("operator")
@@ -92,21 +91,13 @@ def verify(incident_id: int, body: VerifyIn, db: Session = Depends(get_db), user
     inc, actor = get_incident(db, incident_id), actor_of(user)
     if body.decision == "START":
         state_machine.transition(db, inc, "VERIFYING", actor, note=body.reason)
+    elif body.decision == "REJECTED":
+        if not state_machine.can(inc.workflow_state, "REJECTED"):
+            raise conflict(f"Illegal transition {inc.workflow_state} -> REJECTED")
+        inc.verification_status = "REJECTED"
+        lifecycle.end_case(db, inc, "REJECTED", actor, body.reason)
     else:
-        if inc.workflow_state == "RECEIVED" and body.decision == "VERIFIED":
-            state_machine.transition(db, inc, "VERIFYING", actor, note="Verification started")
-        if body.decision == "REJECTED":
-            if not state_machine.can(inc.workflow_state, "REJECTED"):
-                raise conflict(f"Illegal transition {inc.workflow_state} -> REJECTED")
-            inc.verification_status = "REJECTED"
-            lifecycle.end_case(db, inc, "REJECTED", actor, body.reason)
-        else:
-            state_machine.transition(db, inc, "VERIFIED", actor, note=body.reason)
-            prev, inc.verification_status = inc.verification_status, "VERIFIED"
-            record(db, inc, "VERIFICATION_RECORDED", actor, field="verification_status", prev=prev,
-                   new="VERIFIED", note=body.reason)
-            complete_key(db, inc.id, "verify_incident", actor, body.reason)
-            checklist.generate(db, inc, "on_verified")
+        lifecycle.mark_verified(db, inc, body.reason, actor)
     db.commit()
     return views.incident(db, inc, detail=True)
 
@@ -114,22 +105,24 @@ def verify(incident_id: int, body: VerifyIn, db: Session = Depends(get_db), user
 @router.post("/incidents/{incident_id}/prioritise")
 def prioritise(incident_id: int, body: PrioritiseIn, db: Session = Depends(get_db), user: User = Depends(OPS)) -> dict:
     """Human sets priority with a reason. The rule-based suggestion is only an aid."""
-    inc, actor = get_incident(db, incident_id), actor_of(user)
+    inc = get_incident(db, incident_id)
     if inc.workflow_state in TERMINAL or inc.verification_status != "VERIFIED":
         raise conflict("Priority can be set only on a verified, open incident",
                        {"state": inc.workflow_state, "verification_status": inc.verification_status})
-    sp, sr = views.priority.suggest(inc)
-    prev, prev_reason = inc.priority, inc.priority_reason
-    inc.priority, inc.priority_reason = body.priority, body.reason
-    record(db, inc, "PRIORITY_SET", actor, field="priority", prev=prev, new=body.priority, note=body.reason,
-           data={"suggested": sp, "suggested_reason": sr, "override": body.priority != sp,
-                 "previous_reason": prev_reason})
-    if inc.workflow_state == "VERIFIED":
-        state_machine.transition(db, inc, "PRIORITISED", actor, note=body.reason)
-        state_machine.transition(db, inc, "RESOURCE_SEARCH", SYSTEM, note="Searching for resources")
-        checklist.generate(db, inc, "on_resource_needed")
+    lifecycle.set_priority(db, inc, body.priority, body.reason, actor_of(user))
     db.commit()
     return views.incident(db, inc, detail=True)
+
+
+@router.post("/incidents/{incident_id}/patients", status_code=201)
+def add_patient(incident_id: int, body: AddPatientIn, response: Response, db: Session = Depends(get_db),
+                user: User = Depends(OPS)) -> dict:
+    """Open a linked case for one more patient of this crash. It gets its own unit, hospital and closure."""
+    case, created = lifecycle.add_patient(db, get_incident(db, incident_id), body.idempotency_key, body.priority,
+                                          body.reason, actor_of(user))
+    db.commit()
+    response.status_code = 201 if created else 200
+    return views.incident(db, case, detail=True)
 
 
 @router.get("/incidents/{incident_id}/candidates")

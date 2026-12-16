@@ -10,9 +10,9 @@ from app.api.response import own_unit
 from app.auth.deps import actor_of, current_user, require
 from app.db import get_db
 from app.errors import ApiError, conflict, not_found
-from app.models import Facility, FacilityReferral, Incident, User
+from app.models import ClientAction, Facility, FacilityReferral, Incident, User
 from app.schemas import HandoverIn, MistIn, ReferralIn, ReferralResponseIn
-from app.services import referral, views
+from app.services import referral, response, views
 from app.services.state_machine import TERMINAL
 
 router = APIRouter(prefix="/api", tags=["referrals"])
@@ -69,13 +69,16 @@ def respond(referral_id: int, body: ReferralResponseIn, db: Session = Depends(ge
 
 @router.post("/referrals/{referral_id}/mist")
 def mist(referral_id: int, body: MistIn, db: Session = Depends(get_db), user: User = Depends(CREW)) -> dict:
-    r = _referral(db, referral_id, user)
+    r, actor = _referral(db, referral_id, user), actor_of(user)
+    if body.key and db.get(ClientAction, body.key):  # a replay may arrive after the handover released the unit
+        return views.referral(db, r)
     a = views.active_assignment(db, r.incident_id)
     if not a:
         raise conflict("No unit is assigned to this incident")
     own_unit(user, a)
-    referral.submit_mist(db, r, body.model_dump(), actor_of(user))
-    db.commit()
+    if response.first_time(db, a, "mist", body.key, body.occurred_at, actor):
+        referral.submit_mist(db, r, body.model_dump(exclude={"key", "occurred_at"}), actor)
+        db.commit()
     return views.referral(db, r)
 
 

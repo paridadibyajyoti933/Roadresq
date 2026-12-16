@@ -1,0 +1,20 @@
+{"title": "Unit leaves its route, crew accepts a new one",
+ "vars": {"priority": "P1", "facility": "F-CAPITAL", "assign_reason": null, "lat": 20.36, "lon": 85.885, "place": "NH-16 near Pahala", "what": "Two-wheeler hit by truck"},
+ "steps": [
+  {"say": "Operator records a call", "as": "operator1", "call": "POST /incidents", "body": {"idempotency_key": "scenario-{run}", "lat": "{lat}", "lon": "{lon}", "location_text": "{place}", "reported_injured_count": 2, "description": "{what}"}, "save": {"id": "id"}},
+  {"include": "_verify"},
+  {"include": "_assign"},
+  {"say": "{unit} acknowledges and departs", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/acknowledge"},
+  {"as": "resp-{unit}", "call": "POST /assignments/{assignment}/depart", "expect": {"assignment.reroute": null}},
+  {"say": "{unit} takes a wrong turn"},
+  {"drive": "{unit}", "to": [20.3005, 85.8702]},
+  {"say": "The app sees it off the planned route and suggests a new one", "as": "operator1", "call": "GET /incidents/{id}", "wait": 15, "expect": {"assignment.reroute": {"contains": ["off_route_m", "no live traffic"]}, "workflow_state": "EN_ROUTE"}},
+  {"say": "The crew accepts the suggestion", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/reroute", "body": {"decision": "ACCEPTED"}, "expect": {"assignment.reroute": null}},
+  {"drive": "{unit}", "to": ["{lat}", "{lon}"]},
+  {"say": "{unit} arrives on scene", "as": "resp-{unit}", "call": "POST /assignments/{assignment}/arrive", "expect": {"workflow_state": "ON_SCENE"}},
+  {"include": "_refer"},
+  {"include": "_board"},
+  {"include": "_handover"},
+  {"include": "_confirm_location"},
+  {"include": "_close"}
+]}

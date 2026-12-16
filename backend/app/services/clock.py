@@ -34,3 +34,8 @@ clock = Clock()
 
 def iso(dt: datetime | None) -> str | None:
     return None if dt is None else dt.isoformat(timespec="milliseconds") + "Z"
+
+
+def naive_utc(dt: datetime) -> datetime:
+    """Client times may carry an offset; without one they are taken as UTC."""
+    return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt

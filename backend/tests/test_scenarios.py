@@ -5,7 +5,7 @@ import pytest
 
 from app.adapters import sim_notify
 from app.db import SessionLocal
-from app.services import escalation, sim_gps
+from app.services import escalation, rerouting, sim_gps
 from app.services.clock import clock
 from simulator.scenario_runner.runner import SCENARIOS, Runner, ScenarioError, along
 from tests.conftest import auth
@@ -13,7 +13,7 @@ from tests.conftest import auth
 
 def tick(seconds: float) -> None:
     clock.advance(seconds)
-    for job in (sim_notify.tick, sim_gps.tick, escalation.tick):
+    for job in (sim_notify.tick, sim_gps.tick, escalation.tick, rerouting.tick):
         with SessionLocal() as db:
             job(db)
 

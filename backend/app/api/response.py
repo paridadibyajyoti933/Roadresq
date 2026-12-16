@@ -12,8 +12,8 @@ from app.auth.deps import actor_of, current_user, require
 from app.db import get_db
 from app.errors import ApiError, conflict, not_found
 from app.models import Escalation, Incident, ResourceAssignment, Task, User
-from app.schemas import ReasonIn, TaskCompleteIn
-from app.services import checklist, escalation, response, tasks, views
+from app.schemas import CrewStamp, ReasonIn, RejectIn, RerouteIn, TaskCompleteIn
+from app.services import checklist, escalation, rerouting, response, tasks, views
 
 router = APIRouter(prefix="/api", tags=["response"])
 CREW = require("responder")
@@ -42,19 +42,34 @@ def my_assignments(db: Session = Depends(get_db), user: User = Depends(CREW)) ->
 
 
 @router.post("/assignments/{assignment_id}/reject")
-def reject(assignment_id: int, body: ReasonIn, db: Session = Depends(get_db), user: User = Depends(CREW)) -> dict:
+def reject(assignment_id: int, body: RejectIn, db: Session = Depends(get_db), user: User = Depends(CREW)) -> dict:
+    a, actor = _assignment(db, assignment_id, user), actor_of(user)
+    if response.first_time(db, a, "reject", body.key, body.occurred_at, actor):
+        response.reject(db, a, body.reason, actor)
+        db.commit()
+    return views.incident(db, db.get(Incident, a.incident_id))
+
+
+@router.post("/assignments/{assignment_id}/reroute")
+def reroute(assignment_id: int, body: RerouteIn, db: Session = Depends(get_db), user: User = Depends(CREW)) -> dict:
+    """The crew answers a reroute suggestion. Nothing is applied by itself."""
     a = _assignment(db, assignment_id, user)
-    response.reject(db, a, body.reason, actor_of(user))
+    rerouting.decide(db, a, body.decision, body.reason, actor_of(user))
+    rerouting.check(db, a)
     db.commit()
     return views.incident(db, db.get(Incident, a.incident_id))
 
 
 @router.post("/assignments/{assignment_id}/{action}")
 def advance(assignment_id: int, action: Literal["acknowledge", "depart", "arrive", "transfer"],
-            db: Session = Depends(get_db), user: User = Depends(CREW)) -> dict:
-    a = _assignment(db, assignment_id, user)
-    response.advance(db, a, action, actor_of(user))
-    db.commit()
+            body: CrewStamp | None = None, db: Session = Depends(get_db), user: User = Depends(CREW)) -> dict:
+    """Safe to repeat with the same key, e.g. after the connection was lost."""
+    a, actor, stamp = _assignment(db, assignment_id, user), actor_of(user), body or CrewStamp()
+    if response.first_time(db, a, action, stamp.key, stamp.occurred_at, actor):
+        response.advance(db, a, action, actor)
+        db.commit()
+        rerouting.check(db, a)  # plan the new leg from where the unit is now
+        db.commit()
     return views.incident(db, db.get(Incident, a.incident_id))
 
 

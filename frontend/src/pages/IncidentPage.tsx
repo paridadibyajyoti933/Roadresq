@@ -6,6 +6,7 @@ import { DispatchStatus, DueChip, FCOLOR, FreshnessChip, freshnessNow, PriorityC
 import { DuplicateReview } from "../components/DuplicateReview";
 import { MapView } from "../components/MapView";
 import { ReasonForm } from "../components/ReasonForm";
+import { SameCrash } from "../components/SameCrash";
 import { Checklist, Escalations } from "../components/Tasks";
 import { Timeline } from "../components/Timeline";
 import { useSession } from "../state/auth";
@@ -115,6 +116,13 @@ export function IncidentPage({ id }: { id: number }) {
       {err && <div className="alert error" role="alert">{err}</div>}
       {inc.workflow_state === "ESCALATED" && <div className="alert error">The crew has not acknowledged in time. The acknowledgement task stays open. {canAct && "You can replace the unit below."}</div>}
       {inc.workflow_state === "TRACKING_STALE" && <div className="alert warn">Tracking is stale: the position of the assigned unit is not current.</div>}
+      {inc.assignment?.reroute && (
+        <div className="alert warn">
+          {inc.assignment.resource.code} is {inc.assignment.reroute.off_route_m} m off its planned route and about {Math.ceil(inc.assignment.reroute.later_s / 60)} min later than before.
+          A new route from its position is suggested to the crew, who decides. <EtaSource r={inc.assignment.reroute} />
+          {canAssign && " You can compare other units below."}
+        </div>
+      )}
       {inc.workflow_state === "REASSIGNMENT_REQUIRED" && <div className="alert warn">No unit is assigned. A new unit is needed.</div>}
       {inc.workflow_state === "HOSPITAL_REJECTED" && <div className="alert error">The hospital rejected the referral. A new facility is needed.</div>}
       {inc.dup_status === "FLAGGED" && <DuplicateReview inc={inc} canAct={canAct} onChanged={load} />}
@@ -170,6 +178,7 @@ export function IncidentPage({ id }: { id: number }) {
         </section>
       </div>
 
+      <SameCrash inc={inc} canAdd={canAct && open && inc.verification_status === "VERIFIED"} />
       {inc.assignment && (
         <section className="card row" aria-label="Assigned unit">
           <h2 style={{ margin: 0 }}>Assigned: {inc.assignment.resource.code}</h2>

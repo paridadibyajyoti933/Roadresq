@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, errorText } from "../api/client";
+import { errorText } from "../api/client";
 import type { Referral } from "../api/types";
 import { DispatchStatus } from "./Chips";
 
@@ -47,7 +47,7 @@ const FIELDS = [
   ["treatment", "Treatment given"],
 ] as const;
 
-export function MistForm({ r, onSaved }: { r: Referral; onSaved: () => void }) {
+export function MistForm({ r, onSubmit }: { r: Referral; onSubmit: (card: Record<string, string>) => Promise<unknown> }) {
   const [card, setCard] = useState({ mechanism: r.mist_mechanism ?? "", injuries: r.mist_injuries ?? "", signs: r.mist_signs ?? "", treatment: r.mist_treatment ?? "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -59,8 +59,7 @@ export function MistForm({ r, onSaved }: { r: Referral; onSaved: () => void }) {
         setBusy(true);
         setErr(null);
         try {
-          await api(`/referrals/${r.id}/mist`, { body: card });
-          onSaved();
+          await onSubmit(card);
         } catch (x) {
           setErr(errorText(x));
         } finally {
