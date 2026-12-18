@@ -14,6 +14,26 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M8 P1 features | DONE |
 | M9 Hardening and submission | DONE: gate passed |
 
+# Polish v2 (branch `polish`, from tag `v1.0-submittable`)
+
+## P1 Safety net and cleanup: DONE
+- Tag `v1.0-submittable` on the M9 commit; work continues on branch `polish`.
+- `.gitignore` rewritten (databases incl. `demo.db`, WAL/SHM/journal, caches, venvs, `node_modules`, build output, logs, `uploads/`, `.env*` except `.env.example`, IDE and OS files). `git ls-files -ci --exclude-standard` lists nothing: no generated file was tracked.
+- Dead-code scan (ruff F401/F811/F841/F821, vulture, knip):
+
+| Candidate | Tool | Decision |
+|---|---|---|
+| `timedelta`, `SessionLocal`, `post` imports in `backend/tests/test_field.py` | ruff | Deleted |
+| FastAPI route functions (`api/*.py`), `health`, exception handlers in `errors.py` | vulture 60% | Kept: registered by decorators |
+| `_pragmas`, `_append_only`, `_flush_outbox`, `_drop_outbox` | vulture 60% | Kept: SQLAlchemy event listeners |
+| ORM columns and schema fields (`contact_ref`, `mist_*`, ...) | vulture 60% | Kept: database columns, read by API serialisation |
+| `frontend/public/sw.js` | knip | Kept: service worker, registered by URL at runtime |
+| exported types `RouteMeta`, `Candidate`, `Facility` | knip | Kept: used inside `types.ts` |
+| `simulator/results/*` | manual | Kept: final experiment results quoted in README |
+
+- README already has one scripts table (setup, seed, dev, demo, test, experiment, build_graph).
+- Gate: 85 tests passed (78 s); `scripts/demo.py --exit --pause 0 --delay 0` exit 0 in 191 s; `git status` shows no generated files.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).

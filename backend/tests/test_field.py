@@ -1,14 +1,13 @@
 """M8: replay after lost connectivity, several patients, reroute suggestions."""
 from __future__ import annotations
 
-from datetime import timedelta
 
-from app.db import SessionLocal, init_db, make_engine
+from app.db import init_db, make_engine
 from app.services import rerouting
 from app.services.clock import clock, iso
 from app.services.geo import distance_to_line_m
 from tests.conftest import auth, new_incident, to_search
-from tests.test_referral import answer, contact, post
+from tests.test_referral import answer, contact
 from tests.test_response import act, assign, crew, dispatched, get, run  # noqa: F401
 
 MIST = {"mechanism": "synthetic", "injuries": "synthetic", "signs": "synthetic", "treatment": "synthetic"}
