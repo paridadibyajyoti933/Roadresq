@@ -43,6 +43,7 @@ export interface Candidate {
   score: number;
   score_parts: Record<string, number>;
   why: string;
+  quality: { freshness: Freshness; fix_age_s: number | null; snap_m: number | null; eta_source: string };
 }
 
 export interface Excluded {
@@ -54,6 +55,9 @@ export interface Excluded {
 export interface CandidateSet extends RouteMeta {
   candidates: Candidate[];
   excluded: Excluded[];
+  close_call: { flag: boolean; gap: number | null; threshold: number };
+  gate: { passed: boolean; required: boolean; checks: string[]; skip_reasons: Record<string, string> };
+  override_reasons: string[];
 }
 
 export interface Route extends RouteMeta {

@@ -30,6 +30,8 @@ def task(client, h, inc_id, key):
 
 def assign(client, op, inc_id, code=None, reason=None):
     d = get(client, op, f"/incidents/{inc_id}/candidates")
+    if not d["gate"]["passed"]:
+        client.post(f"/api/incidents/{inc_id}/decision-checks", headers=op, json={"checks": d["gate"]["checks"]})
     unit = next(c for c in d["candidates"] + d["excluded"] if code in (None, c["resource"]["code"]))
     r = client.post(f"/api/incidents/{inc_id}/assign", headers=op,
                     json={"resource_id": unit["resource"]["id"], "override_reason": reason})

@@ -48,6 +48,26 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Citizen guidance on the SOS page: placeholder "Official guidance to be added" and a link to the official 112 site; no first-aid advice written by us.
 - Gate: fresh `git clone` of `polish` into a folder with a space; `setup.ps1` exit 0 in 18 s (pip and npm caches warm), `demo.ps1 --exit --pause 0 --delay 0` exit 0 in 205 s. Every local README link exists; both external links (ODbL, 112.gov.in) answered 200.
 
+## P4 Humans decide, software advises: DONE
+- Unit options: neutral ranked table, "advice only" line, no preselected row, no "recommended" badge; score parts shown per row (eta, capability, availability, uncertainty) with the why / why-not text. Excluded units collapsed.
+- Close-call flag when the top two scores differ by less than `decision.close_call_gap` (default 60, `config/scoring.yaml`); stored in each assignment event.
+- Data-quality badges per option: GPS freshness and fix age, distance to mapped road, ETA source (road graph or straight-line estimate). Facility options already showed "last verified" (never for the samples).
+- Checks before choosing: location, injured count, callback number. Non-P1: the API refuses an assignment until all three are confirmed (`POST /incidents/{id}/decision-checks`). P1: never blocked by the API; the UI offers one-tap "Skip, urgent" reason codes (`URGENT_SKIP` event).
+- Override of the first-ranked unit needs a reason: one-tap common reasons (config) or typed text; stored with who and when in the append-only log (already enforced since M3, now tested again).
+- Admin "Human decisions" panel (`GET /api/admin/decisions`): override rate and reasons, median time to decision (options unlocked to first assignment), close-call rate, urgent skips, checks confirmed, "was the suggestion useful?" counts. The one-tap question appears on a closed case (`SUGGESTION_FEEDBACK` event).
+- Subtractive incident page: details open only until verified and prioritised; timeline and resolved escalations collapsed.
+- R11 fixes found while doing this: the verify and priority dropdowns preselected an answer (verified / the suggested priority). Both now start at "Choose…".
+- Tests: `tests/test_decision.py` (6): no option selected or recommended, quality fields present; non-urgent assign refused until all checks (and skip refused for non-P1); P1 assign never blocked, skip logs code, actor and time; override without reason 400/422, with reason logged; analytics equal counts taken straight from `incident_events`; feedback only after closure. Scenario step `_assign` now confirms the checks.
+- Browser walkthrough (Chrome, driven by Claude through browser automation, so faster than a person; fresh seed):
+
+| Case | Priority set to options unlocked | Options unlocked to assignment | Choice |
+|---|---|---|---|
+| #1 bus and truck, P1 | 7.0 s ("Skip, urgent: Several casualties") | 14.5 s (includes a screenshot pause) | rank 1 |
+| #2 scooter skid, P3 | 3.0 s (three checks) | 3.1 s | rank 2, reason "Better equipped for these injuries" |
+
+  Admin panel afterwards: 2 assignments, override rate 50%, median time to decision 8.8 s, close calls 0.
+- Gate: 121 tests passed (128 s); build OK; demo exit 0 in 191 s.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).

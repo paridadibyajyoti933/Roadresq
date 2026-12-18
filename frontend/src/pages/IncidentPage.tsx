@@ -19,7 +19,7 @@ export function IncidentPage({ id }: { id: number }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [escs, setEscs] = useState<Escalation[]>([]);
   const [err, setErr] = useState<string | null>(null);
-  const [decision, setDecision] = useState("VERIFIED");
+  const [decision, setDecision] = useState("");
   const [prio, setPrio] = useState<Priority | "">("");
   const [cands, setCands] = useState<(CandidateSet & { fetchedAt: number }) | null>(null);
   const [candErr, setCandErr] = useState<string | null>(null);
@@ -99,7 +99,7 @@ export function IncidentPage({ id }: { id: number }) {
     (can("VERIFYING") || can("VERIFIED")) && ["VERIFIED", "Verified: genuine crash"],
     can("REJECTED") && ["REJECTED", "Reject: not genuine"],
   ].filter(Boolean) as [string, string][];
-  const chosen = verifyOptions.some(([v]) => v === decision) ? decision : verifyOptions[0]?.[0];
+  const chosen = verifyOptions.some(([v]) => v === decision) ? decision : "";
   const open = !["CLOSED", "CANCELLED", "REJECTED"].includes(inc.workflow_state);
 
   return (
@@ -134,8 +134,8 @@ export function IncidentPage({ id }: { id: number }) {
         </section>
       ) : null}
       <div className="grid2">
-        <section className="card stack">
-          <h2>Details</h2>
+        <details className="card stack" open={inc.verification_status !== "VERIFIED" || !inc.priority}>
+          <summary><h2 style={{ display: "inline" }}>Details</h2></summary>
           <dl className="kv">
             <dt>Received</dt><dd>{new Date(inc.received_at).toLocaleString()}</dd>
             <dt>Source</dt><dd>{inc.source_type.replace(/_/g, " ")}</dd>
@@ -155,7 +155,7 @@ export function IncidentPage({ id }: { id: number }) {
               <ul className="small">{inc.closure_missing.map((m) => <li key={m}>{m}</li>)}</ul>
             </div>
           )}
-        </section>
+        </details>
         <section className="stack" aria-label="Map and route">
           <MapView
             points={[{ id: inc.id, lat: inc.lat, lon: inc.lon, color: "#d55e00", label: `#${inc.id}` }]}
@@ -198,7 +198,7 @@ export function IncidentPage({ id }: { id: number }) {
           replacing={!!inc.assignment}
           picked={picked}
           onPick={setPicked}
-          onAssigned={() => (setPicked(null), load())}
+          onAssigned={() => (setPicked(null), load(), loadCands())}
         />
       )}
 
@@ -213,7 +213,8 @@ export function IncidentPage({ id }: { id: number }) {
             >
               <label>
                 Decision
-                <select value={chosen} onChange={(e) => setDecision(e.target.value)}>
+                <select value={chosen} onChange={(e) => setDecision(e.target.value)} required>
+                  <option value="" disabled>Choose…</option>
                   {verifyOptions.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </label>
@@ -223,11 +224,16 @@ export function IncidentPage({ id }: { id: number }) {
             <ReasonForm
               title={inc.priority ? "Change priority" : "Set priority"}
               submitLabel="Save priority"
-              onSubmit={async (reason) => (await api(`/incidents/${id}/prioritise`, { body: { priority: prio || inc.suggested_priority, reason } }), load())}
+              onSubmit={async (reason) => {
+                if (!prio) throw new Error("Choose a priority");
+                await api(`/incidents/${id}/prioritise`, { body: { priority: prio, reason } });
+                load();
+              }}
             >
               <label>
                 Priority (suggested {inc.suggested_priority}: {inc.suggested_priority_reason})
-                <select value={prio || inc.suggested_priority} onChange={(e) => setPrio(e.target.value as Priority)}>
+                <select value={prio} onChange={(e) => setPrio(e.target.value as Priority)} required>
+                  <option value="" disabled>Choose…</option>
                   <option value="P1">P1: highest</option>
                   <option value="P2">P2</option>
                   <option value="P3">P3</option>
@@ -245,16 +251,29 @@ export function IncidentPage({ id }: { id: number }) {
 
       {session && tasks.length > 0 && <Checklist tasks={tasks} fetchedAt={inc.fetchedAt} user={session.user} onChanged={load} />}
       {escs.length > 0 && (
-        <section className="card stack">
-          <h2>Escalations ({escs.filter((e) => !e.resolved_at).length} open)</h2>
+        <details className="card stack" open={escs.some((e) => !e.resolved_at)}>
+          <summary><h2 style={{ display: "inline" }}>Escalations ({escs.filter((e) => !e.resolved_at).length} open)</h2></summary>
           <Escalations rows={escs} />
-        </section>
+        </details>
       )}
+      {inc.workflow_state === "CLOSED" && canAct && <Feedback id={id} />}
 
-      <section className="card stack">
-        <h2>Timeline ({events.length} events, append-only)</h2>
+      <details className="card stack">
+        <summary><h2 style={{ display: "inline" }}>Timeline ({events.length} events, append-only)</h2></summary>
         <Timeline events={events} />
-      </section>
+      </details>
     </div>
+  );
+}
+
+/** One tap after closure: was the ranked suggestion useful? Stored as an event. */
+function Feedback({ id }: { id: number }) {
+  const [sent, setSent] = useState<string | null>(null);
+  const send = (useful: boolean) => api(`/incidents/${id}/feedback`, { body: { useful } }).then(() => setSent("Thanks, recorded."), (e) => setSent(errorText(e)));
+  return (
+    <section className="card row" aria-label="Suggestion feedback">
+      <span>Was the ranked suggestion useful?</span>
+      {sent ? <span className="small">{sent}</span> : <><button className="secondary" onClick={() => send(true)}>Yes</button><button className="secondary" onClick={() => send(false)}>No</button></>}
+    </section>
   );
 }

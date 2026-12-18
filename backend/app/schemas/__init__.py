@@ -97,6 +97,15 @@ class CloseIn(Strict):
     exception_reason: str | None = Field(None, min_length=10, max_length=1000)
 
 
+class GateIn(Strict):
+    checks: list[Literal["location", "injured_count", "callback"]] | None = None
+    skip_reason: str | None = Field(None, max_length=40)
+
+
+class FeedbackIn(Strict):
+    useful: bool
+
+
 class AssignIn(Strict):
     resource_id: int
     override_reason: str | None = Field(None, min_length=3, max_length=1000)

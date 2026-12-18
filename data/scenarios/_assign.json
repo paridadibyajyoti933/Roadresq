@@ -1,4 +1,5 @@
 [
+  {"say": "Operator confirms location, injured count and callback number", "as": "operator1", "call": "POST /incidents/{id}/decision-checks", "body": {"checks": ["location", "injured_count", "callback"]}},
   {"as": "operator1", "call": "GET /incidents/{id}/candidates", "save": {"unit": "candidates.0.resource.code", "unit_id": "candidates.0.resource.id"}},
   {"say": "Operator assigns the first-ranked unit, {unit}", "as": "operator1", "call": "POST /incidents/{id}/assign", "body": {"resource_id": "{unit_id}", "override_reason": "{assign_reason}"}, "save": {"assignment": "assignment.id"}},
   {"as": "operator1", "call": "GET /incidents/{id}", "wait": 20, "expect": {"workflow_state": "DISPATCHED"}}
