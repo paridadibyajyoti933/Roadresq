@@ -93,7 +93,7 @@ def test_only_the_listed_endpoints_are_public(client):
     assert public == {"/api/auth/login", "/api/auth/demo-users", "/api/health", "/api/public/sos"}
 
 
-def test_url_token_works_only_for_the_stream(client, op):
+def test_url_token_is_refused(client, op):
     token = op["Authorization"].removeprefix("Bearer ")
     assert client.get(f"/api/incidents?token={token}").status_code == 401
 

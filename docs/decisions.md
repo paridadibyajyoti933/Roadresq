@@ -45,3 +45,6 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 39 | After a declined suggestion the app stays quiet for the rest of that leg. | The crew has decided; repeated prompts distract a driver. |
 | 40 | `last_verified_at` of the sample facilities is empty and shown as "never". | The seed time looked like a check that nobody made, next to real hospital names. |
 | 41 | A token in the URL is accepted only by `/api/stream`. | URLs end up in logs; only `EventSource` needs it. |
+| 42 | The SSE stream takes a one-time ticket (30 s, single use), not the login token. Replaces #41. | `EventSource` cannot send headers; a spent ticket in an access log is useless to anyone reading it. Kept in memory: one API process only. |
+| 43 | `DEMO_MODE=false` refuses to start while the public default secret or a default password works. | A forgotten demo password on a reachable server is the most likely real-world failure. |
+| 44 | The crew role stays `responder` in the API and database; the UI says "Crew". | A rename touches every test, scenario and seed file for no user-visible gain. |

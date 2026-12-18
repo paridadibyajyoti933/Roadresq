@@ -27,11 +27,16 @@ def _load_dotenv() -> None:
 _load_dotenv()
 
 
+DEFAULT_SECRET = "change-me-demo-only"
+DEFAULT_PASSWORD = "demo1234"
+
+
 class Settings:
     def __init__(self) -> None:
         self.database_url = os.environ.get("DATABASE_URL", f"sqlite:///{REPO_ROOT / 'roadresq.db'}")
-        self.secret_key = os.environ.get("SECRET_KEY", "change-me-demo-only")
-        self.demo_password = os.environ.get("DEMO_PASSWORD", "demo1234")
+        self.demo_mode = os.environ.get("DEMO_MODE", "true").lower() == "true"
+        self.secret_key = os.environ.get("SECRET_KEY", DEFAULT_SECRET)
+        self.demo_password = os.environ.get("DEMO_PASSWORD", DEFAULT_PASSWORD)
         self.token_ttl_s = int(os.environ.get("TOKEN_TTL_S", "43200"))
         self.routing_provider = os.environ.get("ROUTING_PROVIDER", "auto")
         self.sos_rate_limit_per_min = int(os.environ.get("SOS_RATE_LIMIT_PER_MIN", "5"))

@@ -28,7 +28,7 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   if (res.status >= 500 && !data?.error) throw unreachable(); // a proxy answered, not the API
   if (!res.ok) {
     const e = data?.error ?? {};
-    if (res.status === 401 && token) logout();
+    if (res.status === 401 && token) logout(true);
     throw new ApiError(res.status, e.code ?? "http_error", e.message ?? res.statusText, e.details);
   }
   return data as T;

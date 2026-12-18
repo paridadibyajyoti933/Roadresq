@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import time
 
 from app.config import settings
@@ -24,6 +25,26 @@ def verify_password(pw: str, stored: str) -> bool:
         return False
     calc = hashlib.pbkdf2_hmac("sha256", pw.encode(), bytes.fromhex(salt), 100_000)
     return hmac.compare_digest(calc.hex(), dk)
+
+
+_tickets: dict[str, tuple[int, float]] = {}
+TICKET_TTL_S = 30
+
+
+def make_ticket(user_id: int) -> str:
+    """One-time, short-lived SSE ticket so the login token never goes into a URL (or an access log).
+    shortcut: in-memory, single API process; move to the DB or Redis if scaled out."""
+    now = time.time()
+    for k in [k for k, (_, exp) in _tickets.items() if exp < now]:
+        del _tickets[k]
+    t = secrets.token_urlsafe(24)
+    _tickets[t] = (user_id, now + TICKET_TTL_S)
+    return t
+
+
+def use_ticket(ticket: str) -> int | None:
+    uid, exp = _tickets.pop(ticket, (None, 0.0))
+    return uid if exp > time.time() else None
 
 
 def _b64(b: bytes) -> str:

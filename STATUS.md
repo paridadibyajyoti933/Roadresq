@@ -34,6 +34,14 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - README already has one scripts table (setup, seed, dev, demo, test, experiment, build_graph).
 - Gate: 85 tests passed (78 s); `scripts/demo.py --exit --pause 0 --delay 0` exit 0 in 191 s; `git status` shows no generated files.
 
+## P2 Login and accounts: DONE
+- Login page with four roles (operator, crew, hospital desk, admin; the API still calls crew `responder`). Each role lands on its own page: operator `#/`, crew `#/responder`, hospital `#/hospital`, admin `#/admin` (checked in Chrome, all four). Log out button. A refused (expired or invalid) token logs out and shows "Session ended. Please log in again." (checked in Chrome with a corrupted token).
+- `DEMO_MODE` (default `true`): quick-login buttons and `/api/auth/demo-users` only in demo mode. With `DEMO_MODE=false` the API refuses to start while `SECRET_KEY` is the public default or any account still accepts the default or `DEMO_PASSWORD` password. Passwords were already PBKDF2-hashed.
+- SSE: the login token is no longer accepted in any URL. The browser trades it for a one-time ticket (`POST /api/stream/ticket`, valid 30 s, single use) and opens `/api/stream?ticket=`; scripts may send the bearer header. Checked: after logins, a live connection and `scripts/sse_check.py` (46 ms), the API access log had 0 lines with `token=` and 0 token strings; it shows only spent tickets.
+- Route guards: frontend refuses pages outside the role ("not available for the Crew role", checked in Chrome on `#/admin`); API already checked roles. New admin endpoint `GET /api/admin/users` (no password hashes).
+- Tests: `tests/test_auth.py` (30 new): every role against admin, analytics, latency, candidates, crew and hospital endpoints; crew gets 403 on every `/api/admin/*`; ticket is one-time; token in URL refused; demo users hidden and startup refused outside demo mode.
+- Gate: 115 tests passed; demo exit 0 in 190 s; `demo.log` has 0 `token=`.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).
@@ -137,7 +145,6 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - The route line joins mapped junctions (the graph file has no road geometry), so it cuts across bends. Distances and ETAs use true road lengths.
 - ETAs exclude the gap between a point and its nearest mapped road; the gap is shown and scored.
 - Frontend bundle is 1.3 MB (MapLibre); no code splitting yet.
-- SSE token is passed in the URL and shows in the API access log (see docs/decisions.md #4 and #41).
 - An escalation appears up to 5 s after the due time (worker interval).
 - Facility ETAs start at the crash site, also when the patient is already on the way (labelled in the UI).
 - The justified-exception closure was tested through the API, not clicked through in the browser.

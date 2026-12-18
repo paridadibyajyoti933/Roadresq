@@ -10,9 +10,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import errors
-from app.api import adapters, analytics, auth, incidents, referrals, resources, response, routes, stream
+from app.api import admin, adapters, analytics, auth, incidents, referrals, resources, response, routes, stream
 from app.config import settings
-from app.db import init_db
+from app.db import SessionLocal, init_db
 from app.services import metrics, routing
 from app.services.bus import bus
 
@@ -23,6 +23,8 @@ log = logging.getLogger("roadresq")
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    with SessionLocal() as db:
+        auth.check_credentials(db)
     await asyncio.to_thread(routing.get_provider)  # load the graph now, not on the first request
     bus.bind_loop(asyncio.get_running_loop())
     tasks = []
@@ -56,7 +58,7 @@ async def latency(request: Request, call_next):
 
 
 for r in (auth.router, incidents.router, adapters.router, resources.router, response.router, referrals.router,
-          routes.router, analytics.router, stream.router):
+          routes.router, analytics.router, stream.router, admin.router):
     app.include_router(r)
 
 

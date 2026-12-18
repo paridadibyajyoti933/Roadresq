@@ -16,8 +16,12 @@ function set(s: Session) {
   subs.forEach((f) => f());
 }
 
-export const login = (token: string, user: User) => set({ token, user });
-export const logout = () => set(null);
+let ended = false; // true after the API refused an expired token; Login shows a notice
+export const login = (token: string, user: User) => ((ended = false), set({ token, user }));
+export const logout = (expired = false) => ((ended = expired), set(null));
+export const sessionEnded = () => ended;
+export const ROLE_LABEL: Record<User["role"], string> = { operator: "Operator", responder: "Crew", hospital: "Hospital desk", admin: "Admin" };
+export const LANDING: Record<User["role"], string> = { operator: "/", responder: "/responder", hospital: "/hospital", admin: "/admin" };
 export const getToken = () => session?.token ?? null;
 export const getUser = () => session?.user ?? null;
 

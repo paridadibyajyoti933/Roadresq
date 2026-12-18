@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Admin } from "./pages/Admin";
 import { Analytics } from "./pages/Analytics";
 import { Dashboard } from "./pages/Dashboard";
 import { FacilityPage } from "./pages/FacilityPage";
@@ -7,9 +8,20 @@ import { IncidentPage } from "./pages/IncidentPage";
 import { Login } from "./pages/Login";
 import { PublicSOS } from "./pages/PublicSOS";
 import { Responder } from "./pages/Responder";
-import { logout, useSession } from "./state/auth";
+import type { User } from "./api/types";
+import { LANDING, logout, ROLE_LABEL, useSession } from "./state/auth";
 import { reconnectLive, useLiveStatus } from "./state/live";
 import { go, useRoute } from "./state/router";
+
+type Role = User["role"];
+const OPS: Role[] = ["operator", "admin"];
+// Frontend route guard; the API checks the same roles on every endpoint.
+function allowed(route: string, role: Role): boolean {
+  if (route.startsWith("/incidents/")) return route.endsWith("/facility") ? OPS.includes(role) : true;
+  const need: Record<string, Role[]> = { "/": OPS, "/analytics": OPS, "/responder": ["responder", "admin"],
+    "/hospital": ["hospital", "admin"], "/admin": ["admin"] };
+  return (need[route] ?? OPS).includes(role);
+}
 
 function LiveBadge() {
   const s = useLiveStatus();
@@ -37,9 +49,15 @@ export function App() {
   else if (route === "/login" || !session) page = <Login />;
   else if (m?.[2]) page = <FacilityPage key={m[1]} id={Number(m[1])} />;
   else if (m) page = <IncidentPage key={m[1]} id={Number(m[1])} />;
-  else if (route === "/responder" || (route === "/" && session.user.role === "responder")) page = <Responder />;
-  else if (route === "/hospital" || (route === "/" && session.user.role === "hospital")) page = <Hospital />;
+  else if (route === "/" && session.user.role !== "operator" && session.user.role !== "admin") {
+    go(LANDING[session.user.role]);
+    page = null;
+  } else if (!allowed(route, session.user.role))
+    page = <div className="alert warn" role="alert">This page is not available for the {ROLE_LABEL[session.user.role]} role. <a href={`#${LANDING[session.user.role]}`}>Go to your start page</a>.</div>;
+  else if (route === "/responder") page = <Responder />;
+  else if (route === "/hospital") page = <Hospital />;
   else if (route === "/analytics") page = <Analytics />;
+  else if (route === "/admin") page = <Admin />;
   else page = <Dashboard />;
 
   return (
@@ -51,17 +69,18 @@ export function App() {
           {session && ["operator", "admin"].includes(session.user.role) && <><a href="#/">Dashboard</a><a href="#/analytics">Analytics</a></>}
           {session && ["responder", "admin"].includes(session.user.role) && <a href="#/responder">My assignments</a>}
           {session && ["hospital", "admin"].includes(session.user.role) && <a href="#/hospital">Referrals</a>}
+          {session?.user.role === "admin" && <a href="#/admin">Admin</a>}
           <a href="#/sos">Public SOS</a>
         </nav>
         <span className="spacer" />
         {session && <LiveBadge />}
         {session ? (
           <span className="row small">
-            {session.user.display_name} <span className="chip state">{session.user.role}</span>
-            <button className="secondary" onClick={() => (logout(), go("/login"))}>Switch role</button>
+            {session.user.display_name} <span className="chip state">{ROLE_LABEL[session.user.role]}</span>
+            <button className="secondary" onClick={() => (logout(), go("/login"))}>Log out</button>
           </span>
         ) : (
-          route !== "/login" && <a href="#/login">Staff sign in</a>
+          route !== "/login" && <a href="#/login">Staff log in</a>
         )}
       </header>
       <main>{page}</main>
