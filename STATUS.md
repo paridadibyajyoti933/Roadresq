@@ -132,6 +132,16 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 
 Gate: 145 tests passed; demo exit 0 in 191 s.
 
+## Final checks (polish v2, 2026-12-18)
+- Clean clone of branch `polish` with internet: `scripts/setup.ps1` 212 s (exit 0); `scripts/test.ps1` 145 passed (pytest 90.8 s, script 129 s); `scripts/demo.ps1` reached "Demo finished: every scenario ended as expected." about 285 s after start (from file times; includes server start; the script then keeps the servers up until Ctrl+C).
+- Browser click-through (operator and crew, demo accounts): crew NHAI-AMB-01 accepted, departed, then "Cannot continue" with a reason; the case went back to unit search and the event list shows the reason. Second unit taken to scene by API; operator closed the case from the facility page with a justified exception (patient refused transport). First attempt was refused while two operator tasks were open ("required steps missing"); after those were done the case closed with disposition and exception shown.
+- Secrets scan (pattern search for Twilio, AWS, GitHub, Google, OpenAI keys, private keys and `TOKEN/SECRET/PASSWORD=` values) on the working tree and every commit: only `.env.example` placeholders and the documented demo password `DEMO_PASSWORD=demo1234` (refused at startup when `DEMO_MODE=false`). No `.env` file was ever committed. No dedicated scanner (gitleaks) was run.
+
+### Built / Simulated / Planned (summary)
+- Built: login with four roles and guards; transparent priority and unit suggestions where humans decide (no preselection, checks before choosing, close-call flag, quality badges, override reasons, analytics); dispatch states, timers, escalation (2 s worker); crew offline app; hospital referral and handover; closure rules with justified exceptions; alert service with R12 safeguards; SOS v2 with photos and voice; SciPy road routing with real road shapes and 10-minute reach; phone GPS for a unit; admin panel with audited edits; dark mode; in-app manuals.
+- Simulated: all incidents, units, GPS (except a phone that opts in), message delivery, hospital desks, sensor/AIS-140/112 feeds, default alert channel.
+- Planned: Web Push; Twilio SMS (DLT); live traffic; real feeds and integrations; audio re-encoding; official citizen guidance text.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).
