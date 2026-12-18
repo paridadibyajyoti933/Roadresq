@@ -63,6 +63,8 @@ To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator
 | Analytics | Time per stage, limits met, latency; batch experiment | The incidents | Field evaluation |
 | Admin | Read-only panel (units, facilities, users, config, audit log, latency, alerts) and audited edits of facilities, unit status and config within safe ranges; escalation cannot be switched off | | |
 | Push | | | Web Push (VAPID): planned, not built |
+| Map 3D | | | 3D map with building extrusion: planned, not built |
+| Offline tools | `scripts/refresh_facilities` (OSM hospitals for review, run by hand) | | Offline camera detector (`simulator/camera_detect`): planned |
 | Weather | Rain, wind, visibility and temperature near a case or camera from Open-Meteo (CC BY 4.0), advice only; STALE or unavailable when a fetch fails; recorded sample for offline demos (`WEATHER_MODE=recorded`) | | |
 | Camera feeds | Camera page, map layer, leads that a person opens or dismisses, admin detection log | Every camera: demo cameras playing recorded open-licence clips; detections are pre-computed synthetic labels | Real camera integration (needs written permission from the owning authority) |
 | Help | In-app manuals per role, "How humans decide here" | | Official citizen guidance text |

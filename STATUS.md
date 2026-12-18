@@ -150,6 +150,16 @@ Gate: 145 tests passed; demo exit 0 in 191 s.
 - Offline gate (simulated, not a real unplug): API started with `HTTPS_PROXY=http://127.0.0.1:9` so every outbound call fails. Weather returned UNAVAILABLE after 4.9 s (the chip loads on its own, nothing waits for it); creating and verifying a case still worked. With `WEATHER_MODE=recorded` the chip showed "recorded sample". Map tiles still came from the browser's own connection in that run.
 - Tests: `tests/test_weather.py` (5): candidate ranking, scores and ETAs identical with and without weather; outbound parameters are only rounded coordinates and variable names; failure gives UNAVAILABLE, an old value gives STALE; recorded sample labelled and makes no request; crew gets 403. Gate: 157 passed; demo exit 0 in 189 s.
 
+## P10c Offline tools: PARTLY
+- `scripts/refresh_facilities.py` written: one Overpass query for `amenity=hospital` in the road-graph area, descriptive User-Agent, writes `data/facilities_osm.json` with `last_verified: never` and no capabilities, never replaces the seed, never runs at runtime. NOT run successfully: overpass-api.de answered HTTP 502 twice on 2026-12-19; not retried further.
+- `simulator/camera_detect`: PLANNED, not built. It needs a detector stack (PyTorch and a model) and crash clips with confirmed licences that were never used in training; neither is available, so no accuracy figure exists. The detections stay pre-computed synthetic labels.
+
+## P11b 3D map: PLANNED, not built
+- Cut first under the brief's cut order to protect the must and should items before the 20 Dec deadline. No vector tile source was chosen; the map stays 2D raster OSM.
+
+## Demo camera moment
+- `scripts/demo.py` ends with a camera moment (about 20 s at the default pause): waits for the first lead, shows it, the operator "watches" the clip and opens the case (stays UNVERIFIED, no priority), an admin takes DEMO-CAM-05 offline and the feed shows as stale. Run with `--pause 1`: exit 0 in 277 s.
+
 ## P11a Dark theme and fonts: DONE
 - Tokens: near-black dark theme (`--bg #0a0c0f`, `--surface #11151a`, thin `--line`, faint `--grid`), light theme kept; choice saved per user (unchanged mechanism). Teal `--accent` for operator decisions and actions (both themes), red `--danger` for late, grey `--system` for system events; event-list dots now use these three meanings. Faint 24 px grid on the page background, sentence case for workflow states (no all-caps data), no animation under `prefers-reduced-motion`.
 - Fonts: Chakra Petch (headings, brand, big labels) and Inter (everything else, tabular figures), both SIL OFL 1.1, bundled from `@fontsource` packages; licences in `frontend/public/licenses/`. No request to Google Fonts (grep of `src`, `dist`, `index.html`: 0). Odia and Hindi labels fall back to system fonts.
