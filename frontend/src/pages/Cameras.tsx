@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, errorText } from "../api/client";
 import { FCOLOR, useNow } from "../components/Chips";
+import { WeatherChip } from "../components/WeatherChip";
 import { LazyMap } from "../components/LazyMap";
 import type { MapPoint } from "../components/MapView";
 import type { Freshness } from "../api/types";
@@ -121,7 +122,7 @@ export function Cameras({ cameraId }: { cameraId?: number }) {
           <div className="stack">
             <a href="#/cameras">← All cameras</a>
             <h2>{detail.d.name} · {detail.d.road}</h2>
-            <FrameChip c={detail.d} fetchedAt={detail.at} now={now} />
+            <div className="row"><FrameChip c={detail.d} fetchedAt={detail.at} now={now} /><WeatherChip lat={detail.d.lat} lon={detail.d.lon} /></div>
             <Player c={detail.d} fetchedAt={detail.at} />
             <h2>Leads from this camera</h2>
             {detail.d.leads.length ? <ul className="stack plain">{detail.d.leads.map((l) => <LeadRow key={l.incident_id} l={l} onDone={reload} />)}</ul> : <p className="muted">No leads yet.</p>}

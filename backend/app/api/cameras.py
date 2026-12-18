@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,7 +14,7 @@ from app.db import get_db
 from app.errors import bad_request, conflict, not_found
 from app.models import AuditLog, Camera, User
 from app.schemas import Strict
-from app.services import cameras, lifecycle, state_machine, views
+from app.services import cameras, lifecycle, state_machine, views, weather
 from app.services.clock import clock
 from app.services.events import record
 
@@ -37,6 +37,12 @@ def _cam(db: Session, camera_id: int) -> Camera:
     if not cam:
         raise not_found("Camera")
     return cam
+
+
+@router.get("/weather")
+def weather_context(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180), _: User = Depends(OPS)) -> dict:
+    """Advice only (R17): rounded coordinates go out, nothing else; never used in ranking, ETAs or timers."""
+    return weather.context(lat, lon)
 
 
 @router.get("/cameras")

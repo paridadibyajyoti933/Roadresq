@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { WeatherChip } from "../components/WeatherChip";
 import { api, errorText } from "../api/client";
 import type { CandidateSet, Escalation, Incident, Priority, Route, Task, TimelineEvent } from "../api/types";
 import { Candidates, EtaSource } from "../components/Candidates";
@@ -118,6 +119,7 @@ export function IncidentPage({ id }: { id: number }) {
         <DueChip due={inc.next_due} fetchedAt={inc.fetchedAt} />
         {inc.is_synthetic && <span className="chip flag">SYNTHETIC</span>}
       </div>
+      {canAct && <WeatherChip lat={inc.lat} lon={inc.lon} />}
       {err && <div className="alert error" role="alert">{err}</div>}
       {inc.workflow_state === "ESCALATED" && <div className="alert error">The crew has not acknowledged in time. The acknowledgement task stays open. {canAct && "You can replace the unit below."}</div>}
       {inc.workflow_state === "TRACKING_STALE" && <div className="alert warn">Tracking is stale: the position of the assigned unit is not current.</div>}

@@ -63,3 +63,4 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 57 | Camera replay is derived from the clock, not decoded on the server; leads go through the normal intake with key camera+event+loop and a 15 min per-camera cooldown. | No video tooling needed; a loop cannot flood the console; a restart cannot duplicate a lead. |
 | 58 | Fonts from @fontsource npm packages (Inter, Chakra Petch), bundled by Vite. | Self-hosted with licence files, no Google Fonts request, no hand-managed font files. |
 | 59 | Accent became teal in both themes. | R19: teal means a person decides; contrast AA: white on teal 5.47 (light), near-black on teal 10.52 (dark). |
+| 60 | Weather from Open-Meteo free API: non-commercial, <10,000 calls/day, <5,000/hour, <600/minute, CC BY 4.0 attribution (terms read 2026-12-19). | No key, terms allow this demo; rounded coordinates and a 5 min cache keep calls and exposure low. Advice only (R17). |
