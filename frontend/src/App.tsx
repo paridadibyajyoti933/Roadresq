@@ -3,6 +3,7 @@ import { Admin } from "./pages/Admin";
 import { Analytics } from "./pages/Analytics";
 import { Dashboard } from "./pages/Dashboard";
 import { FacilityPage } from "./pages/FacilityPage";
+import { Help, HowHumansDecide } from "./pages/Help";
 import { Hospital } from "./pages/Hospital";
 import { IncidentPage } from "./pages/IncidentPage";
 import { Login } from "./pages/Login";
@@ -38,7 +39,7 @@ export function App() {
   const session = useSession();
   useEffect(() => reconnectLive(), [session]);
 
-  const isPublic = route === "/sos" || route === "/login";
+  const isPublic = route === "/sos" || route === "/login" || route.startsWith("/help");
   useEffect(() => {
     if (!session && !isPublic) go("/login");
   }, [session, isPublic]);
@@ -46,6 +47,8 @@ export function App() {
   let page;
   const m = route.match(/^\/incidents\/(\d+)(\/facility)?$/);
   if (route === "/sos") page = <PublicSOS />;
+  else if (route === "/help/decide") page = <HowHumansDecide />;
+  else if (route.startsWith("/help")) page = <Help />;
   else if (route === "/login" || !session) page = <Login />;
   else if (m?.[2]) page = <FacilityPage key={m[1]} id={Number(m[1])} />;
   else if (m) page = <IncidentPage key={m[1]} id={Number(m[1])} />;
@@ -71,6 +74,7 @@ export function App() {
           {session && ["hospital", "admin"].includes(session.user.role) && <a href="#/hospital">Referrals</a>}
           {session?.user.role === "admin" && <a href="#/admin">Admin</a>}
           <a href="#/sos">Public SOS</a>
+          <a href="#/help">Help</a>
         </nav>
         <span className="spacer" />
         {session && <LiveBadge />}

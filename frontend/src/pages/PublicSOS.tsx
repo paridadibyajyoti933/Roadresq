@@ -53,6 +53,11 @@ export function PublicSOS() {
     <form className="card stack" style={{ maxWidth: 640, margin: "0 auto" }} onSubmit={submit}>
       <h1>Report a road crash (demo)</h1>
       <div className="alert warn"><strong>This is a demo.</strong> It does not reach any real emergency service. In a real emergency dial <strong>112</strong>.</div>
+      <section className="card small" aria-label="What to do while you wait">
+        <h2>While you wait</h2>
+        <p>Official guidance to be added. RoadResQ shows only text copied from official sources, with the source linked, and does not write its own first-aid advice.</p>
+        <p>Emergency number: <a href="https://112.gov.in/" target="_blank" rel="noreferrer">112, Emergency Response Support System (official site)</a>.</p>
+      </section>
       <div className="row">
         <label>Latitude<input inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} required /></label>
         <label>Longitude<input inputMode="decimal" value={lon} onChange={(e) => setLon(e.target.value)} required /></label>
