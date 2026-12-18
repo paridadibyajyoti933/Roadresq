@@ -26,7 +26,7 @@ export function Admin() {
       {dec && (
         <section className="card stack" aria-label="Decision analytics">
           <h2>Human decisions (from the event log)</h2>
-          <div className="row">
+          <div className="tiles">
             <div className="card">Override rate<strong>{pct(dec.override_rate)}</strong><span className="muted small">{dec.overrides} of {dec.assignments} unit choices</span></div>
             <div className="card">Median time to decision<strong>{dec.median_time_to_decision_s == null ? "no data" : `${dec.median_time_to_decision_s} s`}</strong><span className="muted small">options unlocked to first assignment, {dec.decisions_timed} cases</span></div>
             <div className="card">Close-call rate<strong>{pct(dec.close_call_rate)}</strong><span className="muted small">{dec.close_calls} choices</span></div>

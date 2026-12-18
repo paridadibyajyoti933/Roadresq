@@ -68,6 +68,17 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
   Admin panel afterwards: 2 assignments, override rate 50%, median time to decision 8.8 s, close calls 0.
 - Gate: 121 tests passed (128 s); build OK; demo exit 0 in 191 s.
 
+## P5 Operator console and map redesign: DONE (partly checked)
+- Shell: slim icon sidebar (Ops, Map, Care, Data, Help, Admin; filtered by role), top bar with search (case number opens the case, anything else opens the map following that unit), live badge, alerts bell with the open-escalation count, language select (English, Odia, Hindi for sidebar and a few key labels only, English fallback; translations not reviewed by native speakers), dark-mode toggle saved per user. SIMULATED banner on top and "Dial 112" footer sticky on every screen, including login and SOS.
+- Case page: header with ID, priority, state, patient count, SLA chip; tabs Case / Units / Care; time-per-step strip with late steps in red (from `/analytics/waterfall`); vertical event list (last 8, full timeline collapsed); the decision card (verify, priority, checks, unit table, checklist) always at the bottom of the panel; map on the right.
+- Map: muted base (desaturated raster), strong magenta route, heading arrow from the last two fixes, "ETA … · no traffic" chip, follow-unit button, layer toggles (units, hospitals, routes), incidents clustered when more than 5, stale or unavailable units drawn with a pink ring and an age label at their last known position, hospital capability tag (designated / limited / unknown from the sample capabilities), collapsible legend.
+- Keyboard shortcuts: `/` search, `j` next open case, Ctrl+Enter submits the focused form. Listed in Help.
+- Code splitting (`npm run build`): before, one JS file of 1,398.90 kB (gzip 392.87 kB) and 76.89 kB CSS. After, initial JS 293.09 kB (gzip 89.15 kB) and 9.10 kB CSS; MapLibre 1,112.80 kB JS and 71.24 kB CSS load only with a map; Analytics 6.84 kB, Admin 2.81 kB, Help 8.51 kB on demand. No Lighthouse run.
+- Screens in `docs/screens/`: login, operator, operator-dark, incident, incident-tablet (768 px), map (stale ring visible), analytics, admin-dark, help, how-humans-decide, crew, hospital, sos, sos-phone (390 px).
+- Sizes checked in Chrome: 1272x621 viewport (a 1366x768 window) for every screen above; 768 px (case page) and 390 px (SOS page) in same-origin iframes, because the window could not be resized: no horizontal scroll at either width (scroll width 751 and 373 px).
+- Not checked: the facility page screenshot; a real tablet or phone; screen readers.
+- Gate: 121 tests passed; build OK; demo exit 0 in 186 s.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).
@@ -170,7 +181,6 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Map tiles need internet.
 - The route line joins mapped junctions (the graph file has no road geometry), so it cuts across bends. Distances and ETAs use true road lengths.
 - ETAs exclude the gap between a point and its nearest mapped road; the gap is shown and scored.
-- Frontend bundle is 1.3 MB (MapLibre); no code splitting yet.
 - An escalation appears up to 5 s after the due time (worker interval).
 - Facility ETAs start at the crash site, also when the patient is already on the way (labelled in the UI).
 - The justified-exception closure was tested through the API, not clicked through in the browser.

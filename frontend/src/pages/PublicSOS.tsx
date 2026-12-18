@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, errorText } from "../api/client";
-import { MapView } from "../components/MapView";
+import { LazyMap as MapView } from "../components/LazyMap";
 
 const newKey = () => `sos-${crypto.randomUUID()}`;
 

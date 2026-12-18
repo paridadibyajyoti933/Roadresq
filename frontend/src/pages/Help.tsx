@@ -78,6 +78,9 @@ export function Help() {
     <div className="stack" style={{ maxWidth: 860 }}>
       <h1>Help</h1>
       <nav className="row">{MANUALS.map((m) => <a key={m.id} href={`#/help#${m.id}`} onClick={(e) => (e.preventDefault(), document.getElementById(m.id)?.scrollIntoView())}>{m.title}</a>)}<a href="#/help/decide">How humans decide here</a></nav>
+      <section className="card" id="shortcuts"><h2>Keyboard shortcuts (operator, admin)</h2>
+        <ul><li><kbd>/</kbd> focus the search box (case number or unit code)</li><li><kbd>j</kbd> next open case</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirm the form you are in (you still press it; nothing confirms by itself)</li></ul></section>
       {MANUALS.map((m) => <section key={m.id} id={m.id} className="card"><h2>{m.title} manual</h2>{m.body}</section>)}
     </div>
   );
