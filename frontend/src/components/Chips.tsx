@@ -6,7 +6,8 @@ export function PriorityChip({ p }: { p: Priority | null }) {
 }
 
 export function StateChip({ s }: { s: string }) {
-  return <span className="chip state">{s.replace(/_/g, " ")}</span>;
+  const t = s.replace(/_/g, " ").toLowerCase(); // sentence case: no all-caps for data
+  return <span className="chip state" title={s}>{t.charAt(0).toUpperCase() + t.slice(1)}</span>;
 }
 
 export function useNow(ms = 1000) {

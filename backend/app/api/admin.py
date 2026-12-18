@@ -12,9 +12,9 @@ from app.models import Alert, AppSetting, AuditLog, User
 from app.auth.deps import actor_of
 from app.config import settings
 from app.errors import conflict, not_found
-from app.models import Facility, Resource
+from app.models import Camera, Facility, Resource
 from app.schemas import ConfigIn, FacilityEditIn, KillSwitchIn, UnitStatusIn
-from app.services import admin_config, alerts, analytics, decision, views
+from app.services import admin_config, cameras, alerts, analytics, decision, views
 from app.services.bus import enqueue
 from app.services.clock import clock
 from app.services.views import row
@@ -69,6 +69,18 @@ def overview(db: Session = Depends(get_db)) -> dict:
                        for p, v in admin_config.current().items()],
             "audit": [row(a) for a in db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(100))],
             "latency": analytics.latency(db)}
+
+
+@router.get("/cameras")
+def camera_log(db: Session = Depends(get_db)) -> dict:
+    """Read-only: simulated cameras, detection log and what people did with the leads (demo numbers)."""
+    log_ = cameras.leads(db)
+    return {"cameras": [cameras.view(c) for c in db.scalars(select(Camera).order_by(Camera.id))], "leads": log_,
+            "counts": {"leads": len(log_), "opened": sum(lead["action"] == "OPENED" for lead in log_),
+                       "dismissed": sum(lead["action"] == "DISMISSED" for lead in log_),
+                       "confirmed": sum(lead["verification_status"] == "VERIFIED" for lead in log_),
+                       "false_alarms": sum(lead["verification_status"] == "REJECTED" for lead in log_)},
+            "note": "Demo numbers from simulated clips and synthetic detection labels; not a measure of real detection accuracy."}
 
 
 @router.patch("/config")

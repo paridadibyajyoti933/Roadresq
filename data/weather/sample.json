@@ -1,0 +1,28 @@
+{
+ "latitude": 20.281195,
+ "longitude": 85.93374,
+ "generationtime_ms": 0.11205673217773438,
+ "utc_offset_seconds": 0,
+ "timezone": "GMT",
+ "timezone_abbreviation": "GMT",
+ "elevation": 20.0,
+ "current_units": {
+  "time": "iso8601",
+  "interval": "seconds",
+  "temperature_2m": "\u00c2\u00b0C",
+  "precipitation": "mm",
+  "rain": "mm",
+  "wind_speed_10m": "km/h",
+  "visibility": "m"
+ },
+ "current": {
+  "time": "2026-12-18T18:30",
+  "interval": 900,
+  "temperature_2m": 20.5,
+  "precipitation": 0.0,
+  "rain": 0.0,
+  "wind_speed_10m": 6.8,
+  "visibility": 2540.0
+ },
+ "_note": "RECORDED SAMPLE from Open-Meteo (CC BY 4.0), fetched 2026-12-19 for latitude 20.3, longitude 85.9. Used only when WEATHER_MODE=recorded."
+}

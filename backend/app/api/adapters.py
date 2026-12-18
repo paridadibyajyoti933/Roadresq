@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
-from app.adapters.sim_intake import Ais140Sos, IntakePayload, SensorMsd, Sim112
+from app.adapters.sim_intake import Ais140Sos, CameraLead, IntakePayload, SensorMsd, Sim112
 from app.api.incidents import create
 from app.auth.deps import actor_of, require
 from app.db import get_db
@@ -30,4 +30,9 @@ def ais140(body: Ais140Sos, response: Response, db: Session = Depends(get_db), u
 
 @router.post("/sim112", status_code=201)
 def sim112(body: Sim112, response: Response, db: Session = Depends(get_db), user: User = Depends(OPS)) -> dict:
+    return _ingest(db, body, response, user)
+
+
+@router.post("/camera", status_code=201)
+def camera(body: CameraLead, response: Response, db: Session = Depends(get_db), user: User = Depends(OPS)) -> dict:
     return _ingest(db, body, response, user)

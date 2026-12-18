@@ -41,6 +41,7 @@ Every script exists as `.ps1` and `.sh` in `scripts/`:
 | `test` | Backend tests, then type check and build of the web app |
 | `experiment` | Batch simulation; writes to `simulator/results/` |
 | `build_graph` | Rebuilds the road graph from OpenStreetMap (not needed: the graph is in the repository) |
+| `fetch_clips` | Downloads the two open-licence demo camera clips (optional: without them the camera page shows a labelled placeholder) |
 
 To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator\scenario_runner\runner.py 3`.
 
@@ -62,6 +63,10 @@ To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator
 | Analytics | Time per stage, limits met, latency; batch experiment | The incidents | Field evaluation |
 | Admin | Read-only panel (units, facilities, users, config, audit log, latency, alerts) and audited edits of facilities, unit status and config within safe ranges; escalation cannot be switched off | | |
 | Push | | | Web Push (VAPID): planned, not built |
+| Map 3D | | | 3D map with building extrusion: planned, not built |
+| Offline tools | `scripts/refresh_facilities` (OSM hospitals for review, run by hand) | | Offline camera detector (`simulator/camera_detect`): planned |
+| Weather | Rain, wind, visibility and temperature near a case or camera from Open-Meteo (CC BY 4.0), advice only; STALE or unavailable when a fetch fails; recorded sample for offline demos (`WEATHER_MODE=recorded`) | | |
+| Camera feeds | Camera page, map layer, leads that a person opens or dismisses, admin detection log | Every camera: demo cameras playing recorded open-licence clips; detections are pre-computed synthetic labels | Real camera integration (needs written permission from the owning authority) |
 | Help | In-app manuals per role, "How humans decide here" | | Official citizen guidance text |
 | Citizen SOS v2 | One SOS button, 5 s cancel, offline queue with replay, status page (no live position), injured count, up to 3 photos (re-encoded, metadata removed) and a 30 s voice note; staff-only media access, typed transcript, retention and delete | Reports are synthetic | Audio re-encoding (no encoder in the project) |
 
@@ -118,6 +123,7 @@ Set in `.env`. All have a default.
 |---|---|---|
 | `DATABASE_URL` | `roadresq.db` in the project folder | SQLite database |
 | `DEMO_MODE` | `true` | Shows demo quick-login buttons. `false` refuses to start while the default secret or passwords work |
+| `WEATHER_MODE` | `live` | `recorded` serves a labelled recorded weather sample (offline demo); weather is advice only |
 | `SECRET_KEY` | `change-me-demo-only` | Signs login tokens. Change it before anyone else can reach the server |
 | `DEMO_PASSWORD` | `demo1234` | Password of all demo accounts; used when seeding |
 | `TOKEN_TTL_S` | `43200` | Login lifetime in seconds |
@@ -169,6 +175,9 @@ Choose with `.\scripts\demo.ps1 7 9 10`. Options: `--speed`, `--pause`, `--delay
 - Use synthetic data only. Do not enter details of real people.
 
 Full list and what a real integration would need: [docs/limitations.md](docs/limitations.md).
+
+## Fonts and credits
+Chakra Petch and Inter, SIL Open Font License 1.1, self-hosted (licences in `frontend/public/licenses/`). Camera clips: see `data/cameras/LICENSES.md`. Map data © OpenStreetMap contributors (ODbL). Weather data: Open-Meteo.com, CC BY 4.0.
 
 ## References
 

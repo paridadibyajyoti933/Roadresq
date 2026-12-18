@@ -11,6 +11,7 @@ export interface MapPoint {
   label: string;
   stale?: string; // units only: age text when the position is old; drawn as a ring with the age
   tag?: "designated" | "limited" | "unknown"; // hospitals only
+  heading?: number; // cameras only: view direction, degrees from north
 }
 
 const STYLE: maplibregl.StyleSpecification = {
@@ -69,12 +70,13 @@ const cross = (color: string) => icon((c) => {
   c.fillStyle = color; c.fillRect(9, 4, 6, 16); c.fillRect(4, 9, 16, 6);
 });
 
-type Layers = { units: boolean; hospitals: boolean; routes: boolean };
+type Layers = { units: boolean; hospitals: boolean; routes: boolean; cameras: boolean };
 
 /** OSM raster map: incidents (clustered above 5), units with heading arrows and stale rings, hospitals with
  * capability tags, one route line. Tiles need internet; the rest of the app does not. */
-export function MapView({ points, resources = NONE, hospitals = NONE, route = null, reach = null, selected, onPick, small, zoom = 10.5, follow, etaChip }: {
+export function MapView({ points, resources = NONE, hospitals = NONE, route = null, reach = null, cameras = NONE, selected, onPick, small, zoom = 10.5, follow, etaChip }: {
   reach?: number[][] | null; // [lat1, lon1, lat2, lon2] road segments: the reach area
+  cameras?: MapPoint[]; // SIMULATED demo cameras, with view direction
   points: MapPoint[];
   resources?: MapPoint[];
   hospitals?: MapPoint[];
@@ -92,10 +94,10 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
   const clustered = useRef<boolean | null>(null);
   const last = useRef(new Map<number, { p: MapPoint; heading?: number }>());
   const staleMarkers = useRef<maplibregl.Marker[]>([]);
-  const [layers, setLayers] = useState<Layers>({ units: true, hospitals: true, routes: true });
+  const [layers, setLayers] = useState<Layers>({ units: true, hospitals: true, routes: true, cameras: true });
   const [following, setFollowing] = useState(false);
-  const latest = useRef({ points, resources, hospitals, route, reach, selected, onPick, layers });
-  latest.current = { points, resources, hospitals, route, reach, selected, onPick, layers };
+  const latest = useRef({ points, resources, hospitals, route, reach, cameras, selected, onPick, layers });
+  latest.current = { points, resources, hospitals, route, reach, cameras, selected, onPick, layers };
 
   function addIncidents(m: maplibregl.Map, cluster: boolean) {
     ["pts", "pts-cluster"].forEach((l) => m.getLayer(l) && m.removeLayer(l));
@@ -120,6 +122,9 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
       m.addLayer({ id: "reach", type: "line", source: "reach", paint: { "line-color": "#009e73", "line-width": 3, "line-opacity": 0.45 } });
       m.addSource("route", { type: "geojson", data: toLine(null) });
       m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ROUTE, "line-width": 6, "line-opacity": 0.9 } });
+      m.addSource("cam", { type: "geojson", data: toGeo([]) });
+      m.addLayer({ id: "cam-view", type: "symbol", source: "cam", layout: { "icon-image": "arrow", "icon-size": 0.7, "icon-rotate": ["get", "heading"], "icon-rotation-alignment": "map", "icon-offset": [0, -16], "icon-allow-overlap": true } });
+      m.addLayer({ id: "cam", type: "circle", source: "cam", paint: { "circle-radius": 5, "circle-color": ["get", "color"], "circle-stroke-color": "#111", "circle-stroke-width": 1.5 } });
       m.addSource("hosp", { type: "geojson", data: toGeo([]) });
       m.addLayer({ id: "hosp", type: "symbol", source: "hosp", layout: { "icon-image": ["concat", "h-", ["get", "tag"]], "icon-size": 0.8, "icon-allow-overlap": true } });
       m.addSource("res", { type: "geojson", data: toGeo([]) });
@@ -176,6 +181,8 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
     const vis = (on: boolean) => (on ? "visible" : "none");
     ["res", "res-ring", "res-heading"].forEach((l) => m.setLayoutProperty(l, "visibility", vis(cur.layers.units)));
     m.setLayoutProperty("hosp", "visibility", vis(cur.layers.hospitals));
+    (m.getSource("cam") as GeoJSONSource).setData(toGeo(cur.cameras, (p) => ({ heading: p.heading ?? 0 })));
+    ["cam", "cam-view"].forEach((l) => m.setLayoutProperty(l, "visibility", vis(cur.layers.cameras)));
     m.setLayoutProperty("route", "visibility", vis(cur.layers.routes));
     // Age labels on stale units: the last known position is shown, never as live.
     staleMarkers.current.forEach((mk) => mk.remove());
@@ -186,7 +193,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
       return new maplibregl.Marker({ element: d, offset: [0, 22] }).setLngLat([p.lon, p.lat]).addTo(m);
     });
   }
-  useEffect(sync, [points, resources, hospitals, route, reach, selected, layers]);
+  useEffect(sync, [points, resources, hospitals, route, reach, cameras, selected, layers]);
 
   function fitRoute() {
     const r = latest.current.route;
@@ -206,7 +213,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
       {etaChip && <span className="map-eta chip state">{etaChip}</span>}
       <div className="map-tools">
         {follow && <button type="button" className={following ? "" : "secondary"} aria-pressed={following} onClick={() => setFollowing((f) => !f)}>{following ? "Following" : "Follow"} {follow.label}</button>}
-        {!small && (["units", "hospitals", "routes"] as const).map((k) => (
+        {!small && (["units", "hospitals", "routes", ...(cameras.length ? ["cameras" as const] : [])] as const).map((k) => (
           <label key={k} className="pick small"><input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} /> {k}</label>
         ))}
       </div>
@@ -217,6 +224,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
         <div>Small dots: units, coloured by GPS age; ▲ heading; pink ring and age: stale, last known position</div>
         <div>Hospitals (sample data): {(Object.keys(TAG_COLOR) as (keyof typeof TAG_COLOR)[]).map((k) => <span key={k} style={{ color: TAG_COLOR[k], fontWeight: 700 }}> ✚ {k}</span>)}</div>
         <div><span style={{ color: ROUTE, fontWeight: 700 }}>━</span> route, static road speeds, no traffic</div>
+        {cameras.length > 0 && <div><span className="dot" style={{ background: "#0072b2" }} /> demo camera (simulated, recorded clip), ▲ view direction; grey: offline</div>}
         <div><span style={{ color: "#009e73", fontWeight: 700 }}>━</span> 10-minute reach of the selected unit: no traffic, approximate</div>
       </details>
     </div>

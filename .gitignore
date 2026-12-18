@@ -52,3 +52,6 @@ backend/uploads/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# camera clips (downloaded by scripts/fetch_clips; placeholders generated at runtime)
+data/cameras/clips/
