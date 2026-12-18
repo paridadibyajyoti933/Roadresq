@@ -132,6 +132,11 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 
 Gate: 145 tests passed; demo exit 0 in 191 s.
 
+## Final checks P10/P11 (2026-12-19)
+- Clean clone of `p10-p11`, with internet: `scripts/setup.ps1` 209 s; `scripts/test.ps1` 157 passed (pytest 147.8 s); `scripts/demo.py --exit --pause 0` exit 0 in 195 s. No camera clips in the clone (not fetched): the placeholder path is what a fresh clone gets.
+- Same clone with every outbound HTTP(S) call sent to a dead proxy (`HTTPS_PROXY=http://127.0.0.1:9`; a simulation of no internet, the network cable was not unplugged): 157 passed (132.7 s); demo exit 0 in 198 s. The browser was not part of this run, so map tiles were not tested offline (they need internet).
+- Still simulated: incidents, units, GPS (except an opted-in phone), message delivery, hospital desks, sensor/AIS-140/112 feeds, every camera (recorded clips, synthetic detections).
+
 ## P10a Camera feed page: DONE (SIMULATED)
 - 7 demo cameras (invented names and positions along the Bhubaneswar–Cuttack corridor, at least 2 km from every scenario location) play two open-licence Wikimedia Commons clips (CC BY-SA 4.0, 480p transcodes, 3.9 and 4.1 MB, downloaded by `scripts/fetch_clips`, gitignored). Credits on the page footer and in `data/cameras/LICENSES.md`. Without the clips the server makes an animated WebP labelled "SYNTHETIC PLACEHOLDER" (Pillow; no ffmpeg in the project).
 - Both clips are aerial wide views of Chicago traffic (not fixed CCTV, not India) and show no crash. The "possible crash" detections are synthetic labels (`data/cameras/detections/*.json`, "pre-computed, not live inference"). Accident datasets were not used: their redistribution licences could not be confirmed.
