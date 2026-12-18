@@ -132,6 +132,10 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 
 Gate: 145 tests passed; demo exit 0 in 191 s.
 
+## Release check on main (2026-12-19)
+- `polish` (P1–P11) merged into `main` (merge 0815edd before the history rewrite); the trees are identical.
+- On merged main: `pytest -q` 157 passed in 146.0 s (156 s wall); `scripts/demo.py --exit --pause 0 --delay 0` exit 0 in 195 s, camera moment included.
+
 ## Final checks P10/P11 (2026-12-19)
 - Clean clone of `p10-p11`, with internet: `scripts/setup.ps1` 209 s; `scripts/test.ps1` 157 passed (pytest 147.8 s); `scripts/demo.py --exit --pause 0` exit 0 in 195 s. No camera clips in the clone (not fetched): the placeholder path is what a fresh clone gets.
 - Same clone with every outbound HTTP(S) call sent to a dead proxy (`HTTPS_PROXY=http://127.0.0.1:9`; a simulation of no internet, the network cable was not unplugged): 157 passed (132.7 s); demo exit 0 in 198 s. The browser was not part of this run, so map tiles were not tested offline (they need internet).
