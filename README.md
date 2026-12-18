@@ -41,6 +41,7 @@ Every script exists as `.ps1` and `.sh` in `scripts/`:
 | `test` | Backend tests, then type check and build of the web app |
 | `experiment` | Batch simulation; writes to `simulator/results/` |
 | `build_graph` | Rebuilds the road graph from OpenStreetMap (not needed: the graph is in the repository) |
+| `fetch_clips` | Downloads the two open-licence demo camera clips (optional: without them the camera page shows a labelled placeholder) |
 
 To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator\scenario_runner\runner.py 3`.
 
@@ -62,6 +63,7 @@ To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator
 | Analytics | Time per stage, limits met, latency; batch experiment | The incidents | Field evaluation |
 | Admin | Read-only panel (units, facilities, users, config, audit log, latency, alerts) and audited edits of facilities, unit status and config within safe ranges; escalation cannot be switched off | | |
 | Push | | | Web Push (VAPID): planned, not built |
+| Camera feeds | Camera page, map layer, leads that a person opens or dismisses, admin detection log | Every camera: demo cameras playing recorded open-licence clips; detections are pre-computed synthetic labels | Real camera integration (needs written permission from the owning authority) |
 | Help | In-app manuals per role, "How humans decide here" | | Official citizen guidance text |
 | Citizen SOS v2 | One SOS button, 5 s cancel, offline queue with replay, status page (no live position), injured count, up to 3 photos (re-encoded, metadata removed) and a 30 s voice note; staff-only media access, typed transcript, retention and delete | Reports are synthetic | Audio re-encoding (no encoder in the project) |
 

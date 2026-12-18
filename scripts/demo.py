@@ -67,7 +67,8 @@ def main() -> int:
                                        "8000", "--log-level", "warning", "--no-access-log"], cwd=ROOT / "backend", env=env,
                                       stdout=log, stderr=log))
         wait_up(f"{API}/api/health", procs[0])  # before the web app: an open tab reconnects at once
-        procs.append(subprocess.Popen([node, str(VITE), "--strictPort"], cwd=ROOT / "frontend", stdout=log,
+        # the port check above already ensures no other dev server; a force-killed Vite leaves a lock whose PID may be reused
+        procs.append(subprocess.Popen([node, str(VITE), "--strictPort", "--bypass-lock"], cwd=ROOT / "frontend", stdout=log,
                                       stderr=log))
         wait_up(WEB, procs[1])
         print(f"\nSIMULATED DEMO / SYNTHETIC DATA. Nothing real is dispatched.\nOpen {WEB} and sign in as operator1. "

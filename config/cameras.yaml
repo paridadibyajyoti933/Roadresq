@@ -1,0 +1,8 @@
+# SIMULATED camera feeds. Reference defaults, not official policy.
+# Only SIMULATED_CLIP is enabled: every camera plays a recorded clip on a loop (R15).
+# HLS and MJPEG exist only as a disabled adapter interface. A real feed needs written permission
+# from the authority that owns the camera, and is out of scope for this demo.
+enabled_sources: [SIMULATED_CLIP]
+degraded_lag_s: 45        # a DEGRADED camera's last frame is this old (shows as DELAYED)
+lead_cooldown_s: 900      # one lead per camera at most every 15 min, so a looping clip does not flood the console
+detection_grace_s: 5      # a detection still fires if the worker tick lands this soon after its end

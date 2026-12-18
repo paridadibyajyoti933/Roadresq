@@ -57,6 +57,20 @@ const MANUALS: { id: string; title: string; body: ReactNode }[] = [
     </>),
   },
   {
+    id: "camera", title: "Camera feeds", body: (<>
+      <h3>What the label means</h3>
+      <p>Every feed says "SIMULATED FEED, recorded clip" and shows a replay time. No real camera is connected. The demo cameras play open-licence traffic clips on a loop; names and positions are invented.</p>
+      <h3>What a lead is</h3>
+      <p>A lead is a pre-computed "possible crash" label on a clip, not live inference. It creates a case that stays UNVERIFIED, with no priority and no guess about injuries. Watch the clip, then choose: "Open case" takes you to the normal verification steps; "Dismiss with reason" closes it as rejected. Both are written to the case log. Nothing is chosen for you.</p>
+      <h3>False alarms</h3>
+      <p>The demo clips show ordinary traffic, so most leads are false alarms: dismiss them with a short reason. A lead near another case is flagged as a possible duplicate and never merged automatically.</p>
+      <h3>Offline and degraded cameras</h3>
+      <p>Offline: the picture is frozen and grey, with the age of the last frame; it never looks live. Degraded: frames arrive late and the chip shows "delayed".</p>
+      <h3>Privacy</h3>
+      <p>Clips are shown at 480p so number plates and faces cannot be read. No faces or plates are detected, stored or shown. A real camera would need written permission from the authority that owns it.</p>
+    </>),
+  },
+  {
     id: "admin", title: "Admin", body: (<>
       <h3>What you see</h3>
       <p>The admin panel: users and roles, the decision (override) analytics, the alerts log and system health. Analytics shows time per stage and SLA pass rates.</p>

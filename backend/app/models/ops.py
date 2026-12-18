@@ -168,3 +168,25 @@ class Media(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     transcript: Mapped[str | None] = mapped_column(Text)  # typed by a person; never automatic (R13)
     transcript_by: Mapped[str | None] = mapped_column(String(64))
+
+
+class Camera(Base):
+    """SIMULATED demo camera: plays a recorded clip on a loop. Never a live feed (R15)."""
+
+    __tablename__ = "cameras"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(24), unique=True)
+    name: Mapped[str] = mapped_column(String(80))
+    road: Mapped[str] = mapped_column(String(120))
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    heading: Mapped[int] = mapped_column(Integer)  # view direction, degrees from north
+    status: Mapped[str] = mapped_column(String(10), default="ONLINE")  # ONLINE|OFFLINE|DEGRADED
+    clip: Mapped[str] = mapped_column(String(40))
+    source_type: Mapped[str] = mapped_column(String(20), default="SIMULATED_CLIP")  # SIMULATED_CLIP|HLS|MJPEG
+    detections: Mapped[bool] = mapped_column(Boolean, default=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime)  # timeline origin of the looping clip
+    last_frame_at: Mapped[datetime | None] = mapped_column(DateTime)
+    last_lead_at: Mapped[datetime | None] = mapped_column(DateTime)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=True)
