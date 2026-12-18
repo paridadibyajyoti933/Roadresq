@@ -41,3 +41,15 @@ dedup:
   radius_m: 500
   window_s: 1800
   text_similarity_min: 0.3     # Jaccard on word sets; flags, never merges
+decision:                           # humans decide; these only shape what the operator sees
+  close_call_gap: 60                # top two scores closer than this (seconds-equivalent) => "close call" flag
+  checks: [location, injured_count, callback]   # confirmed before options unlock (non-P1)
+  urgent_skip_reasons:              # P1 only: one tap, logged as a reason code
+    LIFE_THREAT: "Life-threatening injuries reported"
+    MULTI_CASUALTY: "Several casualties"
+    CALLER_LOST: "Caller cannot stay on the line"
+  override_reasons:                 # offered as one-tap choices; free text is also accepted
+    - "Crew known to be closer than its GPS shows"
+    - "Better equipped for these injuries"
+    - "First-ranked unit needed for another case"
+    - "GPS of first-ranked unit looks wrong"

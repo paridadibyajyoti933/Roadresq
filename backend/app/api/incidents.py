@@ -8,8 +8,8 @@ from app.auth.deps import actor_of, current_user, require, sos_rate_limit
 from app.db import get_db
 from app.errors import ApiError, bad_request, conflict, not_found
 from app.models import Incident, IncidentEvent, User
-from app.schemas import AddPatientIn, AssignIn, CloseIn, DedupIn, IncidentCreate, IncidentPatch, PrioritiseIn, PublicSOS, ReasonIn, VerifyIn
-from app.services import allocation, closure, intake, lifecycle, state_machine, views
+from app.schemas import AddPatientIn, AssignIn, CloseIn, DedupIn, FeedbackIn, GateIn, IncidentCreate, IncidentPatch, PrioritiseIn, PublicSOS, ReasonIn, VerifyIn
+from app.services import allocation, closure, decision, intake, lifecycle, state_machine, views
 from app.services.events import Actor, record
 from app.services.state_machine import TERMINAL
 
@@ -132,7 +132,33 @@ def candidates(incident_id: int, db: Session = Depends(get_db), _: User = Depend
     if inc.workflow_state in TERMINAL:
         raise conflict(f"Incident is {inc.workflow_state}")
     ev = allocation.evaluate(db, inc)
-    return {**ev.route.meta(), "candidates": ev.candidates, "excluded": ev.excluded}
+    d = decision.cfg()
+    return {**ev.route.meta(), "candidates": ev.candidates, "excluded": ev.excluded,
+            "close_call": decision.close_call(ev.candidates),
+            "gate": {"passed": decision.gate_passed(db, inc.id), "required": inc.priority != "P1",
+                     "checks": d["checks"], "skip_reasons": d["urgent_skip_reasons"]},
+            "override_reasons": d["override_reasons"]}
+
+
+@router.post("/incidents/{incident_id}/decision-checks")
+def decision_checks(incident_id: int, body: GateIn, db: Session = Depends(get_db), user: User = Depends(OPS)) -> dict:
+    """Confirm location, injured count and callback before options unlock; P1 may skip with a reason code."""
+    inc = get_incident(db, incident_id)
+    if inc.workflow_state in TERMINAL:
+        raise conflict(f"Incident is {inc.workflow_state}")
+    decision.pass_gate(db, inc, body.checks, body.skip_reason, actor_of(user))
+    db.commit()
+    return {"passed": True}
+
+
+@router.post("/incidents/{incident_id}/feedback", status_code=204)
+def feedback(incident_id: int, body: FeedbackIn, db: Session = Depends(get_db), user: User = Depends(OPS)) -> None:
+    """One tap after closure: was the ranked suggestion useful?"""
+    inc = get_incident(db, incident_id)
+    if inc.workflow_state != "CLOSED":
+        raise conflict("Feedback is asked after closure")
+    record(db, inc, "SUGGESTION_FEEDBACK", actor_of(user), new=str(body.useful).lower(), data={"useful": body.useful})
+    db.commit()
 
 
 @router.post("/incidents/{incident_id}/assign")

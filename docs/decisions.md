@@ -45,3 +45,17 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 39 | After a declined suggestion the app stays quiet for the rest of that leg. | The crew has decided; repeated prompts distract a driver. |
 | 40 | `last_verified_at` of the sample facilities is empty and shown as "never". | The seed time looked like a check that nobody made, next to real hospital names. |
 | 41 | A token in the URL is accepted only by `/api/stream`. | URLs end up in logs; only `EventSource` needs it. |
+| 42 | The SSE stream takes a one-time ticket (30 s, single use), not the login token. Replaces #41. | `EventSource` cannot send headers; a spent ticket in an access log is useless to anyone reading it. Kept in memory: one API process only. |
+| 43 | `DEMO_MODE=false` refuses to start while the public default secret or a default password works. | A forgotten demo password on a reachable server is the most likely real-world failure. |
+| 44 | The crew role stays `responder` in the API and database; the UI says "Crew". | A rename touches every test, scenario and seed file for no user-visible gain. |
+| 45 | Checks before choosing (location, injured count, callback) are enforced by the API for non-P1 only; P1 gets a one-tap skip with a reason code. | Cognitive forcing catches a wrong location before a unit moves, at the cost of a few seconds. A P1 case must never wait for it. |
+| 46 | Time to decision runs from "options unlocked" (checks or skip; else priority set) to the first assignment, from the event log. | Viewing the options is not an event; a GET must not write to the log. |
+| 47 | Team alerts use the Twilio WhatsApp sandbox only; SMS code exists but is off. | Indian SMS needs DLT registration (weeks). The sandbox needs each phone to opt in, which suits a team demo. |
+| 48 | Alerts are queued in the workflow transaction and sent by a worker; Twilio is called with httpx, not the Twilio SDK. | A slow or failing channel must never block a step; one REST call does not justify a dependency. |
+| 49 | Alert text is only "[DEMO]", the case number and a link. | R12: a forwarded message must reveal nothing about a patient. |
+| 50 | No automated analysis of photos or voice; transcripts are typed by a person. | R13: humans look and listen. Automatic labels would read as a diagnosis. |
+| 51 | Uploads are a raw request body, one file per request; photos are re-encoded with Pillow, voice notes only validated. | Avoids a multipart dependency. Re-encoding audio needs ffmpeg, which is too heavy for the demo; documented as a limit. |
+| 52 | A citizen reads and extends only their own report, proven by its random idempotency key. | No citizen accounts; the key never leaves the phone except to this API. |
+| 53 | Routing uses SciPy's sparse Dijkstra and a KD-tree; graph edges carry their bend points. | 8x faster uncached search for one extra dependency; the route line now follows the road. Graph load got slower (about 0.4 s), paid once at startup. |
+| 54 | Admin config edits are stored as overrides in the database, not written back to YAML. | YAML stays the reviewed reference default; edits are audited and re-applied at startup. Ranges keep escalation on. |
+| 55 | Web Push is planned, not built. | Needs push service worker, VAPID keys and subscriptions; the simulated alert service already covers the demo. |

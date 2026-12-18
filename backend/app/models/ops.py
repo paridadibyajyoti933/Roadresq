@@ -111,3 +111,60 @@ class Metric(Base):
     value_ms: Mapped[float] = mapped_column(Float)
     at: Mapped[datetime] = mapped_column(DateTime)
     labels: Mapped[dict | None] = mapped_column(JSON)
+
+
+class Alert(Base):
+    """Team notification for the demo (R12): "[DEMO]" + case ID + link only, allowlisted numbers only."""
+
+    __tablename__ = "alerts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    trigger: Mapped[str] = mapped_column(String(40))
+    incident_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    channel: Mapped[str] = mapped_column(String(20))  # simulated|whatsapp|sms
+    recipient: Mapped[str] = mapped_column(String(40))  # masked in API output
+    text: Mapped[str] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(12), default="QUEUED")  # QUEUED|SENT|DELIVERED|FAILED|BLOCKED
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime)
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime)
+    note: Mapped[str | None] = mapped_column(String(300))
+    fallback_of: Mapped[int | None] = mapped_column(Integer)
+
+
+class AppSetting(Base):
+    __tablename__ = "app_settings"
+
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    value: Mapped[str] = mapped_column(Text)
+
+
+class AuditLog(Base):
+    """Admin changes: who, when, old and new value."""
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime)
+    actor: Mapped[str] = mapped_column(String(64))
+    target: Mapped[str] = mapped_column(String(80))
+    old_value: Mapped[str | None] = mapped_column(Text)
+    new_value: Mapped[str | None] = mapped_column(Text)
+
+
+class Media(Base):
+    """Citizen photo or voice note. Stored outside the web root; served only to staff via the API."""
+
+    __tablename__ = "media"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    incident_id: Mapped[int] = mapped_column(ForeignKey("incidents.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(8))  # photo|voice
+    mime: Mapped[str] = mapped_column(String(30))
+    size: Mapped[int] = mapped_column(Integer)
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    filename: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    transcript: Mapped[str | None] = mapped_column(Text)  # typed by a person; never automatic (R13)
+    transcript_by: Mapped[str | None] = mapped_column(String(64))

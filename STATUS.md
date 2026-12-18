@@ -14,6 +14,134 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 | M8 P1 features | DONE |
 | M9 Hardening and submission | DONE: gate passed |
 
+# Polish v2 (branch `polish`, from tag `v1.0-submittable`)
+
+## P1 Safety net and cleanup: DONE
+- Tag `v1.0-submittable` on the M9 commit; work continues on branch `polish`.
+- `.gitignore` rewritten (databases incl. `demo.db`, WAL/SHM/journal, caches, venvs, `node_modules`, build output, logs, `uploads/`, `.env*` except `.env.example`, IDE and OS files). `git ls-files -ci --exclude-standard` lists nothing: no generated file was tracked.
+- Dead-code scan (ruff F401/F811/F841/F821, vulture, knip):
+
+| Candidate | Tool | Decision |
+|---|---|---|
+| `timedelta`, `SessionLocal`, `post` imports in `backend/tests/test_field.py` | ruff | Deleted |
+| FastAPI route functions (`api/*.py`), `health`, exception handlers in `errors.py` | vulture 60% | Kept: registered by decorators |
+| `_pragmas`, `_append_only`, `_flush_outbox`, `_drop_outbox` | vulture 60% | Kept: SQLAlchemy event listeners |
+| ORM columns and schema fields (`contact_ref`, `mist_*`, ...) | vulture 60% | Kept: database columns, read by API serialisation |
+| `frontend/public/sw.js` | knip | Kept: service worker, registered by URL at runtime |
+| exported types `RouteMeta`, `Candidate`, `Facility` | knip | Kept: used inside `types.ts` |
+| `simulator/results/*` | manual | Kept: final experiment results quoted in README |
+
+- README already has one scripts table (setup, seed, dev, demo, test, experiment, build_graph).
+- Gate: 85 tests passed (78 s); `scripts/demo.py --exit --pause 0 --delay 0` exit 0 in 191 s; `git status` shows no generated files.
+
+## P2 Login and accounts: DONE
+- Login page with four roles (operator, crew, hospital desk, admin; the API still calls crew `responder`). Each role lands on its own page: operator `#/`, crew `#/responder`, hospital `#/hospital`, admin `#/admin` (checked in Chrome, all four). Log out button. A refused (expired or invalid) token logs out and shows "Session ended. Please log in again." (checked in Chrome with a corrupted token).
+- `DEMO_MODE` (default `true`): quick-login buttons and `/api/auth/demo-users` only in demo mode. With `DEMO_MODE=false` the API refuses to start while `SECRET_KEY` is the public default or any account still accepts the default or `DEMO_PASSWORD` password. Passwords were already PBKDF2-hashed.
+- SSE: the login token is no longer accepted in any URL. The browser trades it for a one-time ticket (`POST /api/stream/ticket`, valid 30 s, single use) and opens `/api/stream?ticket=`; scripts may send the bearer header. Checked: after logins, a live connection and `scripts/sse_check.py` (46 ms), the API access log had 0 lines with `token=` and 0 token strings; it shows only spent tickets.
+- Route guards: frontend refuses pages outside the role ("not available for the Crew role", checked in Chrome on `#/admin`); API already checked roles. New admin endpoint `GET /api/admin/users` (no password hashes).
+- Tests: `tests/test_auth.py` (30 new): every role against admin, analytics, latency, candidates, crew and hospital endpoints; crew gets 403 on every `/api/admin/*`; ticket is one-time; token in URL refused; demo users hidden and startup refused outside demo mode.
+- Gate: 115 tests passed; demo exit 0 in 190 s; `demo.log` has 0 `token=`.
+
+## P3 README and manuals: DONE
+- README rewritten in the required order: pitch, screenshot (`docs/screens/operator.jpg`), is / is not (not a replacement for 112, 108 or 1033), quickstart, one scripts table, Built / Simulated / Planned, text architecture diagram, demo accounts with landing pages, honest results (not faster), API overview, environment, limitations, references, attribution. No licence file exists yet; README says all rights reserved until one is chosen.
+- In-app Help (`#/help`, also without login): operator, crew, hospital desk and admin manuals (what you see, what you do, colours, stale or late), plus `#/help/decide` "How humans decide here".
+- Citizen guidance on the SOS page: placeholder "Official guidance to be added" and a link to the official 112 site; no first-aid advice written by us.
+- Gate: fresh `git clone` of `polish` into a folder with a space; `setup.ps1` exit 0 in 18 s (pip and npm caches warm), `demo.ps1 --exit --pause 0 --delay 0` exit 0 in 205 s. Every local README link exists; both external links (ODbL, 112.gov.in) answered 200.
+
+## P4 Humans decide, software advises: DONE
+- Unit options: neutral ranked table, "advice only" line, no preselected row, no "recommended" badge; score parts shown per row (eta, capability, availability, uncertainty) with the why / why-not text. Excluded units collapsed.
+- Close-call flag when the top two scores differ by less than `decision.close_call_gap` (default 60, `config/scoring.yaml`); stored in each assignment event.
+- Data-quality badges per option: GPS freshness and fix age, distance to mapped road, ETA source (road graph or straight-line estimate). Facility options already showed "last verified" (never for the samples).
+- Checks before choosing: location, injured count, callback number. Non-P1: the API refuses an assignment until all three are confirmed (`POST /incidents/{id}/decision-checks`). P1: never blocked by the API; the UI offers one-tap "Skip, urgent" reason codes (`URGENT_SKIP` event).
+- Override of the first-ranked unit needs a reason: one-tap common reasons (config) or typed text; stored with who and when in the append-only log (already enforced since M3, now tested again).
+- Admin "Human decisions" panel (`GET /api/admin/decisions`): override rate and reasons, median time to decision (options unlocked to first assignment), close-call rate, urgent skips, checks confirmed, "was the suggestion useful?" counts. The one-tap question appears on a closed case (`SUGGESTION_FEEDBACK` event).
+- Subtractive incident page: details open only until verified and prioritised; timeline and resolved escalations collapsed.
+- R11 fixes found while doing this: the verify and priority dropdowns preselected an answer (verified / the suggested priority). Both now start at "Choose…".
+- Tests: `tests/test_decision.py` (6): no option selected or recommended, quality fields present; non-urgent assign refused until all checks (and skip refused for non-P1); P1 assign never blocked, skip logs code, actor and time; override without reason 400/422, with reason logged; analytics equal counts taken straight from `incident_events`; feedback only after closure. Scenario step `_assign` now confirms the checks.
+- Browser walkthrough (Chrome, driven by Claude through browser automation, so faster than a person; fresh seed):
+
+| Case | Priority set to options unlocked | Options unlocked to assignment | Choice |
+|---|---|---|---|
+| #1 bus and truck, P1 | 7.0 s ("Skip, urgent: Several casualties") | 14.5 s (includes a screenshot pause) | rank 1 |
+| #2 scooter skid, P3 | 3.0 s (three checks) | 3.1 s | rank 2, reason "Better equipped for these injuries" |
+
+  Admin panel afterwards: 2 assignments, override rate 50%, median time to decision 8.8 s, close calls 0.
+- Gate: 121 tests passed (128 s); build OK; demo exit 0 in 191 s.
+
+## P5 Operator console and map redesign: DONE (partly checked)
+- Shell: slim icon sidebar (Ops, Map, Care, Data, Help, Admin; filtered by role), top bar with search (case number opens the case, anything else opens the map following that unit), live badge, alerts bell with the open-escalation count, language select (English, Odia, Hindi for sidebar and a few key labels only, English fallback; translations not reviewed by native speakers), dark-mode toggle saved per user. SIMULATED banner on top and "Dial 112" footer sticky on every screen, including login and SOS.
+- Case page: header with ID, priority, state, patient count, SLA chip; tabs Case / Units / Care; time-per-step strip with late steps in red (from `/analytics/waterfall`); vertical event list (last 8, full timeline collapsed); the decision card (verify, priority, checks, unit table, checklist) always at the bottom of the panel; map on the right.
+- Map: muted base (desaturated raster), strong magenta route, heading arrow from the last two fixes, "ETA … · no traffic" chip, follow-unit button, layer toggles (units, hospitals, routes), incidents clustered when more than 5, stale or unavailable units drawn with a pink ring and an age label at their last known position, hospital capability tag (designated / limited / unknown from the sample capabilities), collapsible legend.
+- Keyboard shortcuts: `/` search, `j` next open case, Ctrl+Enter submits the focused form. Listed in Help.
+- Code splitting (`npm run build`): before, one JS file of 1,398.90 kB (gzip 392.87 kB) and 76.89 kB CSS. After, initial JS 293.09 kB (gzip 89.15 kB) and 9.10 kB CSS; MapLibre 1,112.80 kB JS and 71.24 kB CSS load only with a map; Analytics 6.84 kB, Admin 2.81 kB, Help 8.51 kB on demand. No Lighthouse run.
+- Screens in `docs/screens/`: login, operator, operator-dark, incident, incident-tablet (768 px), map (stale ring visible), analytics, admin-dark, help, how-humans-decide, crew, hospital, sos, sos-phone (390 px).
+- Sizes checked in Chrome: 1272x621 viewport (a 1366x768 window) for every screen above; 768 px (case page) and 390 px (SOS page) in same-origin iframes, because the window could not be resized: no horizontal scroll at either width (scroll width 751 and 373 px).
+- Not checked: the facility page screenshot; a real tablet or phone; screen readers.
+- Gate: 121 tests passed; build OK; demo exit 0 in 186 s.
+
+## P6 Alert service: DONE (Twilio not tested live)
+- `services/alerts.py`: one service, channels `simulated` (default; writes to the alerts log in the admin panel), `whatsapp` (Twilio sandbox, optional) and `sms` (code present, refused unless `ALERT_SMS_ENABLED=true`; README and admin manual say Indian SMS needs DLT registration).
+- Triggers, from the event log in one place: new unverified case, crew assignment, escalation levels 1 to 3, hospital pre-arrival notice (MIST card sent), stale unit (TRACKING_STALE).
+- R12: text is exactly `[DEMO] RoadResQ case #<id>: <link>`; only numbers in `ALERT_ALLOWLIST` (checked again at send time); hourly cap `ALERT_MAX_PER_HOUR`; admin kill switch (written to the new audit log with who, old, new). Recipients are masked in the API.
+- Queued inside the workflow transaction and sent by a worker every 2 s, so a channel never blocks a request; queueing cannot raise. Status SENT, DELIVERED, FAILED, BLOCKED kept separately. A Twilio error marks the row FAILED and adds a simulated DELIVERED row (`fallback_of`). Twilio delivery is not confirmed (no status callback): it stays SENT.
+- `.env.example`: placeholder keys only. Admin manual: WhatsApp sandbox join steps for team phones.
+- Tests: `tests/test_alerts.py` (9, mocked Twilio): prefix, ID and link only (names and plate in the description are absent); assignment trigger; allowlist enforced; no allowlist means nothing sent; cap; kill switch (403 for operator, audit row); failure falls back and no token or number in logs or API; simulated default needs no credentials; SMS off by default.
+- Gate: 130 tests passed; demo with `ALERT_CHANNEL=simulated` and no credentials exit 0 in 190 s, 10 alerts DELIVERED (simulated), first text `[DEMO] RoadResQ case #1: http://localhost:5173/#/incidents/1`. `demo.log`: 0 matches for auth token or account SID patterns; `git log -p --all`: 0 matches besides the placeholders.
+- Not done: a real WhatsApp message (needs your Twilio account and the sandbox join).
+
+## P7 SOS v2 with photo and voice: DONE (not tested on a real phone)
+- Send first: one large SOS button, 5 s countdown with Cancel, then the report (phone location, idempotency key) is stored in the existing IndexedDB outbox and sent; retried every 5 s and when the browser comes back online. If no location is available the page asks for coordinates instead of guessing. "Call 112" (`tel:112`) is on every SOS screen.
+- Status page `#/sos/<key>`: Received, Verified, Unit assigned, On the way, and an ETA in minutes estimated from the assignment time (static speeds, no traffic), never the unit's position. The key is the reporter's proof of ownership.
+- Details later on the same case: injured count (event `FIELD_EDITED` by "public"), up to 3 photos (compressed in the browser to 1280 px JPEG), one voice note up to 30 s (MediaRecorder; WebM/Opus where supported, else audio/mp4 for Safari; clear message without HTTPS or microphone).
+- Server (R14): photos checked by file signature (JPEG, PNG, WebP), 3 MB, 64 to 6000 px, decoded and re-encoded as JPEG without EXIF; voice checked by signature (WebM, Ogg, MP4) and 1 MB. Max 3 photos, 1 voice, 6 MB per case. Upload rate limit 10 per minute per address (SOS keeps 5). Files in `uploads/` (gitignored), outside the web root, with random names; served only to operator and admin through `/api/media/{id}` with the bearer header. Voice notes are NOT re-encoded: there is no audio encoder in the project (known limit).
+- R13: operator sees thumbnails and plays the voice note; a transcript can only be typed by a person (`TRANSCRIPT_TYPED` event). No automatic analysis.
+- Demo warning not to photograph real faces or number plates. Retention `MEDIA_RETENTION_DAYS` (default 7, purge worker every 10 min); admin "Delete media" (audit log row). ERSS 2.0 values (1 year live, 3 years archive) are cited as a reference only.
+- README: HTTPS tunnel note for phone location and microphone.
+- Tests: `tests/test_media.py` (9): bad type 415, oversize 413, too small 400, EXIF GPS and camera maker absent from the stored file, crew and hospital get 403 (no login 401), idempotent retry gives one case, 4th photo refused, typed transcript by staff only, status has no position, retention purge, upload rate limit 429.
+- Browser check (Chrome, desktop, location stubbed to avoid the permission prompt): with the API stopped, SOS stored "Not received yet"; after starting the API the outbox sent it once (1 POST in the access log, 1 incident). Injured count saved, one photo sent from the page, operator saw the thumbnail.
+- Offline replay has no automated test: there are no browser tests in this project.
+- Real phone through a tunnel: NOT TESTED.
+- Gate: 139 tests passed; demo exit 0 in 190 s.
+
+## P8 Routing and efficiency: DONE
+- Graph rebuilt with `scripts/build_graph.py` (OSMnx 2.2.0, same bbox; the OSM download came from the local OSMnx cache, so it is the same network: 36,476 nodes, 91,036 edges). Each edge now stores its bend points; routes follow the road (example: crash at 20.36, 85.885 to NHAI-AMB-01, 167 shape points). File 1.14 MB to 2.13 MB. The build writes a temporary file and keeps the previous graph as `bbsr_ctc.json.gz.bak` (gitignored).
+- Search: SciPy sparse matrix + `scipy.sparse.csgraph.dijkstra` from the incident (one search for all units), strongly connected part from `connected_components`, snapping with a `cKDTree`. Haversine fallback unchanged. New dependency: `scipy==1.18.1` (and `pillow` listed explicitly, used since P7).
+- Off the event loop: every route search already runs outside it (sync FastAPI endpoints run in the thread pool; workers use `asyncio.to_thread`). No change needed.
+- Graph and KD-tree load at startup (as before). Indexes added for the worker and analytics queries (`CREATE INDEX IF NOT EXISTS`, so old databases get them too); the task query plan now uses `ix_tasks_status_due`. Escalation worker interval 5 s to 2 s (tick p50 about 1 to 2 ms on the demo database).
+- Benchmark `scripts/bench_routing.py` (same method as M3: 40 seeded random origins, 13 targets, path included), same machine, same graph network:
+
+| | Before (heapq Dijkstra, grid snap) | After (SciPy, KD-tree) |
+|---|---|---|
+| Graph load | 816 ms | 1,259 ms (slower: larger file, matrix and tree build) |
+| Uncached search p50 / p95 | 152.8 / 176.2 ms | 17.7 / 22.7 ms |
+| Cached search p50 / p95 | 12.6 / 14.9 ms | 4.4 / 9.1 ms |
+
+- Worker ticks on the demo database (4 incidents, 163 events), before / after indexes, p50: escalation 2.08 / 1.00 ms, notify 0.59 / 0.44 ms, alerts 0.81 / 0.42 ms, decision analytics 1.41 / 0.68 ms. The data is too small for indexes to matter; the difference is mostly noise and warm caches.
+- Demo run after the change: 89 route searches, p50 0.9 ms (cached), p95 22.7 ms, max 44.5 ms.
+- Ranking: the unit order by road ETA is identical for all 10 seeded scenario locations (before/after snapshots compared). ETA and distance to NHAI-AMB-01 from the P4 walkthrough case are unchanged (7 min 42 s, 6.8 km).
+- Gate: 139 tests passed (routing and scenario tests unchanged); demo exit 0 in 189 s.
+
+## P9 Extras
+| Extra | Status | Test |
+|---|---|---|
+| A. Phone as unit GPS | Done in code, browser path checked on a laptop only. Crew page "Share this phone's location": `watchPosition`, sent every 10 s with fix time and `source: device`; the unit's simulated feed stops; fix age and accuracy shown; no fixes means STALE through the normal freshness rules. Needs HTTPS (tunnel note in README). Real phone NOT tested. | `test_phone_gps_stops_simulated_feed_and_goes_stale` |
+| B. 10-minute reach | Done. Map page: pick a unit, roads reachable in 10 min shown in green, labelled "no traffic, approximate". One bounded SciPy search from the unit's snapped node, cached per node. Example: NHAI-AMB-01, 7,607 road segments (`docs/screens/map-reach.jpg`). | `test_reach_area_is_one_cached_search` |
+| C. Dark mode | Done (P5): all screens, saved per user. Contrast now checked by a test: text and accent pairs reach WCAG AA 4.5:1 in both themes. | `test_text_contrast_meets_wcag_aa_in_both_themes` |
+| D. Web Push | Planned, not built (needs a service-worker push handler, VAPID key handling and per-user subscriptions: more than modest work). | none |
+| E. Admin | Done. Read-only: units, facilities, users and roles, SLA, freshness and scoring config with allowed ranges, audit log, latency table, alerts log. Editing: facility capabilities, scheme flag and "verified now"; unit status with a reason; config values. Each edit writes who, when, old and new to the audit log. Ranges are enforced; every SLA step keeps max_level of at least 1 and a time limit, so escalation cannot be switched off. Edits are stored in the database and re-applied at startup; the YAML stays the reference default. Browser check: max_level 0 refused with "must be between 1 and 5"; 2 accepted and shown in the audit log. | `test_admin_read_only_overview`, `test_config_edit_validated_and_audited`, `test_facility_and_unit_edits_audited` |
+
+Gate: 145 tests passed; demo exit 0 in 191 s.
+
+## Final checks (polish v2, 2026-12-18)
+- Clean clone of branch `polish` with internet: `scripts/setup.ps1` 212 s (exit 0); `scripts/test.ps1` 145 passed (pytest 90.8 s, script 129 s); `scripts/demo.ps1` reached "Demo finished: every scenario ended as expected." about 285 s after start (from file times; includes server start; the script then keeps the servers up until Ctrl+C).
+- Browser click-through (operator and crew, demo accounts): crew NHAI-AMB-01 accepted, departed, then "Cannot continue" with a reason; the case went back to unit search and the event list shows the reason. Second unit taken to scene by API; operator closed the case from the facility page with a justified exception (patient refused transport). First attempt was refused while two operator tasks were open ("required steps missing"); after those were done the case closed with disposition and exception shown.
+- Secrets scan (pattern search for Twilio, AWS, GitHub, Google, OpenAI keys, private keys and `TOKEN/SECRET/PASSWORD=` values) on the working tree and every commit: only `.env.example` placeholders and the documented demo password `DEMO_PASSWORD=demo1234` (refused at startup when `DEMO_MODE=false`). No `.env` file was ever committed. No dedicated scanner (gitleaks) was run.
+
+### Built / Simulated / Planned (summary)
+- Built: login with four roles and guards; transparent priority and unit suggestions where humans decide (no preselection, checks before choosing, close-call flag, quality badges, override reasons, analytics); dispatch states, timers, escalation (2 s worker); crew offline app; hospital referral and handover; closure rules with justified exceptions; alert service with R12 safeguards; SOS v2 with photos and voice; SciPy road routing with real road shapes and 10-minute reach; phone GPS for a unit; admin panel with audited edits; dark mode; in-app manuals.
+- Simulated: all incidents, units, GPS (except a phone that opts in), message delivery, hospital desks, sensor/AIS-140/112 feeds, default alert channel.
+- Planned: Web Push; Twilio SMS (DLT); live traffic; real feeds and integrations; audio re-encoding; official citizen guidance text.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).
@@ -47,7 +175,7 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Simulated dispatch message after every assignment: delay, random loss, retry with backoff, FAILED after the last retry (`config/notifications.yaml`). Sent, delivered and acknowledged are stored and shown separately. A replaced or cancelled unit gets a simulated stand-down message.
 - Crew actions: acknowledge, reject (reason required), depart, arrive, transfer. Crews can act only for their own unit. A repeated or out-of-order action returns 409.
 - SLA timers: acknowledgement from assignment, departure from acknowledgement, arrival from departure (scaled beyond 10 km). Assigning a unit has its own timer (demo default 120 s).
-- Escalation worker (every 5 s): level 1 at the due time, next level every 60 s up to the maximum, event and simulated notification each time. It never completes the task. Manual escalation is also possible.
+- Escalation worker (every 5 s; 2 s since P8): level 1 at the due time, next level every 60 s up to the maximum, event and simulated notification each time. It never completes the task. Manual escalation is also possible.
 - TRACKING_STALE when the GPS of an en-route unit goes stale; back to EN_ROUTE when fixes return.
 - Units that rejected, or never acknowledged, an incident are excluded for that incident unless the operator overrides with a reason.
 - UI: responder page (mobile layout), escalation panel, checklist with countdowns, escalation list, dispatch message status.
@@ -99,7 +227,7 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 
 ## Simulated
 - Units in scenarios move 60 times faster than their ETA (`--speed`). Recorded arrival and delivery times of demo incidents are therefore compressed: they are not evidence for any service level. The 60 s acknowledgement wait in scenario 2 is real time.
-- Notifications: nothing is sent to any person or device.
+- Notifications: nothing is sent to any person or device unless an admin configures the optional Twilio WhatsApp sandbox with allowlisted team phones.
 - GPS: a background worker gives seeded units a new fix about every 15–20 s (`ok`), 200 s late (`stale`) or never (`none`). Units move only when a scenario drives them.
 - All intake is synthetic; no real 112/ERSS, NHAI, 108, police or hospital connection.
 
@@ -114,18 +242,13 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - There is no warning when a case covering several patients is closed; the incident page shows how many patients a case covers.
 - The service worker stays registered for `localhost:5173` in the browser. It only serves stored copies when that address does not answer.
 - Map tiles need internet.
-- The route line joins mapped junctions (the graph file has no road geometry), so it cuts across bends. Distances and ETAs use true road lengths.
 - ETAs exclude the gap between a point and its nearest mapped road; the gap is shown and scored.
-- Frontend bundle is 1.3 MB (MapLibre); no code splitting yet.
-- SSE token is passed in the URL and shows in the API access log (see docs/decisions.md #4 and #41).
-- An escalation appears up to 5 s after the due time (worker interval).
+- An escalation appears up to 2 s after the due time (worker interval).
 - Facility ETAs start at the crash site, also when the patient is already on the way (labelled in the UI).
-- The justified-exception closure was tested through the API, not clicked through in the browser.
-- The "cannot continue" reject path was tested through the API, not clicked through in the browser.
 - Rate limiter, workers and SSE bus are in-process; run one API process only.
 
 ## Measured numbers (this prototype, local machine)
 - POST incident API time: ~15 ms (curl). SSE delivery: 10–26 ms. POST to dashboard row: 83–97 ms.
-- Route search, 13 targets, 36k-node graph (40 random origins): p50 161 ms, p95 192 ms uncached; about 2 ms cached. Graph load at startup: about 1 s.
+- Route search, 13 targets, 36k-node graph (40 random origins), since P8: p50 17.7 ms, p95 22.7 ms uncached; p50 4.4 ms cached. Graph load at startup: 1.26 s. (Before P8: p50 161 ms, p95 192 ms; see P8.)
 - 2026-12-16, one short demo run (scenarios 2 and 8, 218 API calls): API p50 11 ms, p95 64 ms. Matching p50 9 ms, max 181 ms (7 samples). Incident persistence 1.4 and 13.7 ms (2 samples). Server publish to browser: 1 ms (1 sample, same machine).
 - Experiment run, 879 routing searches, cached and uncached: see `simulator/results/latency.csv`.

@@ -97,6 +97,43 @@ class CloseIn(Strict):
     exception_reason: str | None = Field(None, min_length=10, max_length=1000)
 
 
+class GateIn(Strict):
+    checks: list[Literal["location", "injured_count", "callback"]] | None = None
+    skip_reason: str | None = Field(None, max_length=40)
+
+
+class SosDetailsIn(Strict):
+    reported_injured_count: int = Field(ge=0, le=200)
+
+
+class TranscriptIn(Strict):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class ConfigIn(Strict):
+    path: str = Field(max_length=80)
+    value: float
+
+
+class FacilityEditIn(Strict):
+    capability_tags: list[Literal["TRAUMA_CENTRE", "NEURO", "BLOOD_BANK", "ICU"]] | None = None
+    scheme_designated: bool | None = None
+    verified_now: bool = False
+
+
+class UnitStatusIn(Strict):
+    availability: Literal["AVAILABLE", "RETURNING", "OFF_DUTY"]
+    reason: str = Reason
+
+
+class KillSwitchIn(Strict):
+    on: bool
+
+
+class FeedbackIn(Strict):
+    useful: bool
+
+
 class AssignIn(Strict):
     resource_id: int
     override_reason: str | None = Field(None, min_length=3, max_length=1000)
@@ -106,6 +143,7 @@ class LocationIn(Strict):
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
     fix_at: datetime | None = None  # time of the GPS fix (UTC if no offset); defaults to now
+    source: Literal["device"] | None = None  # "device": a real phone reports for this unit; the simulated feed stops
 
 
 class AvailabilityIn(Strict):

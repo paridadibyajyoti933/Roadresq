@@ -19,7 +19,7 @@ def main() -> int:
     ready = threading.Event()
 
     def listen() -> None:
-        with httpx.stream("GET", f"{BASE}/api/stream", params={"token": tok}, timeout=10) as r:
+        with httpx.stream("GET", f"{BASE}/api/stream", headers={"Authorization": f"Bearer {tok}"}, timeout=10) as r:
             for line in r.iter_lines():
                 ready.set()
                 if line.startswith("data: "):

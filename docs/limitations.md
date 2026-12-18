@@ -8,13 +8,19 @@
 
 ## Known functional limits
 - **ETA:** static road speeds, no live traffic. The gap between a point and the nearest mapped road is shown, not added. Outside the Bhubaneswar–Cuttack road graph a rough straight-line estimate is used.
-- **Route line:** it joins junctions, so it cuts across bends.
+- **Route line:** follows the stored OSM road shape; it is still a static-speed route, not live traffic.
 - **Facility ETA:** starts at the crash site, also when the patient is already on the way.
 - **Hospital arrival:** there is no own step; the next fact after "patient on board" is the handover.
 - **Offline steps:** they count from the time of receipt, so limits show them as late. Reroute answers need a connection. Offline start needs one earlier visit, and HTTPS or `localhost`.
 - **Several patients:** closing a case that covers more than one patient gives no warning.
 - **No eligible unit:** the page says so and allows an override; the state `RESOURCE_UNAVAILABLE` is not set.
-- **Language:** English only.
+- **Language:** key labels in English, Odia and Hindi; everything else English only.
+- **Team alerts:** Twilio WhatsApp sandbox only, and only to allowlisted team phones that joined the sandbox. Twilio SMS code is present but off: Indian SMS needs DLT registration, which takes weeks. Alerts are team notifications, not dispatch.
+- **Photos and voice:** no automated analysis of any kind (no AI diagnosis, no auto-transcription); a person looks, listens and may type a transcript. Audio is size- and type-checked but not re-encoded (no encoder in the project). Real phone capture not tested.
+- **Checks before choosing:** non-P1 cases must confirm location, injured count and callback before unit options unlock. This costs a few seconds per case (measured 3.0 s in the P4 walkthrough); P1 cases skip with one tap and a reason code.
+- **Phone as unit GPS:** works only over HTTPS (tunnel) and only while the crew page stays open; tested on a laptop browser, not on a real phone.
+- **Reach area:** static speeds, no traffic, approximate; drawn from the last known position, even if that position is stale.
+- **Web Push:** planned, not built.
 
 ## Technical limits
 - One API process: live events, rate limit and jobs live in its memory.

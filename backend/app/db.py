@@ -30,6 +30,14 @@ engine = make_engine(settings.database_url)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 # DB-level guard: incident_events is append-only.
+# Hot worker and analytics queries; IF NOT EXISTS also upgrades databases made before these existed.
+HOT_INDEXES = [
+    "CREATE INDEX IF NOT EXISTS ix_tasks_status_due ON tasks (status, due_at)",
+    "CREATE INDEX IF NOT EXISTS ix_notifications_status ON notifications (delivery_status)",
+    "CREATE INDEX IF NOT EXISTS ix_alerts_status ON alerts (status)",
+    "CREATE INDEX IF NOT EXISTS ix_events_incident_type ON incident_events (incident_id, event_type)",
+    "CREATE INDEX IF NOT EXISTS ix_events_type ON incident_events (event_type)",
+]
 APPEND_ONLY_DDL = [
     """CREATE TRIGGER IF NOT EXISTS incident_events_no_update BEFORE UPDATE ON incident_events
        BEGIN SELECT RAISE(ABORT, 'incident_events is append-only'); END""",
@@ -45,7 +53,7 @@ def init_db(eng=None) -> None:
     Base.metadata.create_all(eng)
     if eng.url.get_backend_name() == "sqlite":
         with eng.begin() as conn:
-            for ddl in APPEND_ONLY_DDL:
+            for ddl in APPEND_ONLY_DDL + HOT_INDEXES:
                 conn.exec_driver_sql(ddl)
             # create_all never alters a table, so databases made before M8 need the new column.
             if "parent_id" not in {c[1] for c in conn.exec_driver_sql("PRAGMA table_info(incidents)")}:

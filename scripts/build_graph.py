@@ -1,6 +1,8 @@
 """Build the Bhubaneswar-Cuttack drive graph from OpenStreetMap (ODbL) with OSMnx.
 
-Output: data/graph/bbsr_ctc.json.gz -- compact {nodes:[[id,lat,lon]], edges:[[u,v,len_m,time_s]]}.
+Output: data/graph/bbsr_ctc.json.gz -- compact {nodes:[[id,lat,lon]], edges:[[u,v,len_m,time_s,shape]]}.
+shape: flat [lat,lon,...] of the bend points between u and v (empty for a straight edge), so routes follow the road.
+The new file replaces the old one only after it was written completely; the old one is kept as .bak.
 Edge time = length / speed; speed from OSM maxspeed tag, else config/speeds.yaml class default.
 Static road speeds only: no live traffic.
 """
@@ -46,7 +48,8 @@ def main() -> int:
     for u, v, d in g.edges(data=True):
         length = float(d.get("length", 0.0))
         t = length / (speed_kmh(d, speeds) / 3.6)
-        edges.append([int(u), int(v), round(length, 1), round(t, 2)])
+        shape = [c for x, y in list(d["geometry"].coords)[1:-1] for c in (round(y, 5), round(x, 5))] if "geometry" in d else []
+        edges.append([int(u), int(v), round(length, 1), round(t, 2), shape])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     meta = {
         "source": "OpenStreetMap contributors (ODbL), downloaded via OSMnx",
@@ -54,8 +57,12 @@ def main() -> int:
         "built_at": datetime.now(timezone.utc).isoformat(),
         "speeds": "OSM maxspeed tag else config/speeds.yaml class default; static, no live traffic",
     }
-    with gzip.open(OUT, "wt", encoding="utf-8") as f:
+    tmp = OUT.with_suffix(".tmp")
+    with gzip.open(tmp, "wt", encoding="utf-8") as f:
         json.dump({"meta": meta, "nodes": nodes, "edges": edges}, f, separators=(",", ":"))
+    if OUT.exists():
+        OUT.replace(OUT.with_suffix(".gz.bak"))  # previous graph kept as a fallback
+    tmp.replace(OUT)
     print(f"Wrote {OUT} nodes={len(nodes)} edges={len(edges)} size={OUT.stat().st_size/1e6:.1f} MB")
     return 0
 

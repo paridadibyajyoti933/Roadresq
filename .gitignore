@@ -1,16 +1,54 @@
-.venv/
-__pycache__/
-*.pyc
-.env
+# Databases (incl. demo.db) and SQLite WAL/journal files
 *.db
 *.db-wal
 *.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Python caches and venvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Node and build output
 node_modules/
 frontend/dist/
-.pytest_cache/
-data/graph/cache/
-cache/
-frontend/node_modules/
-simulator/results/*.tmp
+dist/
+build/
 *.tsbuildinfo
+.vite/
+
+# Caches and scratch outputs
+cache/
+data/graph/cache/
+data/graph/*.bak
+simulator/results/*.tmp
+
+# Logs
 *.log
+logs/
+
+# Uploaded media (stored outside the web root)
+uploads/
+backend/uploads/
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# IDE and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -90,10 +90,11 @@ def test_only_the_listed_endpoints_are_public(client):
             if path != "/api/stream" and client.request(method, path.replace("{action}", "depart").replace("{", "").replace(
                     "}", "")).status_code != 401:
                 public.add(path)
-    assert public == {"/api/auth/login", "/api/auth/demo-users", "/api/health", "/api/public/sos"}
+    assert public == {"/api/auth/login", "/api/auth/demo-users", "/api/health", "/api/public/sos",
+                      "/api/public/sos/{key}/status", "/api/public/sos/{key}/details", "/api/public/sos/{key}/media"}
 
 
-def test_url_token_works_only_for_the_stream(client, op):
+def test_url_token_is_refused(client, op):
     token = op["Authorization"].removeprefix("Bearer ")
     assert client.get(f"/api/incidents?token={token}").status_code == 401
 

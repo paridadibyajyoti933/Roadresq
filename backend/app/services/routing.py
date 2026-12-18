@@ -2,18 +2,21 @@
 from __future__ import annotations
 
 import gzip
-import heapq
 import json
 import logging
 import math
 import threading
 import time
-from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Protocol
+
+import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components, dijkstra
+from scipy.spatial import cKDTree
 
 from app.config import policy, settings
 from app.services import metrics
@@ -68,18 +71,11 @@ class HaversineFallbackProvider:
         return RouteResult(self.name, clock.now(), (time.perf_counter() - t0) * 1000, 0.0, legs)
 
 
-@dataclass
-class _Tree:
-    time_s: list[float]
-    length_m: list[float]
-    prev: list[int]
-
-
 class OsmGraphProvider:
-    """One single-source Dijkstra from the origin answers every target at once (matrix equivalent)."""
+    """One single-source Dijkstra (SciPy sparse graph) from the origin answers every target at once.
+    Snapping uses a KD-tree over the strongly connected part of the graph."""
 
     name = "OSM road graph"
-    CELL = 0.005  # degrees; snap grid
     CACHE_TTL_S = 60
     CACHE_MAX = 32
 
@@ -88,75 +84,40 @@ class OsmGraphProvider:
             g = json.load(f)
         self.pos: list[LatLon] = [(lat, lon) for _, lat, lon in g["nodes"]]
         index = {n[0]: i for i, n in enumerate(g["nodes"])}
-        self.fwd: list[list[tuple[int, float, float]]] = [[] for _ in self.pos]
-        self.rev: list[list[tuple[int, float, float]]] = [[] for _ in self.pos]
-        for u, v, length, secs in g["edges"]:
-            self.fwd[index[u]].append((index[v], secs, length))
-            self.rev[index[v]].append((index[u], secs, length))
-        self._cache: dict[tuple[int, Direction], tuple[float, _Tree]] = {}
+        # Fastest of any parallel edges: (u, v) -> (seconds, metres, bend points [lat, lon, ...]).
+        self.edge: dict[tuple[int, int], tuple[float, float, list[float]]] = {}
+        for e in g["edges"]:
+            k = (index[e[0]], index[e[1]])
+            if k not in self.edge or e[3] < self.edge[k][0]:
+                self.edge[k] = (e[3], e[2], e[4] if len(e) > 4 else [])
+        n = len(self.pos)
+        uv = np.array(list(self.edge), dtype=np.int32).reshape(-1, 2)
+        secs = np.array([max(v[0], 1e-3) for v in self.edge.values()])  # a stored 0 would mean "no edge"
+        self.fwd = csr_matrix((secs, (uv[:, 0], uv[:, 1])), shape=(n, n))
+        self.rev = self.fwd.T.tocsr()
+        # Strongly connected part only, so snapping never lands on a one-way stub at the map edge.
+        _, labels = connected_components(self.fwd, directed=True, connection="strong")
+        self._snappable: list[int] = np.flatnonzero(labels == np.bincount(labels).argmax()).tolist()
+        lat = np.array([self.pos[i][0] for i in self._snappable])
+        lon = np.array([self.pos[i][1] for i in self._snappable])
+        self._kx = math.cos(math.radians(float(lat.mean())))  # equirectangular: fine at city scale
+        self._kd = cKDTree(np.column_stack([lat, lon * self._kx]))
+        self._cache: dict[tuple[int, Direction], tuple[float, tuple[np.ndarray, np.ndarray]]] = {}
         self._lock = threading.Lock()
-        self._snappable = self._strong_component()
-        self._grid: dict[tuple[int, int], list[int]] = defaultdict(list)
-        for i in self._snappable:
-            self._grid[self._cell(*self.pos[i])].append(i)
-
-    def _strong_component(self) -> list[int]:
-        """Nodes reachable both ways, so snapping never lands on a one-way stub at the map edge."""
-        best: list[int] = []
-        for hub in range(min(20, len(self.pos))):
-            a, b = self._search(hub, self.fwd).time_s, self._search(hub, self.rev).time_s
-            both = [i for i in range(len(self.pos)) if a[i] < math.inf and b[i] < math.inf]
-            best = max(best, both, key=len)
-            if len(best) * 2 > len(self.pos):
-                break
-        return best
-
-    def _cell(self, lat: float, lon: float) -> tuple[int, int]:
-        return math.floor(lat / self.CELL), math.floor(lon / self.CELL)
 
     def snap(self, p: LatLon) -> tuple[int, float]:
         """Nearest node and its distance in metres."""
-        ci, cj = self._cell(*p)
-        # Shorter side of a cell near p (longitude side; 0.99 covers the change over the searched rings).
-        cell_m = 0.99 * haversine_m(p[0], 0, p[0], self.CELL)
-        best, best_d = -1, math.inf
-        for k in range(20):
-            for i in range(ci - k, ci + k + 1):
-                step = 1 if k == 0 or abs(i - ci) == k else 2 * k  # only the ring, not its inside
-                for j in range(cj - k, cj + k + 1, step):
-                    for n in self._grid.get((i, j), ()):
-                        d = haversine_m(*p, *self.pos[n])
-                        if d < best_d:
-                            best, best_d = n, d
-            if best_d <= k * cell_m:
-                return best, best_d
-        n = min(self._snappable, key=lambda m: haversine_m(*p, *self.pos[m]))
-        return n, haversine_m(*p, *self.pos[n])
+        _, i = self._kd.query([p[0], p[1] * self._kx])
+        node = self._snappable[int(i)]
+        return node, haversine_m(*p, *self.pos[node])
 
-    @staticmethod
-    def _search(src: int, adj: list[list[tuple[int, float, float]]]) -> _Tree:
-        n = len(adj)
-        t = _Tree([math.inf] * n, [0.0] * n, [-1] * n)
-        t.time_s[src] = 0.0
-        heap = [(0.0, src)]
-        while heap:
-            d, u = heapq.heappop(heap)
-            if d > t.time_s[u]:
-                continue
-            for v, secs, length in adj[u]:
-                nd = d + secs
-                if nd < t.time_s[v]:
-                    t.time_s[v], t.length_m[v], t.prev[v] = nd, t.length_m[u] + length, u
-                    heapq.heappush(heap, (nd, v))
-        return t
-
-    def _tree(self, src: int, direction: Direction) -> _Tree:
+    def _tree(self, src: int, direction: Direction) -> tuple[np.ndarray, np.ndarray]:
         key, now = (src, direction), time.monotonic()
         with self._lock:
             hit = self._cache.get(key)
         if hit and now - hit[0] < self.CACHE_TTL_S:
             return hit[1]
-        tree = self._search(src, self.rev if direction == "to_origin" else self.fwd)
+        tree = dijkstra(self.rev if direction == "to_origin" else self.fwd, indices=src, return_predecessors=True)
         with self._lock:
             self._cache.pop(key, None)
             while len(self._cache) >= self.CACHE_MAX:
@@ -164,28 +125,51 @@ class OsmGraphProvider:
             self._cache[key] = (now, tree)
         return tree
 
+    def _walk(self, node: int, pred: np.ndarray, direction: Direction, with_path: bool) -> tuple[float, list[LatLon]]:
+        """Length and shape from the target back to the origin along the search tree."""
+        length, path, n = 0.0, [], node
+        while n >= 0:
+            if with_path:
+                path.append(self.pos[n])
+            p = int(pred[n])
+            if p < 0:
+                break
+            u, v = (n, p) if direction == "to_origin" else (p, n)  # the real road direction
+            _, metres, shape = self.edge[(u, v)]
+            length += metres
+            if with_path:
+                pts = [(shape[i], shape[i + 1]) for i in range(0, len(shape), 2)]
+                path.extend(pts if direction == "to_origin" else pts[::-1])
+            n = p
+        if direction == "from_origin":
+            path.reverse()
+        return length, path
+
+    @lru_cache(maxsize=64)  # noqa: B019: one provider for the process lifetime
+    def reach(self, src: int, seconds: float) -> list[list[float]]:
+        """Road segments fully reachable within `seconds` from node src: one bounded search, cached per node."""
+        dist = dijkstra(self.fwd, indices=src, limit=seconds)
+        uv = np.array(list(self.edge), dtype=np.int32)
+        ok = np.isfinite(dist[uv[:, 0]]) & np.isfinite(dist[uv[:, 1]])
+        pos = np.array(self.pos)
+        segs = np.hstack([pos[uv[ok, 0]], pos[uv[ok, 1]]]).round(5)
+        return segs.tolist()
+
     def matrix(self, origin: LatLon, targets: list[LatLon], direction: Direction,
                with_path: bool = False) -> RouteResult:
         t0, max_snap = time.perf_counter(), policy("speeds")["max_snap_m"]
         src, origin_snap = self.snap(origin)
         if origin_snap > max_snap:  # outside the mapped area: a graph ETA would be wrong
             return HaversineFallbackProvider().matrix(origin, targets, direction, with_path)
-        tree = self._tree(src, direction)
+        dist, pred = self._tree(src, direction)
         legs: list[Leg | None] = []
         for t in targets:
             node, snap_m = self.snap(t)
-            if snap_m > max_snap or tree.time_s[node] == math.inf:
+            if snap_m > max_snap or math.isinf(dist[node]):
                 legs.append(None)
                 continue
-            path: list[LatLon] = []
-            if with_path:
-                n = node
-                while n != -1:
-                    path.append(self.pos[n])
-                    n = tree.prev[n]
-                if direction == "from_origin":
-                    path.reverse()
-            legs.append(Leg(tree.time_s[node], tree.length_m[node], snap_m, path))
+            length, path = self._walk(node, pred, direction, with_path)
+            legs.append(Leg(float(dist[node]), length, snap_m, path))
         return RouteResult(self.name, clock.now(), (time.perf_counter() - t0) * 1000, origin_snap, legs)
 
 

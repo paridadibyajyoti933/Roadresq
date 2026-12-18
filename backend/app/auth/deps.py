@@ -19,8 +19,6 @@ from app.services.events import Actor
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     auth = request.headers.get("authorization", "")
     token = auth[7:] if auth.lower().startswith("bearer ") else ""
-    if not token and request.url.path == "/api/stream":  # EventSource cannot send headers
-        token = request.query_params.get("token", "")
     data = read_token(token) if token else None
     user = db.get(User, data["uid"]) if data else None
     if not user:
@@ -44,7 +42,9 @@ def actor_of(user: User) -> Actor:
 class RateLimiter:
     """Sliding window per client IP. shortcut: in-memory, single process; use Redis if scaled out."""
 
-    def __init__(self) -> None:
+    def __init__(self, limit: Callable[[], int] = lambda: settings.sos_rate_limit_per_min,
+                 message: str = "Too many SOS reports from this device; dial 112.") -> None:
+        self.limit, self.message = limit, message
         self.hits: dict[str, deque] = defaultdict(deque)
         self.lock = threading.Lock()
 
@@ -55,9 +55,10 @@ class RateLimiter:
             q = self.hits[ip]
             while q and now - q[0] > 60:
                 q.popleft()
-            if len(q) >= settings.sos_rate_limit_per_min:
-                raise ApiError(429, "rate_limited", "Too many SOS reports from this device; dial 112.")
+            if len(q) >= self.limit():
+                raise ApiError(429, "rate_limited", self.message)
             q.append(now)
 
 
 sos_rate_limit = RateLimiter()
+upload_rate_limit = RateLimiter(lambda: settings.upload_rate_limit_per_min, "Too many uploads from this device; try again in a minute.")

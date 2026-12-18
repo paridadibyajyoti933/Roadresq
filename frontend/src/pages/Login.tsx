@@ -1,30 +1,30 @@
 import { useEffect, useState } from "react";
 import { api, errorText } from "../api/client";
 import type { User } from "../api/types";
-import { login } from "../state/auth";
+import { LANDING, login, ROLE_LABEL, sessionEnded } from "../state/auth";
 import { go } from "../state/router";
 
-const ROLE_LABEL: Record<string, string> = { operator: "Operator", admin: "Admin", responder: "Responder", hospital: "Hospital desk" };
+type DemoUsers = { demo_mode: boolean; users: User[] };
 
-/** Login with a role switcher: pick a synthetic demo account, or type a username. */
+/** Login page. Quick-login buttons for synthetic demo accounts appear only when the API runs with DEMO_MODE=true. */
 export function Login() {
-  const [users, setUsers] = useState<User[]>([]);
-  const [username, setUsername] = useState("operator1");
-  const [password, setPassword] = useState("demo1234");
+  const [demo, setDemo] = useState<DemoUsers>({ demo_mode: false, users: [] });
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api<{ users: User[] }>("/auth/demo-users").then((r) => setUsers(r.users)).catch((e) => setErr(errorText(e)));
+    api<DemoUsers>("/auth/demo-users").then(setDemo).catch((e) => setErr(errorText(e)));
   }, []);
 
-  async function submit(name = username) {
+  async function submit(name = username, pw = password) {
     setBusy(true);
     setErr(null);
     try {
-      const r = await api<{ token: string; user: User }>("/auth/login", { body: { username: name, password } });
+      const r = await api<{ token: string; user: User }>("/auth/login", { body: { username: name, password: pw } });
       login(r.token, r.user);
-      go("/");
+      go(LANDING[r.user.role]);
     } catch (e) {
       setErr(errorText(e));
     } finally {
@@ -32,37 +32,39 @@ export function Login() {
     }
   }
 
-  const byRole = (role: string) => users.filter((u) => u.role === role);
+  const byRole = (role: User["role"]) => demo.users.filter((u) => u.role === role);
   return (
     <div className="stack" style={{ maxWidth: 760, margin: "0 auto" }}>
+      {sessionEnded() && <div className="alert warn" role="alert">Session ended. Please log in again.</div>}
       <div className="card stack">
-        <h1>Sign in (demo accounts)</h1>
-        <p className="muted small">All accounts are synthetic. They share the demo password (default <span className="mono">demo1234</span>, set by DEMO_PASSWORD).</p>
+        <h1>Staff log in</h1>
         <form className="row" onSubmit={(e) => (e.preventDefault(), submit())}>
-          <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} required /></label>
-          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-          <button disabled={busy} style={{ alignSelf: "flex-end" }}>{busy ? "Signing in…" : "Sign in"}</button>
+          <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required /></label>
+          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
+          <button disabled={busy} style={{ alignSelf: "flex-end" }}>{busy ? "Logging in…" : "Log in"}</button>
         </form>
         {err && <div className="alert error" role="alert">{err}</div>}
       </div>
-      <div className="card stack">
-        <h2>Role switcher</h2>
-        {users.length === 0 && !err && <p className="muted">Loading accounts…</p>}
-        {["operator", "admin", "responder", "hospital"].map((role) =>
-          byRole(role).length ? (
-            <div key={role}>
-              <h3>{ROLE_LABEL[role]}</h3>
-              <div className="row">
-                {byRole(role).map((u) => (
-                  <button key={u.id} className="secondary" disabled={busy} onClick={() => submit(u.username)}>
-                    {u.display_name}
-                  </button>
-                ))}
+      {demo.demo_mode && (
+        <div className="card stack">
+          <h2>Demo accounts (DEMO_MODE)</h2>
+          <p className="muted small">Synthetic accounts sharing the demo password (DEMO_PASSWORD, default <span className="mono">demo1234</span>). Hidden when DEMO_MODE=false.</p>
+          {(["operator", "responder", "hospital", "admin"] as const).map((role) =>
+            byRole(role).length ? (
+              <div key={role}>
+                <h3>{ROLE_LABEL[role]}</h3>
+                <div className="row">
+                  {byRole(role).map((u) => (
+                    <button key={u.id} className="secondary" disabled={busy} onClick={() => submit(u.username, "demo1234")}>
+                      {u.display_name}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          ) : null,
-        )}
-      </div>
+            ) : null,
+          )}
+        </div>
+      )}
       <p className="small">Member of the public? <a href="#/sos">Report a crash (demo SOS form)</a></p>
     </div>
   );

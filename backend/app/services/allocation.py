@@ -11,7 +11,7 @@ from app.adapters import sim_notify
 from app.config import policy
 from app.errors import bad_request, conflict, not_found
 from app.models import Incident, Resource, ResourceAssignment, RouteRecord
-from app.services import checklist, metrics, routing, state_machine, views
+from app.services import checklist, decision, metrics, routing, state_machine, views
 from app.services.bus import enqueue
 from app.services.clock import clock, iso
 from app.services.events import Actor, record
@@ -115,6 +115,8 @@ def _evaluate(db: Session, inc: Incident) -> Evaluation:
             gps += f": position may be wrong (+{cfg['weights']['stale_penalty']})"
         why.append(gps)
         why.append(f"{leg.snap_m:.0f} m from nearest mapped road point")
+        item["quality"] = {"freshness": v["freshness"], "fix_age_s": v["fix_age_s"], "snap_m": item["snap_m"],
+                           "eta_source": route.provider}
         candidates.append({**item, "score": round(sum(parts.values()), 1), "score_parts": parts,
                            "why": "; ".join(why)})
     candidates.sort(key=lambda c: (c["score"], c["resource"]["id"]))
@@ -128,6 +130,7 @@ def assign(db: Session, inc: Incident, resource_id: int, reason: str | None, act
     The caller commits; raising leaves nothing changed. The simulated dispatch message is only queued here."""
     if inc.workflow_state not in state_machine.REASSIGNABLE:
         raise conflict(f"Cannot assign a resource while the incident is {inc.workflow_state}")
+    decision.require_gate(db, inc)
     ev = evaluate(db, inc)
     pick = next((c for c in ev.candidates + ev.excluded if c["resource"]["id"] == resource_id), None)
     if not pick:
@@ -171,7 +174,7 @@ def assign(db: Session, inc: Incident, resource_id: int, reason: str | None, act
            prev=db.get(Resource, old.resource_id).code if old else None, new=code,
            note=reason or f"Ranked first: {pick['why']}",
            data={"assignment_id": a.id, "resource_id": resource_id, "rank": rank, "score": pick.get("score"),
-                 "override": rank != 1, "why_not": why_not, "eta_s": pick["eta_s"],
+                 "override": rank != 1, "close_call": decision.close_call(ev.candidates)["flag"], "why_not": why_not, "eta_s": pick["eta_s"],
                  "top_ranked": ev.candidates[0]["resource"]["code"] if ev.candidates else None,
                  **ev.route.meta()})
     complete_key(db, inc.id, "assign_unit", actor, f"{code} assigned")

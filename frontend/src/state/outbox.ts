@@ -14,6 +14,7 @@ export interface Pending {
   key: string;
   occurred_at: string;
   error?: string; // refused by the API: shown until the crew dismisses it, never sent again
+  raw?: boolean; // public SOS: body already carries its own idempotency key
 }
 
 const db = new Promise<IDBDatabase>((ok, fail) => {
@@ -32,6 +33,7 @@ async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
   });
 }
 
+const PUBLIC = "public"; // SOS reports made without login share the same queue
 let items: Pending[] = [];
 const subs = new Set<() => void>();
 const delivered = new Set<() => Promise<unknown>>();
@@ -44,11 +46,11 @@ async function refresh() {
 async function drain() {
   for (;;) {
     await refresh();
-    const user = getUser()?.username;
+    const user = getUser()?.username ?? PUBLIC;
     const p = items.find((i) => i.user === user && !i.error);
     if (!p) return;
     try {
-      await api(p.path, { body: { ...p.body, key: p.key, occurred_at: p.occurred_at } });
+      await api(p.path, { body: p.raw ? p.body : { ...p.body, key: p.key, occurred_at: p.occurred_at } });
       await run("readwrite", (s) => s.delete(p.id!));
       await Promise.all([...delivered].map((f) => f())); // reload first, so the card never shows the old step again
     } catch (e) {
@@ -63,8 +65,8 @@ let chain: Promise<void> = Promise.resolve();
 const flush = () => (chain = chain.then(drain, drain));
 
 /** Store first, then send. Resolves when the action is delivered, refused, or left waiting for a connection. */
-export async function send(p: Pick<Pending, "assignment" | "action" | "label" | "path"> & { body?: Record<string, unknown> }) {
-  const item: Pending = { body: {}, ...p, user: getUser()!.username, key: crypto.randomUUID(), occurred_at: new Date().toISOString() };
+export async function send(p: Pick<Pending, "assignment" | "action" | "label" | "path"> & { body?: Record<string, unknown>; raw?: boolean }) {
+  const item: Pending = { body: {}, ...p, user: getUser()?.username ?? PUBLIC, key: crypto.randomUUID(), occurred_at: new Date().toISOString() };
   await run("readwrite", (s) => s.add(item));
   await flush();
 }

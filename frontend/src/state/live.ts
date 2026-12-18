@@ -29,25 +29,33 @@ function ensure() {
   es = null;
   esToken = token;
   if (!token) return setStatus({ connected: false });
-  es = new EventSource(`/api/stream?token=${encodeURIComponent(token)}`);
-  es.onopen = () => setStatus({ connected: true });
-  es.onerror = () => {
+  const retry = () => {
     setStatus({ connected: false });
-    if (es?.readyState !== EventSource.CLOSED) return; // it retries by itself
-    es = null; // after an HTTP error it gives up, e.g. while the API restarts
+    es?.close(); // a ticket works once, so never let EventSource retry with the same URL
+    es = null;
     setTimeout(ensure, 3000);
   };
-  es.onmessage = (ev) => {
-    const msg: LiveMsg = JSON.parse(ev.data);
-    // Event-to-dashboard delay; assumes server and browser clocks agree (same machine in the demo).
-    const ms = Math.max(0, Date.now() - Date.parse(msg.published_at));
-    setStatus({ lastDelayMs: ms });
-    if (Date.now() - reportedAt > 10_000) { // a sample for the latency table, not every event
-      reportedAt = Date.now();
-      api("/metrics/event-delay", { body: { ms } }).catch(() => undefined);
-    }
-    handlers.forEach((h) => h(msg));
-  };
+  // Placeholder blocks a second ensure() while the ticket is fetched; the token never goes into a URL.
+  es = { close() {} } as EventSource;
+  api<{ ticket: string }>("/stream/ticket", { method: "POST" }).then(({ ticket }) => {
+    if (esToken !== token) return;
+    es = new EventSource(`/api/stream?ticket=${encodeURIComponent(ticket)}`);
+    es.onopen = () => setStatus({ connected: true });
+    es.onerror = retry;
+    es.onmessage = onMessage;
+  }, () => esToken === token && retry());
+}
+
+function onMessage(ev: MessageEvent) {
+  const msg: LiveMsg = JSON.parse(ev.data);
+  // Event-to-dashboard delay; assumes server and browser clocks agree (same machine in the demo).
+  const ms = Math.max(0, Date.now() - Date.parse(msg.published_at));
+  setStatus({ lastDelayMs: ms });
+  if (Date.now() - reportedAt > 10_000) { // a sample for the latency table, not every event
+    reportedAt = Date.now();
+    api("/metrics/event-delay", { body: { ms } }).catch(() => undefined);
+  }
+  handlers.forEach((h) => h(msg));
 }
 
 /** Subscribe to server events. The latest handler is always used, so callers need not memoise it. */
