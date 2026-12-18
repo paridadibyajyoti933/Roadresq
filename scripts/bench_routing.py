@@ -8,7 +8,6 @@ from __future__ import annotations
 import glob
 import json
 import random
-import statistics
 import sys
 import time
 from pathlib import Path

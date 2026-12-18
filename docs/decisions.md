@@ -57,3 +57,5 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 51 | Uploads are a raw request body, one file per request; photos are re-encoded with Pillow, voice notes only validated. | Avoids a multipart dependency. Re-encoding audio needs ffmpeg, which is too heavy for the demo; documented as a limit. |
 | 52 | A citizen reads and extends only their own report, proven by its random idempotency key. | No citizen accounts; the key never leaves the phone except to this API. |
 | 53 | Routing uses SciPy's sparse Dijkstra and a KD-tree; graph edges carry their bend points. | 8x faster uncached search for one extra dependency; the route line now follows the road. Graph load got slower (about 0.4 s), paid once at startup. |
+| 54 | Admin config edits are stored as overrides in the database, not written back to YAML. | YAML stays the reviewed reference default; edits are audited and re-applied at startup. Ranges keep escalation on. |
+| 55 | Web Push is planned, not built. | Needs push service worker, VAPID keys and subscriptions; the simulated alert service already covers the demo. |

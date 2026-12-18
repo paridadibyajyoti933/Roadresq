@@ -145,6 +145,16 @@ class OsmGraphProvider:
             path.reverse()
         return length, path
 
+    @lru_cache(maxsize=64)  # noqa: B019: one provider for the process lifetime
+    def reach(self, src: int, seconds: float) -> list[list[float]]:
+        """Road segments fully reachable within `seconds` from node src: one bounded search, cached per node."""
+        dist = dijkstra(self.fwd, indices=src, limit=seconds)
+        uv = np.array(list(self.edge), dtype=np.int32)
+        ok = np.isfinite(dist[uv[:, 0]]) & np.isfinite(dist[uv[:, 1]])
+        pos = np.array(self.pos)
+        segs = np.hstack([pos[uv[ok, 0]], pos[uv[ok, 1]]]).round(5)
+        return segs.tolist()
+
     def matrix(self, origin: LatLon, targets: list[LatLon], direction: Direction,
                with_path: bool = False) -> RouteResult:
         t0, max_snap = time.perf_counter(), policy("speeds")["max_snap_m"]

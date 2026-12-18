@@ -20,6 +20,13 @@ export const careTag = (f: Facility): MapPoint["tag"] => {
 
 export function Dashboard({ mapOnly = false, focusUnit }: { mapOnly?: boolean; focusUnit?: string }) {
   const [hosp, setHosp] = useState<Facility[]>([]);
+  const [reachFor, setReachFor] = useState<number | null>(null);
+  const [reach, setReach] = useState<{ segments: number[][]; note: string } | null>(null);
+  const showReach = (id: number | null) => {
+    setReachFor(id);
+    setReach(null);
+    if (id) api<{ segments: number[][]; note: string }>(`/resources/${id}/reach?minutes=10`).then(setReach, (e) => setErr(errorText(e)));
+  };
   useEffect(() => void api<Facility[]>("/facilities").then(setHosp, () => undefined), []);
   const [rows, setRows] = useState<Map<number, Row>>(new Map());
   const [activeOnly, setActiveOnly] = useState(true);
@@ -107,9 +114,18 @@ export function Dashboard({ mapOnly = false, focusUnit }: { mapOnly?: boolean; f
   if (mapOnly)
     return (
       <section className="stack" aria-label="Map">
-        <h1>Map{focusUnit && `: ${focusUnit}`}</h1>
+        <div className="row">
+          <h1 style={{ margin: 0 }}>Map{focusUnit && `: ${focusUnit}`}</h1>
+          <label className="row small" style={{ flexDirection: "row" }}>10-minute reach of
+            <select value={reachFor ?? ""} onChange={(e) => showReach(e.target.value ? Number(e.target.value) : null)}>
+              <option value="">no unit</option>
+              {units.list.filter((r) => r.last_lat != null).map((r) => <option key={r.id} value={r.id}>{r.code}</option>)}
+            </select>
+          </label>
+          {reach && <span className="chip state">{reach.segments.length} road segments · {reach.note}</span>}
+        </div>
         {focusUnit && !focus && <div className="alert warn">No unit with a position matches “{focusUnit}”.</div>}
-        <MapView points={points} resources={unitPoints} hospitals={hospPoints} selected={sel} follow={follow}
+        <MapView points={points} resources={unitPoints} hospitals={hospPoints} selected={sel} follow={follow} reach={reach?.segments}
           onPick={(id) => (sel === id ? go(`/incidents/${id}`) : setSel(id))} />
       </section>
     );

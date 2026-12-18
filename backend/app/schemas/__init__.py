@@ -110,6 +110,22 @@ class TranscriptIn(Strict):
     text: str = Field(min_length=1, max_length=4000)
 
 
+class ConfigIn(Strict):
+    path: str = Field(max_length=80)
+    value: float
+
+
+class FacilityEditIn(Strict):
+    capability_tags: list[Literal["TRAUMA_CENTRE", "NEURO", "BLOOD_BANK", "ICU"]] | None = None
+    scheme_designated: bool | None = None
+    verified_now: bool = False
+
+
+class UnitStatusIn(Strict):
+    availability: Literal["AVAILABLE", "RETURNING", "OFF_DUTY"]
+    reason: str = Reason
+
+
 class KillSwitchIn(Strict):
     on: bool
 
@@ -127,6 +143,7 @@ class LocationIn(Strict):
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
     fix_at: datetime | None = None  # time of the GPS fix (UTC if no offset); defaults to now
+    source: Literal["device"] | None = None  # "device": a real phone reports for this unit; the simulated feed stops
 
 
 class AvailabilityIn(Strict):

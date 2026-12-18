@@ -13,7 +13,7 @@ from app import errors
 from app.api import admin, adapters, sos, analytics, auth, incidents, referrals, resources, response, routes, stream
 from app.config import settings
 from app.db import SessionLocal, init_db
-from app.services import metrics, routing
+from app.services import admin_config, metrics, routing
 from app.services.bus import bus
 
 logging.basicConfig(level=logging.INFO, format='{"t":"%(asctime)s","lvl":"%(levelname)s","log":"%(name)s","msg":"%(message)s"}')
@@ -25,6 +25,7 @@ async def lifespan(_: FastAPI):
     init_db()
     with SessionLocal() as db:
         auth.check_credentials(db)
+        admin_config.load_overrides(db)
     await asyncio.to_thread(routing.get_provider)  # load the graph now, not on the first request
     bus.bind_loop(asyncio.get_running_loop())
     tasks = []

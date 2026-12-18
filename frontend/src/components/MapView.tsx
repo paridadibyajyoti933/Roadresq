@@ -46,6 +46,10 @@ const toLine = (route: [number, number][] | null) => ({
   type: "FeatureCollection" as const,
   features: route ? [{ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: route } }] : [],
 });
+const toSegs = (s: number[][] | null) => ({
+  type: "FeatureCollection" as const,
+  features: s?.length ? [{ type: "Feature" as const, properties: {}, geometry: { type: "MultiLineString" as const, coordinates: s.map(([a, b, c, d]) => [[b, a], [d, c]]) } }] : [],
+});
 const bearing = (a: MapPoint, b: MapPoint) => {
   const r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r);
   const x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
@@ -69,7 +73,8 @@ type Layers = { units: boolean; hospitals: boolean; routes: boolean };
 
 /** OSM raster map: incidents (clustered above 5), units with heading arrows and stale rings, hospitals with
  * capability tags, one route line. Tiles need internet; the rest of the app does not. */
-export function MapView({ points, resources = NONE, hospitals = NONE, route = null, selected, onPick, small, zoom = 10.5, follow, etaChip }: {
+export function MapView({ points, resources = NONE, hospitals = NONE, route = null, reach = null, selected, onPick, small, zoom = 10.5, follow, etaChip }: {
+  reach?: number[][] | null; // [lat1, lon1, lat2, lon2] road segments: the reach area
   points: MapPoint[];
   resources?: MapPoint[];
   hospitals?: MapPoint[];
@@ -89,8 +94,8 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
   const staleMarkers = useRef<maplibregl.Marker[]>([]);
   const [layers, setLayers] = useState<Layers>({ units: true, hospitals: true, routes: true });
   const [following, setFollowing] = useState(false);
-  const latest = useRef({ points, resources, hospitals, route, selected, onPick, layers });
-  latest.current = { points, resources, hospitals, route, selected, onPick, layers };
+  const latest = useRef({ points, resources, hospitals, route, reach, selected, onPick, layers });
+  latest.current = { points, resources, hospitals, route, reach, selected, onPick, layers };
 
   function addIncidents(m: maplibregl.Map, cluster: boolean) {
     ["pts", "pts-cluster"].forEach((l) => m.getLayer(l) && m.removeLayer(l));
@@ -111,6 +116,8 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
     m.on("load", () => {
       m.addImage("arrow", arrow);
       (Object.keys(TAG_COLOR) as (keyof typeof TAG_COLOR)[]).forEach((k) => m.addImage(`h-${k}`, cross(TAG_COLOR[k])));
+      m.addSource("reach", { type: "geojson", data: toSegs(null) });
+      m.addLayer({ id: "reach", type: "line", source: "reach", paint: { "line-color": "#009e73", "line-width": 3, "line-opacity": 0.45 } });
       m.addSource("route", { type: "geojson", data: toLine(null) });
       m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ROUTE, "line-width": 6, "line-opacity": 0.9 } });
       m.addSource("hosp", { type: "geojson", data: toGeo([]) });
@@ -164,6 +171,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
     }));
     (m.getSource("hosp") as GeoJSONSource).setData(toGeo(cur.hospitals, (p) => ({ tag: p.tag ?? "unknown" })));
     (m.getSource("route") as GeoJSONSource).setData(toLine(cur.route));
+    (m.getSource("reach") as GeoJSONSource).setData(toSegs(cur.reach));
     m.setPaintProperty("pts", "circle-radius", ["case", ["==", ["get", "id"], cur.selected ?? -1], 11, 8]);
     const vis = (on: boolean) => (on ? "visible" : "none");
     ["res", "res-ring", "res-heading"].forEach((l) => m.setLayoutProperty(l, "visibility", vis(cur.layers.units)));
@@ -178,7 +186,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
       return new maplibregl.Marker({ element: d, offset: [0, 22] }).setLngLat([p.lon, p.lat]).addTo(m);
     });
   }
-  useEffect(sync, [points, resources, hospitals, route, selected, layers]);
+  useEffect(sync, [points, resources, hospitals, route, reach, selected, layers]);
 
   function fitRoute() {
     const r = latest.current.route;
@@ -209,6 +217,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
         <div>Small dots: units, coloured by GPS age; ▲ heading; pink ring and age: stale, last known position</div>
         <div>Hospitals (sample data): {(Object.keys(TAG_COLOR) as (keyof typeof TAG_COLOR)[]).map((k) => <span key={k} style={{ color: TAG_COLOR[k], fontWeight: 700 }}> ✚ {k}</span>)}</div>
         <div><span style={{ color: ROUTE, fontWeight: 700 }}>━</span> route, static road speeds, no traffic</div>
+        <div><span style={{ color: "#009e73", fontWeight: 700 }}>━</span> 10-minute reach of the selected unit: no traffic, approximate</div>
       </details>
     </div>
   );

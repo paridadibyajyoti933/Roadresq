@@ -52,14 +52,16 @@ To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator
 | Accounts | Login with four roles, role landing pages, route guards on API and UI, one-time stream tickets, demo-mode guard | Demo accounts | Single sign-on |
 | Priority | Transparent rule as a suggestion; a person decides and gives a reason | | |
 | Unit choice | Filters, road ETA, score, "why" and "why not", override with a reason | The units and their capabilities | Coverage-aware ranking |
-| Routing | Shortest path on an OpenStreetMap road graph, static road speeds | | Live traffic |
+| Routing | Shortest path on an OpenStreetMap road graph (SciPy, KD-tree snapping), routes follow road bends, 10-minute reach area per unit ("no traffic, approximate") | | Live traffic |
 | Dispatch | Separate sent, delivered, acknowledged states; timers, escalation, reassignment | Message delivery, loss and retry | Real push or SMS |
 | Team alerts | One alert service: simulated channel (default), Twilio WhatsApp sandbox (optional); allowlist, "[DEMO]" prefix, hourly cap, kill switch, fallback | Default channel writes to the admin alerts log only | Twilio SMS (code present, off: Indian SMS needs DLT registration, which takes weeks) |
-| Tracking | Fix age and freshness always shown, stale state, reroute suggestion | GPS positions | Real devices |
+| Tracking | Fix age and freshness always shown, stale state, reroute suggestion; a crew phone can report its unit's GPS (needs HTTPS, see tunnel note) | GPS positions of other units | Dedicated vehicle trackers |
 | Crew app | Works offline, replays stored steps safely | | Arrival at the hospital as its own step |
 | Hospital | Referral, accept or reject, MIST card, team ready, handover | The hospital desks; capabilities are sample data | Live capacity |
 | Closure | Blocked until every required step is done, or an exception is justified | | |
 | Analytics | Time per stage, limits met, latency; batch experiment | The incidents | Field evaluation |
+| Admin | Read-only panel (units, facilities, users, config, audit log, latency, alerts) and audited edits of facilities, unit status and config within safe ranges; escalation cannot be switched off | | |
+| Push | | | Web Push (VAPID): planned, not built |
 | Help | In-app manuals per role, "How humans decide here" | | Official citizen guidance text |
 | Citizen SOS v2 | One SOS button, 5 s cancel, offline queue with replay, status page (no live position), injured count, up to 3 photos (re-encoded, metadata removed) and a 30 s voice note; staff-only media access, typed transcript, retention and delete | Reports are synthetic | Audio re-encoding (no encoder in the project) |
 

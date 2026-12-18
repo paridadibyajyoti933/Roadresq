@@ -3,6 +3,7 @@ import { api, errorText } from "../api/client";
 import type { Incident, Reroute } from "../api/types";
 import { EtaSource } from "../components/Candidates";
 import { DispatchStatus, DueChip, PriorityChip, StateChip } from "../components/Chips";
+import { PhoneGps } from "../components/PhoneGps";
 import { ReasonForm } from "../components/ReasonForm";
 import { MistForm } from "../components/Referral";
 import { ASSIGNMENTS_KEY, useSession } from "../state/auth";
@@ -156,6 +157,7 @@ export function Responder() {
     <div className="mobile stack">
       <h1>My assignments</h1>
       <p className="muted small">{session?.user.resource_id ? "Showing your unit only." : "This account can act for any unit."} Simulated demo.</p>
+      {session?.user.resource_id && <PhoneGps resourceId={session.user.resource_id} code={session.user.username.replace(/^resp-/, "").toUpperCase()} />}
       {err && <div className="alert error" role="alert">{err}{data && ` Showing the list from ${clockTime(data.fetchedAt)}.`}</div>}
       {waiting.length > 0 && (
         <div className="alert warn" role="status">

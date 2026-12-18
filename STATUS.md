@@ -121,6 +121,17 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Ranking: the unit order by road ETA is identical for all 10 seeded scenario locations (before/after snapshots compared). ETA and distance to NHAI-AMB-01 from the P4 walkthrough case are unchanged (7 min 42 s, 6.8 km).
 - Gate: 139 tests passed (routing and scenario tests unchanged); demo exit 0 in 189 s.
 
+## P9 Extras
+| Extra | Status | Test |
+|---|---|---|
+| A. Phone as unit GPS | Done in code, browser path checked on a laptop only. Crew page "Share this phone's location": `watchPosition`, sent every 10 s with fix time and `source: device`; the unit's simulated feed stops; fix age and accuracy shown; no fixes means STALE through the normal freshness rules. Needs HTTPS (tunnel note in README). Real phone NOT tested. | `test_phone_gps_stops_simulated_feed_and_goes_stale` |
+| B. 10-minute reach | Done. Map page: pick a unit, roads reachable in 10 min shown in green, labelled "no traffic, approximate". One bounded SciPy search from the unit's snapped node, cached per node. Example: NHAI-AMB-01, 7,607 road segments (`docs/screens/map-reach.jpg`). | `test_reach_area_is_one_cached_search` |
+| C. Dark mode | Done (P5): all screens, saved per user. Contrast now checked by a test: text and accent pairs reach WCAG AA 4.5:1 in both themes. | `test_text_contrast_meets_wcag_aa_in_both_themes` |
+| D. Web Push | Planned, not built (needs a service-worker push handler, VAPID key handling and per-user subscriptions: more than modest work). | none |
+| E. Admin | Done. Read-only: units, facilities, users and roles, SLA, freshness and scoring config with allowed ranges, audit log, latency table, alerts log. Editing: facility capabilities, scheme flag and "verified now"; unit status with a reason; config values. Each edit writes who, when, old and new to the audit log. Ranges are enforced; every SLA step keeps max_level of at least 1 and a time limit, so escalation cannot be switched off. Edits are stored in the database and re-applied at startup; the YAML stays the reference default. Browser check: max_level 0 refused with "must be between 1 and 5"; 2 accepted and shown in the audit log. | `test_admin_read_only_overview`, `test_config_edit_validated_and_audited`, `test_facility_and_unit_edits_audited` |
+
+Gate: 145 tests passed; demo exit 0 in 191 s.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).
@@ -224,12 +235,10 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - ETAs exclude the gap between a point and its nearest mapped road; the gap is shown and scored.
 - An escalation appears up to 2 s after the due time (worker interval).
 - Facility ETAs start at the crash site, also when the patient is already on the way (labelled in the UI).
-- The justified-exception closure was tested through the API, not clicked through in the browser.
-- The "cannot continue" reject path was tested through the API, not clicked through in the browser.
 - Rate limiter, workers and SSE bus are in-process; run one API process only.
 
 ## Measured numbers (this prototype, local machine)
 - POST incident API time: ~15 ms (curl). SSE delivery: 10–26 ms. POST to dashboard row: 83–97 ms.
-- Route search, 13 targets, 36k-node graph (40 random origins): p50 161 ms, p95 192 ms uncached; about 2 ms cached. Graph load at startup: about 1 s.
+- Route search, 13 targets, 36k-node graph (40 random origins), since P8: p50 17.7 ms, p95 22.7 ms uncached; p50 4.4 ms cached. Graph load at startup: 1.26 s. (Before P8: p50 161 ms, p95 192 ms; see P8.)
 - 2026-12-16, one short demo run (scenarios 2 and 8, 218 API calls): API p50 11 ms, p95 64 ms. Matching p50 9 ms, max 181 ms (7 samples). Incident persistence 1.4 and 13.7 ms (2 samples). Server publish to browser: 1 ms (1 sample, same machine).
 - Experiment run, 879 routing searches, cached and uncached: see `simulator/results/latency.csv`.
