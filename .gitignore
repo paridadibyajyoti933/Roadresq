@@ -55,3 +55,10 @@ desktop.ini
 
 # camera clips (downloaded by scripts/fetch_clips; placeholders generated at runtime)
 data/cameras/clips/
+
+# large video files
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
