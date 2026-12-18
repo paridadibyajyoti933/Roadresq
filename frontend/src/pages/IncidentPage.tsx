@@ -171,7 +171,7 @@ export function IncidentPage({ id }: { id: number }) {
 
               {canAct && <MediaPanel incidentId={inc.id} />}
               <ul className="events" aria-label="Recent events">
-                {events.slice(-8).map((e) => <li key={e.id}><span className="muted mono">{new Date(e.at).toLocaleTimeString()}</span> {e.event_type.replace(/_/g, " ").toLowerCase()}{e.note ? `: ${e.note}` : ""}</li>)}
+                {events.slice(-8).map((e) => <li key={e.id} className={/ESCALAT|OVERDUE|LATE/.test(e.event_type) ? "late" : e.role === "operator" || e.role === "admin" ? "decision" : "system"}><span className="muted mono">{new Date(e.at).toLocaleTimeString()}</span> {e.event_type.replace(/_/g, " ").toLowerCase()}{e.note ? `: ${e.note}` : ""}</li>)}
               </ul>
               <details className="card stack">
                 <summary><h2 style={{ display: "inline" }}>Timeline ({events.length} events, append-only)</h2></summary>

@@ -143,6 +143,15 @@ Gate: 145 tests passed; demo exit 0 in 191 s.
 - Tests: `tests/test_cameras.py` (7): role guard, replay label and loop, one UNVERIFIED lead without priority and no duplicate on replay, dismiss needs a reason and is logged, OFFLINE never FRESH, placeholder without downloads, no stream credentials in tracked files. Gate: 152 passed; demo exit 0 in 191 s (2 camera leads during the run, scenarios unaffected).
 - Not done: real phone or real camera (by design); the browser run did not click the assignment and crew steps.
 
+## P11a Dark theme and fonts: DONE
+- Tokens: near-black dark theme (`--bg #0a0c0f`, `--surface #11151a`, thin `--line`, faint `--grid`), light theme kept; choice saved per user (unchanged mechanism). Teal `--accent` for operator decisions and actions (both themes), red `--danger` for late, grey `--system` for system events; event-list dots now use these three meanings. Faint 24 px grid on the page background, sentence case for workflow states (no all-caps data), no animation under `prefers-reduced-motion`.
+- Fonts: Chakra Petch (headings, brand, big labels) and Inter (everything else, tabular figures), both SIL OFL 1.1, bundled from `@fontsource` packages; licences in `frontend/public/licenses/`. No request to Google Fonts (grep of `src`, `dist`, `index.html`: 0). Odia and Hindi labels fall back to system fonts.
+- Contrast: `scripts/contrast_table.py` checks 19 text and chip pairs in both themes and writes the table to `docs/design.md`; all pass 4.5:1 now. Fixed failures: P1 chip (white on #d55e00, 3.87) now on #a94400; "priority not set" grey in dark (3.43) now #9ca3af. The test in `test_extras.py` runs the same check.
+- Screenshots, both themes, 8 screens: `docs/screens/themes/{login,operator,camera,admin,crew,hospital,sos,help}-{light,dark}.jpg` (Chrome, 1272 px wide window, saved at 40 % scale).
+- Build: initial JS 302.95 kB (gzip 92.41), CSS 30.91 kB (was 293.09 kB JS before P9/P10); woff2 files are loaded only for the characters in use.
+- Gate: 152 tests passed; demo exit 0 in 187 s.
+- Not checked: contrast of map tiles and of colours inside the map canvas; Lighthouse.
+
 ## Final checks (polish v2, 2026-12-18)
 - Clean clone of branch `polish` with internet: `scripts/setup.ps1` 212 s (exit 0); `scripts/test.ps1` 145 passed (pytest 90.8 s, script 129 s); `scripts/demo.ps1` reached "Demo finished: every scenario ended as expected." about 285 s after start (from file times; includes server start; the script then keeps the servers up until Ctrl+C).
 - Browser click-through (operator and crew, demo accounts): crew NHAI-AMB-01 accepted, departed, then "Cannot continue" with a reason; the case went back to unit search and the event list shows the reason. Second unit taken to scene by API; operator closed the case from the facility page with a justified exception (patient refused transport). First attempt was refused while two operator tasks were open ("required steps missing"); after those were done the case closed with disposition and exception shown.

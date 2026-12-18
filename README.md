@@ -172,6 +172,9 @@ Choose with `.\scripts\demo.ps1 7 9 10`. Options: `--speed`, `--pause`, `--delay
 
 Full list and what a real integration would need: [docs/limitations.md](docs/limitations.md).
 
+## Fonts and credits
+Chakra Petch and Inter, SIL Open Font License 1.1, self-hosted (licences in `frontend/public/licenses/`). Camera clips: see `data/cameras/LICENSES.md`. Map data © OpenStreetMap contributors (ODbL).
+
 ## References
 
 - **Roads and map:** © OpenStreetMap contributors, [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). `data/graph/bbsr_ctc.json.gz` is a database derived from OpenStreetMap and stays under the ODbL. Map tiles come from openstreetmap.org.

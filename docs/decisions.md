@@ -61,3 +61,5 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 55 | Web Push is planned, not built. | Needs push service worker, VAPID keys and subscriptions; the simulated alert service already covers the demo. |
 | 56 | Camera clips: two CC BY-SA 4.0 Wikimedia Commons traffic clips at 480p, fetched by hand; detections are synthetic labels. | Licences verifiable through the Commons API; accident datasets had unclear redistribution terms. 480p keeps plates and faces unreadable. |
 | 57 | Camera replay is derived from the clock, not decoded on the server; leads go through the normal intake with key camera+event+loop and a 15 min per-camera cooldown. | No video tooling needed; a loop cannot flood the console; a restart cannot duplicate a lead. |
+| 58 | Fonts from @fontsource npm packages (Inter, Chakra Petch), bundled by Vite. | Self-hosted with licence files, no Google Fonts request, no hand-managed font files. |
+| 59 | Accent became teal in both themes. | R19: teal means a person decides; contrast AA: white on teal 5.47 (light), near-black on teal 10.52 (dark). |
