@@ -42,6 +42,12 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Tests: `tests/test_auth.py` (30 new): every role against admin, analytics, latency, candidates, crew and hospital endpoints; crew gets 403 on every `/api/admin/*`; ticket is one-time; token in URL refused; demo users hidden and startup refused outside demo mode.
 - Gate: 115 tests passed; demo exit 0 in 190 s; `demo.log` has 0 `token=`.
 
+## P3 README and manuals: DONE
+- README rewritten in the required order: pitch, screenshot (`docs/screens/operator.jpg`), is / is not (not a replacement for 112, 108 or 1033), quickstart, one scripts table, Built / Simulated / Planned, text architecture diagram, demo accounts with landing pages, honest results (not faster), API overview, environment, limitations, references, attribution. No licence file exists yet; README says all rights reserved until one is chosen.
+- In-app Help (`#/help`, also without login): operator, crew, hospital desk and admin manuals (what you see, what you do, colours, stale or late), plus `#/help/decide` "How humans decide here".
+- Citizen guidance on the SOS page: placeholder "Official guidance to be added" and a link to the official 112 site; no first-aid advice written by us.
+- Gate: fresh `git clone` of `polish` into a folder with a space; `setup.ps1` exit 0 in 18 s (pip and npm caches warm), `demo.ps1 --exit --pause 0 --delay 0` exit 0 in 205 s. Every local README link exists; both external links (ODbL, 112.gov.in) answered 200.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).
