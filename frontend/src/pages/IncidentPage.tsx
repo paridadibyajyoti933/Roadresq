@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { WeatherChip } from "../components/WeatherChip";
 import { api, errorText } from "../api/client";
 import type { CandidateSet, Escalation, Incident, Priority, Route, Task, TimelineEvent } from "../api/types";
 import { Candidates, EtaSource } from "../components/Candidates";
@@ -118,6 +119,7 @@ export function IncidentPage({ id }: { id: number }) {
         <DueChip due={inc.next_due} fetchedAt={inc.fetchedAt} />
         {inc.is_synthetic && <span className="chip flag">SYNTHETIC</span>}
       </div>
+      {canAct && <WeatherChip lat={inc.lat} lon={inc.lon} />}
       {err && <div className="alert error" role="alert">{err}</div>}
       {inc.workflow_state === "ESCALATED" && <div className="alert error">The crew has not acknowledged in time. The acknowledgement task stays open. {canAct && "You can replace the unit below."}</div>}
       {inc.workflow_state === "TRACKING_STALE" && <div className="alert warn">Tracking is stale: the position of the assigned unit is not current.</div>}
@@ -171,7 +173,7 @@ export function IncidentPage({ id }: { id: number }) {
 
               {canAct && <MediaPanel incidentId={inc.id} />}
               <ul className="events" aria-label="Recent events">
-                {events.slice(-8).map((e) => <li key={e.id}><span className="muted mono">{new Date(e.at).toLocaleTimeString()}</span> {e.event_type.replace(/_/g, " ").toLowerCase()}{e.note ? `: ${e.note}` : ""}</li>)}
+                {events.slice(-8).map((e) => <li key={e.id} className={/ESCALAT|OVERDUE|LATE/.test(e.event_type) ? "late" : e.role === "operator" || e.role === "admin" ? "decision" : "system"}><span className="muted mono">{new Date(e.at).toLocaleTimeString()}</span> {e.event_type.replace(/_/g, " ").toLowerCase()}{e.note ? `: ${e.note}` : ""}</li>)}
               </ul>
               <details className="card stack">
                 <summary><h2 style={{ display: "inline" }}>Timeline ({events.length} events, append-only)</h2></summary>

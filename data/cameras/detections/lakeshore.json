@@ -1,0 +1,2 @@
+{"clip": "lakeshore", "note": "pre-computed, not live inference. SYNTHETIC demo label: the clip shows ordinary traffic, so a person watching it should treat this lead as a false alarm unless told otherwise in the demo.",
+ "detections": [{"event_id": "ls-1", "label": "possible crash", "start_s": 20.0, "end_s": 27.0, "confidence": 0.41}]}

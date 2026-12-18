@@ -1,0 +1,12 @@
+{
+  "_note": "DEMO cameras. Positions, names and headings are invented. No real installation or owner is represented. Each plays a recorded open-licence clip (see LICENSES.md).",
+  "cameras": [
+    {"code": "DEMO-CAM-01", "name": "Demo camera 1", "road": "NH-16, Vani Vihar side (demo)", "lat": 20.3200, "lon": 85.8640, "heading": 20, "clip": "interchange", "detections": true},
+    {"code": "DEMO-CAM-02", "name": "Demo camera 2", "road": "Nandankanan Road (demo)", "lat": 20.3480, "lon": 85.8040, "heading": 340, "clip": "lakeshore", "detections": false},
+    {"code": "DEMO-CAM-03", "name": "Demo camera 3", "road": "NH-16, north of Pahala (demo)", "lat": 20.3950, "lon": 85.8600, "heading": 10, "clip": "lakeshore", "detections": true},
+    {"code": "DEMO-CAM-04", "name": "Demo camera 4", "road": "NH-16, Phulnakhara side (demo)", "lat": 20.4400, "lon": 85.8700, "heading": 200, "clip": "interchange", "detections": false},
+    {"code": "DEMO-CAM-05", "name": "Demo camera 5", "road": "Cuttack ring road (demo)", "lat": 20.4900, "lon": 85.8650, "heading": 90, "clip": "lakeshore", "detections": false},
+    {"code": "DEMO-CAM-06", "name": "Demo camera 6", "road": "Airport road (demo)", "lat": 20.2700, "lon": 85.8100, "heading": 270, "clip": "interchange", "detections": false},
+    {"code": "DEMO-CAM-07", "name": "Demo camera 7", "road": "Old Cuttack Road (demo)", "lat": 20.3000, "lon": 85.9200, "heading": 45, "clip": "lakeshore", "detections": false}
+  ]
+}

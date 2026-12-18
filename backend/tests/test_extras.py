@@ -1,7 +1,6 @@
 """P9 extras: phone GPS (A), reach area (B), dark-mode contrast (C), admin read-only and edits (E)."""
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
@@ -42,31 +41,13 @@ def test_reach_area_is_one_cached_search(client, op):
     assert client.get(f"/api/resources/{unit['id']}/reach", headers=auth(client, "responder1")).status_code == 403
 
 
-def _hex(c: str) -> tuple[float, ...]:
-    c = c.lstrip("#")
-    return tuple(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
-
-
-def contrast(a: str, b: str) -> float:
-    def lum(c):
-        r, g, bl = (x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in _hex(c))
-        return 0.2126 * r + 0.7152 * g + 0.0722 * bl
-    hi, lo = sorted((lum(a), lum(b)), reverse=True)
-    return (hi + 0.05) / (lo + 0.05)
-
-
 def test_text_contrast_meets_wcag_aa_in_both_themes():
-    styles = Path(__file__).resolve().parents[2] / "frontend/src/styles"
-    var = r"--([\w-]+):\s*(#[0-9a-fA-F]{6})"
-    light = dict(re.findall(var, (styles / "tokens.css").read_text()))
-    dark_block = (styles / "app.css").read_text().split("[data-theme=dark] {")[1].split("}")[0]
-    dark = {**light, **dict(re.findall(var, dark_block))}
-    pairs = [("ink", "bg"), ("ink", "surface"), ("ink-2", "surface"), ("accent", "surface"), ("danger", "surface"),
-             ("warn-ink", "warn-bg"), ("ok", "surface")]
-    for theme, v in (("light", light), ("dark", dark)):
-        for fg, bg in pairs:
-            assert contrast(v[fg], v[bg]) >= 4.5, (theme, fg, bg, round(contrast(v[fg], v[bg]), 2))
-    assert contrast("#0f1216", dark["accent"]) >= 4.5 and contrast("#ffffff", light["accent"]) >= 4.5  # button text
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("contrast_table", Path(__file__).resolve().parents[2] / "scripts" / "contrast_table.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows, fails = mod.table()
+    assert len(rows) >= 19 and fails == []
 
 
 def test_admin_read_only_overview(client):

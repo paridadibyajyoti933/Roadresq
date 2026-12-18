@@ -1,9 +1,13 @@
 @import "./tokens.css";
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
-body { font: 15px/1.45 var(--font); color: var(--ink); background: var(--bg); }
+body { font: 15px/1.45 var(--font); color: var(--ink); background: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px; }
+table, .chip, time { font-variant-numeric: tabular-nums; }
 a { color: var(--accent); }
 h1, h2, h3 { margin: 0 0 8px; line-height: 1.2; }
+h1, h2, .topbar .brand, .big-number, button.sos { font-family: var(--display); font-weight: 700; letter-spacing: .01em; }
 h1 { font-size: 20px; } h2 { font-size: 17px; } h3 { font-size: 15px; }
 
 .shell { display: flex; flex-direction: column; min-height: 100%; }
@@ -22,7 +26,7 @@ footer { text-align: center; padding: 10px; font-size: 13px; color: var(--ink-2)
 @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
 .muted { color: var(--ink-2); }
 .small { font-size: 12.5px; }
-.mono { font-family: var(--mono); }
+.mono { font-family: var(--font); font-variant-numeric: tabular-nums; }
 
 button { min-height: var(--tap); padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 button.secondary { background: var(--surface); color: var(--accent); }
@@ -34,7 +38,7 @@ input, select, textarea { min-height: var(--tap); padding: 8px 10px; border: 1px
 textarea { min-height: 70px; resize: vertical; }
 
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
-.chip.p1 { color: #fff; background: var(--p1); border-color: var(--p1); }
+.chip.p1 { color: #fff; background: var(--p1-chip); border-color: var(--p1-chip); }
 .chip.p2 { color: #111; background: var(--p2); border-color: var(--p2); }
 .chip.p3 { color: #fff; background: var(--p3); border-color: var(--p3); }
 .chip.pnone { color: var(--pnone); }
@@ -112,7 +116,9 @@ footer { position: sticky; bottom: 0; z-index: 9; }
 .strip span.late { background: var(--danger); }
 .events { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
 .events li { position: relative; padding: 2px 0 6px; font-size: 13px; }
-.events li::before { content: ""; position: absolute; left: -20px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.events li::before { content: ""; position: absolute; left: -20px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--system); }
+.events li.decision::before { background: var(--accent); } /* teal: a person decided */
+.events li.late::before { background: var(--danger); } /* red: late or escalated */
 @media (max-width: 1024px) { .topbar { gap: 8px; } .live { display: none; } }
 @media (max-width: 700px) {
   .frame { flex-direction: column; }
@@ -123,15 +129,16 @@ footer { position: sticky; bottom: 0; z-index: 9; }
 
 /* Dark mode: same meaning colours, darker surfaces; text pairs checked for contrast */
 [data-theme=dark] {
-  --bg: #0f1216; --surface: #1a1f26; --ink: #e8ebf0; --ink-2: #aab3c0; --line: #343c48;
-  --accent: #8ab4f8; --danger: #f2b8b5; --ok: #6dd58c; --warn-bg: #3d3000; --warn-ink: #ffe08a;
+  --bg: #0a0c0f; --surface: #11151a; --ink: #e6e9ee; --ink-2: #9ba5b3; --line: #252c35; --grid: rgba(255, 255, 255, 0.035);
+  --accent: #2dd4bf; --danger: #ff8a80; --ok: #6dd58c; --warn-bg: #3d3000; --warn-ink: #ffe08a;
+  --system: #9ca3af; --pnone: #9ca3af;
 }
-[data-theme=dark] button { color: #0f1216; }
+[data-theme=dark] button { color: #0a0c0f; }
 [data-theme=dark] button.secondary { color: var(--accent); }
 [data-theme=dark] button.danger { color: #3a0907; }
-[data-theme=dark] input, [data-theme=dark] select, [data-theme=dark] textarea { background: #11161c; color: var(--ink); border-color: #5b6573; }
-[data-theme=dark] th { background: #222932; }
-[data-theme=dark] .chip.state { color: var(--ink); background: #2a313b; border-color: #4a5462; }
+[data-theme=dark] input, [data-theme=dark] select, [data-theme=dark] textarea { background: #0d1014; color: var(--ink); border-color: #5b6573; }
+[data-theme=dark] th { background: #181d23; }
+[data-theme=dark] .chip.state { color: var(--ink); background: #1b2128; border-color: #3a4350; }
 [data-theme=dark] .chip.late { color: #3a0907; }
 [data-theme=dark] .alert.error { background: #3a0907; }
 [data-theme=dark] .alert.ok { background: #0f2e1d; }
@@ -145,3 +152,23 @@ button.sos { width: 100%; min-height: 160px; border-radius: 24px; font-size: 48p
 .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 18px; }
 .steps li { color: var(--ink-2); } .steps li.done { color: var(--ok); font-weight: 700; }
 .thumb { width: 160px; height: 120px; object-fit: cover; border-radius: 6px; display: block; }
+
+/* P10a camera feeds (SIMULATED, recorded clips) */
+.cam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.cam-card { color: var(--ink); text-decoration: none; }
+.cam-card:hover { border-color: var(--accent); }
+.split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+ul.plain { list-style: none; padding: 0; margin: 0; }
+.feed { position: relative; background: #000; border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; }
+.feed-media { width: 100%; height: 100%; object-fit: contain; display: grid; place-items: center; color: #ddd; }
+.feed.offline .feed-media { filter: grayscale(1) brightness(0.55); }
+.feed-label, .feed-time, .feed-state { position: absolute; background: rgba(0, 0, 0, 0.78); color: #fff; font-size: 12px; padding: 3px 7px; border-radius: 3px; }
+.feed-label { top: 8px; left: 8px; color: #ffd166; font-weight: 600; }
+.feed-time { bottom: 8px; left: 8px; font-variant-numeric: tabular-nums; }
+.feed-state { top: 8px; right: 8px; color: #ffb4b4; }
+
+/* P11a: minimal motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

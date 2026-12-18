@@ -1,0 +1,10 @@
+# Weather context: ADVICE ONLY (R17). Never used in ranking, ETAs, SLA timers or suggestions.
+# Source: Open-Meteo free API (non-commercial use, under 10,000 calls a day, data CC BY 4.0; see docs/decisions.md).
+url: https://api.open-meteo.com/v1/forecast
+round_deg: 0.1          # only rounded coordinates leave the server (about 11 km); no case data is sent
+cache_s: 300            # one request per rounded cell at most every 5 min
+timeout_s: 3            # never block the console
+advice:
+  wet_mm: 0.1           # rain in the last 15 min at or above this: "Wet road"
+  low_visibility_m: 1000
+  strong_wind_kmh: 40

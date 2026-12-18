@@ -28,6 +28,12 @@ export function Dashboard({ mapOnly = false, focusUnit }: { mapOnly?: boolean; f
     if (id) api<{ segments: number[][]; note: string }>(`/resources/${id}/reach?minutes=10`).then(setReach, (e) => setErr(errorText(e)));
   };
   useEffect(() => void api<Facility[]>("/facilities").then(setHosp, () => undefined), []);
+  const [cams, setCams] = useState<MapPoint[]>([]);
+  useEffect(() => {
+    if (!mapOnly) return;
+    api<{ id: number; code: string; lat: number; lon: number; heading: number; status: string }[]>("/cameras")
+      .then((cs) => setCams(cs.map((c) => ({ id: c.id, lat: c.lat, lon: c.lon, heading: c.heading, label: `${c.code} (demo camera, simulated, ${c.status.toLowerCase()})`, color: c.status === "OFFLINE" ? "#9ca3af" : "#0072b2" }))), () => undefined);
+  }, [mapOnly]);
   const [rows, setRows] = useState<Map<number, Row>>(new Map());
   const [activeOnly, setActiveOnly] = useState(true);
   const [sel, setSel] = useState<number | null>(null);
@@ -125,7 +131,7 @@ export function Dashboard({ mapOnly = false, focusUnit }: { mapOnly?: boolean; f
           {reach && <span className="chip state">{reach.segments.length} road segments · {reach.note}</span>}
         </div>
         {focusUnit && !focus && <div className="alert warn">No unit with a position matches “{focusUnit}”.</div>}
-        <MapView points={points} resources={unitPoints} hospitals={hospPoints} selected={sel} follow={follow} reach={reach?.segments}
+        <MapView points={points} resources={unitPoints} hospitals={hospPoints} selected={sel} follow={follow} reach={reach?.segments} cameras={cams}
           onPick={(id) => (sel === id ? go(`/incidents/${id}`) : setSel(id))} />
       </section>
     );

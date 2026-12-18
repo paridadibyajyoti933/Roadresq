@@ -16,6 +16,7 @@ import { go, useRoute } from "./state/router";
 // Loaded on demand: analytics, admin and help are rarely the first screen.
 const Analytics = lazy(() => import("./pages/Analytics").then((m) => ({ default: m.Analytics })));
 const Admin = lazy(() => import("./pages/Admin").then((m) => ({ default: m.Admin })));
+const Cameras = lazy(() => import("./pages/Cameras").then((m) => ({ default: m.Cameras })));
 const Help = lazy(() => import("./pages/Help").then((m) => ({ default: m.Help })));
 const HowHumansDecide = lazy(() => import("./pages/Help").then((m) => ({ default: m.HowHumansDecide })));
 
@@ -24,7 +25,7 @@ const OPS: Role[] = ["operator", "admin"];
 // Frontend route guard; the API checks the same roles on every endpoint.
 function allowed(route: string, role: Role): boolean {
   if (route.startsWith("/incidents/")) return route.endsWith("/facility") ? OPS.includes(role) : true;
-  if (route.startsWith("/map")) return OPS.includes(role);
+  if (route.startsWith("/map") || route.startsWith("/cameras")) return OPS.includes(role);
   const need: Record<string, Role[]> = { "/": OPS, "/analytics": OPS, "/responder": ["responder", "admin"],
     "/hospital": ["hospital", "admin"], "/admin": ["admin"] };
   return (need[route] ?? OPS).includes(role);
@@ -33,6 +34,7 @@ function allowed(route: string, role: Role): boolean {
 const NAV: { label: string; icon: string; href: (r: Role) => string; roles: Role[] }[] = [
   { label: "Ops", icon: "◉", href: (r) => LANDING[r] === "/admin" ? "/" : LANDING[r], roles: ["operator", "responder", "hospital", "admin"] },
   { label: "Map", icon: "⌖", href: () => "/map", roles: OPS },
+  { label: "Cams", icon: "▣", href: () => "/cameras", roles: OPS },
   { label: "Care", icon: "✚", href: () => "/hospital", roles: ["hospital", "admin"] },
   { label: "Data", icon: "▤", href: () => "/analytics", roles: OPS },
   { label: "Help", icon: "?", href: () => "/help", roles: ["operator", "responder", "hospital", "admin"] },
@@ -119,6 +121,7 @@ export function App() {
     page = <div className="alert warn" role="alert">This page is not available for the {ROLE_LABEL[session.user.role]} role. <a href={`#${LANDING[session.user.role]}`}>Go to your start page</a>.</div>;
   else if (m?.[2]) page = <FacilityPage key={m[1]} id={Number(m[1])} />;
   else if (m) page = <IncidentPage key={m[1]} id={Number(m[1])} />;
+  else if (route.startsWith("/cameras")) page = <Cameras key={route} cameraId={Number(route.split("/")[2]) || undefined} />;
   else if (route.startsWith("/map")) page = <Dashboard mapOnly focusUnit={decodeURIComponent(route.slice(5)) || undefined} />;
   else if (route === "/responder") page = <Responder />;
   else if (route === "/hospital") page = <Hospital />;

@@ -10,7 +10,7 @@ from sqlalchemy import select
 from app.auth.security import hash_password
 from app.config import DATA_DIR, policy, settings
 from app.db import Base, SessionLocal, engine, init_db
-from app.models import Facility, Resource, User
+from app.models import Camera, Facility, Resource, User
 from app.services.clock import clock
 from app.services.sim_gps import LAG_S
 
@@ -38,6 +38,11 @@ def seed(reset: bool = False) -> dict:
                             contact_ref=f"SIM-DESK-{f['code']}",
                             source="Seed sample: name from public listing; capability/scheme SYNTHETIC",
                             last_verified_at=None, is_synthetic=True))
+        cams = json.loads((DATA_DIR / "cameras" / "cameras.json").read_text(encoding="utf-8"))["cameras"]
+        for c in cams:
+            db.add(Camera(code=c["code"], name=c["name"], road=c["road"], lat=c["lat"], lon=c["lon"], heading=c["heading"],
+                          clip=c["clip"], detections=c["detections"], status="ONLINE", source_type="SIMULATED_CLIP",
+                          started_at=now, last_frame_at=now, is_synthetic=True))
         db.flush()
         pw = hash_password(settings.demo_password)
         for u in policy("roles")["demo_users"]:
@@ -49,7 +54,7 @@ def seed(reset: bool = False) -> dict:
             db.add(User(username=f"hosp-{f.code.lower()}", role="hospital", display_name=f"Desk {f.code} (demo)",
                         password_hash=pw, facility_id=f.id))
         db.commit()
-        return {"seeded": True, "resources": len(res), "facilities": len(fac)}
+        return {"seeded": True, "resources": len(res), "facilities": len(fac), "cameras": len(cams)}
 
 
 if __name__ == "__main__":

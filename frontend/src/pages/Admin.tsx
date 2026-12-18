@@ -14,6 +14,11 @@ type Alerts = {
   rows: { id: number; created_at: string; trigger: string; channel: string; recipient: string; status: string; text: string; note: string | null }[];
 };
 
+type CamLog = {
+  note: string; counts: { leads: number; opened: number; dismissed: number; confirmed: number; false_alarms: number };
+  cameras: { id: number; code: string; road: string; status: string; frame_freshness: string; frame_age_s: number | null; detections_enabled: boolean }[];
+  leads: { incident_id: number; camera_code: string; start_s: number; end_s: number; loop: number; confidence: number; action: string | null; verification_status: string }[];
+};
 const CAPS = ["TRAUMA_CENTRE", "NEURO", "BLOOD_BANK", "ICU"];
 type Overview = {
   units: Resource[]; facilities: Facility[];
@@ -36,6 +41,8 @@ export function Admin() {
   const loadAlerts = () => api<Alerts>("/admin/alerts").then(setAl, (e) => setErr(errorText(e)));
   const kill = (on: boolean) => api("/admin/alerts/kill-switch", { body: { on } }).then(loadAlerts, (e) => setErr(errorText(e)));
   const [ov, setOv] = useState<Overview | null>(null);
+  const [cams, setCams] = useState<CamLog | null>(null);
+  useEffect(() => void api<CamLog>("/admin/cameras").then(setCams, (e) => setErr(errorText(e))), []);
   const loadOv = () => api<Overview>("/admin/overview").then(setOv, (e) => setErr(errorText(e)));
   useEffect(() => void loadOv(), []);
   const edit = (path: string, body: object, method = "PATCH") => api(path, { method, body }).then(() => (setErr(null), loadOv()), (e) => setErr(errorText(e)));
@@ -57,6 +64,20 @@ export function Admin() {
           {dec.override_reasons.length ? <ul className="small">{dec.override_reasons.map(([r, n]) => <li key={r}>{r}: {n}</li>)}</ul> : <p className="muted small">None yet.</p>}
           <h3>Checks before choosing</h3>
           <p className="small">Confirmed: {dec.checks_confirmed}. Skipped as urgent: {dec.urgent_skips.length ? dec.urgent_skips.map(([c, n]) => `${c} ${n}`).join(", ") : "none"}.</p>
+        </section>
+      )}
+      {cams && (
+        <section className="card stack" aria-label="Camera leads">
+          <h2>Camera feeds (simulated) and leads</h2>
+          <p className="small">{cams.note} Leads {cams.counts.leads} · opened {cams.counts.opened} · dismissed {cams.counts.dismissed} · confirmed {cams.counts.confirmed} · false alarms {cams.counts.false_alarms}</p>
+          <div className="scroll"><table className="wide">
+            <thead><tr><th>Camera</th><th>Road</th><th>Status</th><th>Last frame</th><th>Detections</th></tr></thead>
+            <tbody>{cams.cameras.map((c) => <tr key={c.id}><td>{c.code}</td><td>{c.road}</td><td>{c.status.toLowerCase()}</td><td>{c.frame_freshness.toLowerCase()}{c.frame_age_s != null && `, ${c.frame_age_s} s`}</td><td>{c.detections_enabled ? "pre-computed (demo)" : "none"}</td></tr>)}</tbody>
+          </table></div>
+          <details><summary>Detection log ({cams.leads.length})</summary>
+            <table><thead><tr><th>Case</th><th>Camera</th><th>Clip time</th><th>Confidence</th><th>Person did</th><th>Outcome</th></tr></thead>
+              <tbody>{cams.leads.map((l) => <tr key={l.incident_id}><td><a href={`#/incidents/${l.incident_id}`}>#{l.incident_id}</a></td><td>{l.camera_code}</td><td>{l.start_s}–{l.end_s} s, loop {l.loop + 1}</td><td>{l.confidence}</td><td>{l.action?.toLowerCase() ?? "nothing yet"}</td><td>{l.verification_status.toLowerCase()}</td></tr>)}</tbody></table>
+          </details>
         </section>
       )}
       {al && (

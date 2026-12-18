@@ -39,6 +39,36 @@ def wait_up(url: str, proc: subprocess.Popen) -> None:
     sys.exit(f"{url} did not start; see {LOG}")
 
 
+def camera_moment(r: Runner, pause: float) -> None:
+    """About 20 s: a simulated camera lead is waiting, the operator watches the clip and opens the case;
+    an admin takes another demo camera OFFLINE, which then never shows as live (R15, R16)."""
+    print("\n== Camera moment (SIMULATED feeds, recorded clips)", flush=True)
+    for _ in range(40):  # the worker posts the first lead about 12 s into the interchange clip
+        leads = [lead for c in r.call("operator1", "GET /cameras")[1] if c["detections_enabled"]
+                 for lead in r.call("operator1", f"GET /cameras/{c['id']}")[1]["leads"] if lead["action"] is None]
+        if leads:
+            break
+        time.sleep(1)
+    else:
+        raise ScenarioError("no camera lead appeared")
+    lead = leads[0]
+    print(f"  Lead: {lead['label']} on {lead['camera_code']}, case #{lead['incident_id']}, "
+          f"confidence {lead['confidence']} ({lead['note']})", flush=True)
+    time.sleep(pause * 5)
+    print(f"  Operator watches the recorded clip at replay {lead['start_s']:g}-{lead['end_s']:g} s", flush=True)
+    time.sleep(pause * 10)
+    status, inc = r.call("operator1", f"POST /incidents/{lead['incident_id']}/lead", {"action": "OPEN"})
+    if status != 200 or inc["verification_status"] != "UNVERIFIED" or inc["priority"] is not None:
+        raise ScenarioError(f"opening the lead gave {status}: {inc}")
+    print("  Operator opens the case: it stays UNVERIFIED with no priority until a person verifies it", flush=True)
+    time.sleep(pause * 5)
+    cam = next(c for c in r.call("operator1", "GET /cameras")[1] if c["code"] == "DEMO-CAM-05")
+    status, cam = r.call("admin1", f"PATCH /cameras/{cam['id']}", {"status": "OFFLINE", "reason": "demo: link down"})
+    if status != 200 or cam["frame_freshness"] in ("FRESH", "DELAYED"):
+        raise ScenarioError(f"offline camera shown as {cam.get('frame_freshness')}")
+    print(f"  Admin takes DEMO-CAM-05 offline: feed frozen, shown as {cam['frame_freshness'].lower()}, never live", flush=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("scenarios", nargs="*", default=["1", "2", "5", "8"])
@@ -67,7 +97,8 @@ def main() -> int:
                                        "8000", "--log-level", "warning", "--no-access-log"], cwd=ROOT / "backend", env=env,
                                       stdout=log, stderr=log))
         wait_up(f"{API}/api/health", procs[0])  # before the web app: an open tab reconnects at once
-        procs.append(subprocess.Popen([node, str(VITE), "--strictPort"], cwd=ROOT / "frontend", stdout=log,
+        # the port check above already ensures no other dev server; a force-killed Vite leaves a lock whose PID may be reused
+        procs.append(subprocess.Popen([node, str(VITE), "--strictPort", "--bypass-lock"], cwd=ROOT / "frontend", stdout=log,
                                       stderr=log))
         wait_up(WEB, procs[1])
         print(f"\nSIMULATED DEMO / SYNTHETIC DATA. Nothing real is dispatched.\nOpen {WEB} and sign in as operator1. "
@@ -77,6 +108,7 @@ def main() -> int:
             runner = Runner(client, settings.demo_password, a.speed, a.pause)
             for n in a.scenarios:
                 runner.play(n)
+            camera_moment(runner, a.pause)
         print("\nDemo finished: every scenario ended as expected.", flush=True)
         if not a.exit:
             print("Servers are still running. Press Ctrl+C to stop.", flush=True)

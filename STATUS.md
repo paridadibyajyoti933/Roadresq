@@ -132,6 +132,48 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 
 Gate: 145 tests passed; demo exit 0 in 191 s.
 
+## Final checks P10/P11 (2026-12-19)
+- Clean clone of `p10-p11`, with internet: `scripts/setup.ps1` 209 s; `scripts/test.ps1` 157 passed (pytest 147.8 s); `scripts/demo.py --exit --pause 0` exit 0 in 195 s. No camera clips in the clone (not fetched): the placeholder path is what a fresh clone gets.
+- Same clone with every outbound HTTP(S) call sent to a dead proxy (`HTTPS_PROXY=http://127.0.0.1:9`; a simulation of no internet, the network cable was not unplugged): 157 passed (132.7 s); demo exit 0 in 198 s. The browser was not part of this run, so map tiles were not tested offline (they need internet).
+- Still simulated: incidents, units, GPS (except an opted-in phone), message delivery, hospital desks, sensor/AIS-140/112 feeds, every camera (recorded clips, synthetic detections).
+
+## P10a Camera feed page: DONE (SIMULATED)
+- 7 demo cameras (invented names and positions along the Bhubaneswar–Cuttack corridor, at least 2 km from every scenario location) play two open-licence Wikimedia Commons clips (CC BY-SA 4.0, 480p transcodes, 3.9 and 4.1 MB, downloaded by `scripts/fetch_clips`, gitignored). Credits on the page footer and in `data/cameras/LICENSES.md`. Without the clips the server makes an animated WebP labelled "SYNTHETIC PLACEHOLDER" (Pillow; no ffmpeg in the project).
+- Both clips are aerial wide views of Chicago traffic (not fixed CCTV, not India) and show no crash. The "possible crash" detections are synthetic labels (`data/cameras/detections/*.json`, "pre-computed, not live inference"). Accident datasets were not used: their redistribution licences could not be confirmed.
+- Timeline from the clock: replay position and loop count via the API; OFFLINE freezes at the last frame and is never FRESH or DELAYED; DEGRADED shows DELAYED (45 s lag). Status changes are admin-only and audited (`PATCH /api/cameras/{id}`). HLS and MJPEG exist only as disabled source types (`config/cameras.yaml`, needs written permission from the owning authority).
+- Worker every 2 s posts a lead through the same intake path as the other adapters (`CameraLead`, also `POST /api/adapters/camera`), key camera + event + loop, at most one per camera per 15 min. Case: UNVERIFIED, no priority, injured 0, source CAMERA_SIMULATED with clip and time range. Duplicate detection unchanged (flags, never merges).
+- Camera page (operator, admin): grid with status chip and last-frame age; single view with player, permanent "SIMULATED FEED, recorded clip" label, replay time, mini-map, leads with "Open case" / "Dismiss with reason" (both written to the event log; nothing preselected). Map layer "Cameras" with view direction. Camera manual in Help. Admin: camera list, detection log, opened / dismissed / confirmed / false-alarm counts (labelled demo numbers).
+- Browser gate (Chrome, demo accounts): clip played in sync (replay 0:13 shown, video at 13.5 s); lead #1 appeared 2 s into the window; "Open case" → incident page, UNVERIFIED, priority not set; verified and set P2 in the UI; assignment and crew steps by API; closed in the UI with a justified exception. Lead #2 dismissed in the UI with a reason. Screenshots: `docs/screens/cameras-dark.jpg`, `camera-view-dark.jpg`, `map-cameras-dark.jpg`.
+- Fix found on the way: a force-killed Vite leaves a lock whose PID Windows can reuse; `scripts/demo.py` now starts Vite with `--bypass-lock` (it already refuses to start when the port is busy).
+- Tests: `tests/test_cameras.py` (7): role guard, replay label and loop, one UNVERIFIED lead without priority and no duplicate on replay, dismiss needs a reason and is logged, OFFLINE never FRESH, placeholder without downloads, no stream credentials in tracked files. Gate: 152 passed; demo exit 0 in 191 s (2 camera leads during the run, scenarios unaffected).
+- Not done: real phone or real camera (by design); the browser run did not click the assignment and crew steps.
+
+## P10b Weather context: DONE (advice only)
+- Source Open-Meteo free API. Terms read 2026-12-18/19 (open-meteo.com/en/terms, /en/licence): free for non-commercial use, under 10,000 calls a day, 5,000 an hour, 600 a minute; data CC BY 4.0 with attribution. This demo is non-commercial; a commercial pilot would need their subscription.
+- `services/weather.py`: sends only coordinates rounded to 0.1 degree (about 11 km) and the variable list; cache 5 min per cell; 3 s timeout; failure shows the last value as STALE with its age, or UNAVAILABLE; `WEATHER_MODE=recorded` serves `data/weather/sample.json`, labelled "recorded sample". `GET /api/weather` (operator, admin). Weather is not read by ranking, ETAs, SLA timers or suggestions (R17).
+- UI: chip on the case panel and the camera view ("No rain, wind 7 km/h, visibility 2.5 km, 20.5 °C, fetched …, source Open-Meteo") plus advice chips (wet road, low visibility, strong wind). Screenshot: `docs/screens/weather-recorded-dark.jpg`.
+- Offline gate (simulated, not a real unplug): API started with `HTTPS_PROXY=http://127.0.0.1:9` so every outbound call fails. Weather returned UNAVAILABLE after 4.9 s (the chip loads on its own, nothing waits for it); creating and verifying a case still worked. With `WEATHER_MODE=recorded` the chip showed "recorded sample". Map tiles still came from the browser's own connection in that run.
+- Tests: `tests/test_weather.py` (5): candidate ranking, scores and ETAs identical with and without weather; outbound parameters are only rounded coordinates and variable names; failure gives UNAVAILABLE, an old value gives STALE; recorded sample labelled and makes no request; crew gets 403. Gate: 157 passed; demo exit 0 in 189 s.
+
+## P10c Offline tools: PARTLY
+- `scripts/refresh_facilities.py` written: one Overpass query for `amenity=hospital` in the road-graph area, descriptive User-Agent, writes `data/facilities_osm.json` with `last_verified: never` and no capabilities, never replaces the seed, never runs at runtime. NOT run successfully: overpass-api.de answered HTTP 502 twice on 2026-12-19; not retried further.
+- `simulator/camera_detect`: PLANNED, not built. It needs a detector stack (PyTorch and a model) and crash clips with confirmed licences that were never used in training; neither is available, so no accuracy figure exists. The detections stay pre-computed synthetic labels.
+
+## P11b 3D map: PLANNED, not built
+- Cut first under the brief's cut order to protect the must and should items before the 20 Dec deadline. No vector tile source was chosen; the map stays 2D raster OSM.
+
+## Demo camera moment
+- `scripts/demo.py` ends with a camera moment (about 20 s at the default pause): waits for the first lead, shows it, the operator "watches" the clip and opens the case (stays UNVERIFIED, no priority), an admin takes DEMO-CAM-05 offline and the feed shows as stale. Run with `--pause 1`: exit 0 in 277 s.
+
+## P11a Dark theme and fonts: DONE
+- Tokens: near-black dark theme (`--bg #0a0c0f`, `--surface #11151a`, thin `--line`, faint `--grid`), light theme kept; choice saved per user (unchanged mechanism). Teal `--accent` for operator decisions and actions (both themes), red `--danger` for late, grey `--system` for system events; event-list dots now use these three meanings. Faint 24 px grid on the page background, sentence case for workflow states (no all-caps data), no animation under `prefers-reduced-motion`.
+- Fonts: Chakra Petch (headings, brand, big labels) and Inter (everything else, tabular figures), both SIL OFL 1.1, bundled from `@fontsource` packages; licences in `frontend/public/licenses/`. No request to Google Fonts (grep of `src`, `dist`, `index.html`: 0). Odia and Hindi labels fall back to system fonts.
+- Contrast: `scripts/contrast_table.py` checks 19 text and chip pairs in both themes and writes the table to `docs/design.md`; all pass 4.5:1 now. Fixed failures: P1 chip (white on #d55e00, 3.87) now on #a94400; "priority not set" grey in dark (3.43) now #9ca3af. The test in `test_extras.py` runs the same check.
+- Screenshots, both themes, 8 screens: `docs/screens/themes/{login,operator,camera,admin,crew,hospital,sos,help}-{light,dark}.jpg` (Chrome, 1272 px wide window, saved at 40 % scale).
+- Build: initial JS 302.95 kB (gzip 92.41), CSS 30.91 kB (was 293.09 kB JS before P9/P10); woff2 files are loaded only for the characters in use.
+- Gate: 152 tests passed; demo exit 0 in 187 s.
+- Not checked: contrast of map tiles and of colours inside the map canvas; Lighthouse.
+
 ## Final checks (polish v2, 2026-12-18)
 - Clean clone of branch `polish` with internet: `scripts/setup.ps1` 212 s (exit 0); `scripts/test.ps1` 145 passed (pytest 90.8 s, script 129 s); `scripts/demo.ps1` reached "Demo finished: every scenario ended as expected." about 285 s after start (from file times; includes server start; the script then keeps the servers up until Ctrl+C).
 - Browser click-through (operator and crew, demo accounts): crew NHAI-AMB-01 accepted, departed, then "Cannot continue" with a reason; the case went back to unit search and the event list shows the reason. Second unit taken to scene by API; operator closed the case from the facility page with a justified exception (patient refused transport). First attempt was refused while two operator tasks were open ("required steps missing"); after those were done the case closed with disposition and exception shown.

@@ -1,0 +1,9 @@
+{
+  "_note": "Open-licence clips from Wikimedia Commons, fetched by scripts/fetch_clips (480p transcode). Videos are not committed. Both show ordinary traffic; no crash is visible.",
+  "clips": [
+    {"id": "interchange", "commons_file": "Jane M. Byrne Interchange Traffic.webm", "duration_s": 31.264, "licence": "CC BY-SA 4.0", "author": "Sea Cow",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Jane_M._Byrne_Interchange_Traffic.webm"},
+    {"id": "lakeshore", "commons_file": "Lake Shore Drive Traffic.webm", "duration_s": 45.946, "licence": "CC BY-SA 4.0", "author": "Sea Cow",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Lake_Shore_Drive_Traffic.webm"}
+  ]
+}

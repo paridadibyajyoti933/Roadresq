@@ -75,3 +75,25 @@ class Sim112(IntakePayload):
         return {"location_confidence": "MEDIUM", "location_text": self.location_text, "description": self.description,
                 "reported_injured_count": self.reported_injured_count,
                 "patients_count": max(1, self.reported_injured_count)}
+
+
+class CameraLead(IntakePayload):
+    """A pre-computed detection on a SIMULATED camera clip. Only a lead: the case starts UNVERIFIED,
+    with no priority and no injury or severity guess (R16)."""
+    source_type = "CAMERA_SIMULATED"
+    camera_code: str = Field(min_length=1, max_length=24)
+    camera_name: str = Field(max_length=200)
+    event_id: str = Field(min_length=1, max_length=40)
+    loop: int = Field(ge=0)
+    clip: str = Field(max_length=40)
+    start_s: float = Field(ge=0)
+    end_s: float = Field(ge=0)
+    confidence: float = Field(ge=0, le=1)
+    label: Literal["possible crash"] = "possible crash"
+    note: str = "pre-computed, not live inference"
+
+    def key(self) -> str:
+        return f"{self.camera_code}:{self.event_id}:{self.loop}"
+
+    def extra(self) -> dict[str, Any]:
+        return {"location_confidence": "MEDIUM", "location_text": f"{self.camera_name} (simulated camera)"}
