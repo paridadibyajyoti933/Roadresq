@@ -100,7 +100,7 @@ export function App() {
   const role = session?.user.role;
   useShortcuts(searchRef, !!role && OPS.includes(role));
 
-  const isPublic = route === "/sos" || route === "/login" || route.startsWith("/help");
+  const isPublic = route.startsWith("/sos") || route === "/login" || route.startsWith("/help");
   useEffect(() => {
     if (!session && !isPublic) go("/login");
   }, [session, isPublic]);
@@ -108,6 +108,7 @@ export function App() {
   let page;
   const m = route.match(/^\/incidents\/(\d+)(\/facility)?$/);
   if (route === "/sos") page = <PublicSOS />;
+  else if (route.startsWith("/sos/")) page = <PublicSOS key={route} statusKey={decodeURIComponent(route.slice(5))} />;
   else if (route === "/help/decide") page = <HowHumansDecide />;
   else if (route.startsWith("/help")) page = <Help />;
   else if (route === "/login" || !session) page = <Login />;

@@ -53,3 +53,6 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 47 | Team alerts use the Twilio WhatsApp sandbox only; SMS code exists but is off. | Indian SMS needs DLT registration (weeks). The sandbox needs each phone to opt in, which suits a team demo. |
 | 48 | Alerts are queued in the workflow transaction and sent by a worker; Twilio is called with httpx, not the Twilio SDK. | A slow or failing channel must never block a step; one REST call does not justify a dependency. |
 | 49 | Alert text is only "[DEMO]", the case number and a link. | R12: a forwarded message must reveal nothing about a patient. |
+| 50 | No automated analysis of photos or voice; transcripts are typed by a person. | R13: humans look and listen. Automatic labels would read as a diagnosis. |
+| 51 | Uploads are a raw request body, one file per request; photos are re-encoded with Pillow, voice notes only validated. | Avoids a multipart dependency. Re-encoding audio needs ffmpeg, which is too heavy for the demo; documented as a limit. |
+| 52 | A citizen reads and extends only their own report, proven by its random idempotency key. | No citizen accounts; the key never leaves the phone except to this API. |

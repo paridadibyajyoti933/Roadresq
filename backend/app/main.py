@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import errors
-from app.api import admin, adapters, analytics, auth, incidents, referrals, resources, response, routes, stream
+from app.api import admin, adapters, sos, analytics, auth, incidents, referrals, resources, response, routes, stream
 from app.config import settings
 from app.db import SessionLocal, init_db
 from app.services import metrics, routing
@@ -58,7 +58,7 @@ async def latency(request: Request, call_next):
 
 
 for r in (auth.router, incidents.router, adapters.router, resources.router, response.router, referrals.router,
-          routes.router, analytics.router, stream.router, admin.router):
+          routes.router, analytics.router, stream.router, admin.router, sos.router):
     app.include_router(r)
 
 

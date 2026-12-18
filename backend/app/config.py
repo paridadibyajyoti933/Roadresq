@@ -51,6 +51,9 @@ class Settings:
         self.twilio_token = os.environ.get("TWILIO_AUTH_TOKEN", "")
         self.twilio_whatsapp_from = os.environ.get("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
         self.twilio_sms_from = os.environ.get("TWILIO_SMS_FROM", "")
+        self.media_dir = Path(os.environ.get("MEDIA_DIR") or REPO_ROOT / "uploads")
+        self.media_retention_days = float(os.environ.get("MEDIA_RETENTION_DAYS", "7"))  # demo default; ERSS 2.0 reference: 1 y live, 3 y archive
+        self.upload_rate_limit_per_min = int(os.environ.get("UPLOAD_RATE_LIMIT_PER_MIN", "10"))
         self.graph_path = Path(os.environ.get("GRAPH_PATH", DATA_DIR / "graph" / "bbsr_ctc.json.gz"))
 
 

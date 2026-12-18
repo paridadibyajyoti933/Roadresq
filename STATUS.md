@@ -89,6 +89,20 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Gate: 130 tests passed; demo with `ALERT_CHANNEL=simulated` and no credentials exit 0 in 190 s, 10 alerts DELIVERED (simulated), first text `[DEMO] RoadResQ case #1: http://localhost:5173/#/incidents/1`. `demo.log`: 0 matches for auth token or account SID patterns; `git log -p --all`: 0 matches besides the placeholders.
 - Not done: a real WhatsApp message (needs your Twilio account and the sandbox join).
 
+## P7 SOS v2 with photo and voice: DONE (not tested on a real phone)
+- Send first: one large SOS button, 5 s countdown with Cancel, then the report (phone location, idempotency key) is stored in the existing IndexedDB outbox and sent; retried every 5 s and when the browser comes back online. If no location is available the page asks for coordinates instead of guessing. "Call 112" (`tel:112`) is on every SOS screen.
+- Status page `#/sos/<key>`: Received, Verified, Unit assigned, On the way, and an ETA in minutes estimated from the assignment time (static speeds, no traffic), never the unit's position. The key is the reporter's proof of ownership.
+- Details later on the same case: injured count (event `FIELD_EDITED` by "public"), up to 3 photos (compressed in the browser to 1280 px JPEG), one voice note up to 30 s (MediaRecorder; WebM/Opus where supported, else audio/mp4 for Safari; clear message without HTTPS or microphone).
+- Server (R14): photos checked by file signature (JPEG, PNG, WebP), 3 MB, 64 to 6000 px, decoded and re-encoded as JPEG without EXIF; voice checked by signature (WebM, Ogg, MP4) and 1 MB. Max 3 photos, 1 voice, 6 MB per case. Upload rate limit 10 per minute per address (SOS keeps 5). Files in `uploads/` (gitignored), outside the web root, with random names; served only to operator and admin through `/api/media/{id}` with the bearer header. Voice notes are NOT re-encoded: there is no audio encoder in the project (known limit).
+- R13: operator sees thumbnails and plays the voice note; a transcript can only be typed by a person (`TRANSCRIPT_TYPED` event). No automatic analysis.
+- Demo warning not to photograph real faces or number plates. Retention `MEDIA_RETENTION_DAYS` (default 7, purge worker every 10 min); admin "Delete media" (audit log row). ERSS 2.0 values (1 year live, 3 years archive) are cited as a reference only.
+- README: HTTPS tunnel note for phone location and microphone.
+- Tests: `tests/test_media.py` (9): bad type 415, oversize 413, too small 400, EXIF GPS and camera maker absent from the stored file, crew and hospital get 403 (no login 401), idempotent retry gives one case, 4th photo refused, typed transcript by staff only, status has no position, retention purge, upload rate limit 429.
+- Browser check (Chrome, desktop, location stubbed to avoid the permission prompt): with the API stopped, SOS stored "Not received yet"; after starting the API the outbox sent it once (1 POST in the access log, 1 incident). Injured count saved, one photo sent from the page, operator saw the thumbnail.
+- Offline replay has no automated test: there are no browser tests in this project.
+- Real phone through a tunnel: NOT TESTED.
+- Gate: 139 tests passed; demo exit 0 in 190 s.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).

@@ -150,3 +150,21 @@ class AuditLog(Base):
     target: Mapped[str] = mapped_column(String(80))
     old_value: Mapped[str | None] = mapped_column(Text)
     new_value: Mapped[str | None] = mapped_column(Text)
+
+
+class Media(Base):
+    """Citizen photo or voice note. Stored outside the web root; served only to staff via the API."""
+
+    __tablename__ = "media"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    incident_id: Mapped[int] = mapped_column(ForeignKey("incidents.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(8))  # photo|voice
+    mime: Mapped[str] = mapped_column(String(30))
+    size: Mapped[int] = mapped_column(Integer)
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    filename: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    transcript: Mapped[str | None] = mapped_column(Text)  # typed by a person; never automatic (R13)
+    transcript_by: Mapped[str | None] = mapped_column(String(64))

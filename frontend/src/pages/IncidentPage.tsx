@@ -5,6 +5,7 @@ import { Candidates, EtaSource } from "../components/Candidates";
 import { DispatchStatus, DueChip, FCOLOR, FreshnessChip, freshnessNow, PriorityChip, StateChip, useNow } from "../components/Chips";
 import { DuplicateReview } from "../components/DuplicateReview";
 import { LazyMap as MapView } from "../components/LazyMap";
+import { MediaPanel } from "../components/MediaPanel";
 import { ReasonForm } from "../components/ReasonForm";
 import { SameCrash } from "../components/SameCrash";
 import { Checklist, Escalations } from "../components/Tasks";
@@ -168,6 +169,7 @@ export function IncidentPage({ id }: { id: number }) {
                   )}
                 </details>
 
+              {canAct && <MediaPanel incidentId={inc.id} />}
               <ul className="events" aria-label="Recent events">
                 {events.slice(-8).map((e) => <li key={e.id}><span className="muted mono">{new Date(e.at).toLocaleTimeString()}</span> {e.event_type.replace(/_/g, " ").toLowerCase()}{e.note ? `: ${e.note}` : ""}</li>)}
               </ul>

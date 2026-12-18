@@ -61,6 +61,7 @@ To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator
 | Closure | Blocked until every required step is done, or an exception is justified | | |
 | Analytics | Time per stage, limits met, latency; batch experiment | The incidents | Field evaluation |
 | Help | In-app manuals per role, "How humans decide here" | | Official citizen guidance text |
+| Citizen SOS v2 | One SOS button, 5 s cancel, offline queue with replay, status page (no live position), injured count, up to 3 photos (re-encoded, metadata removed) and a 30 s voice note; staff-only media access, typed transcript, retention and delete | Reports are synthetic | Audio re-encoding (no encoder in the project) |
 
 Current state of every feature and every measured number: [STATUS.md](STATUS.md).
 
@@ -123,9 +124,14 @@ Set in `.env`. All have a default.
 | `SOS_RATE_LIMIT_PER_MIN` | `5` | Public reports per minute and address |
 | `CORS_ORIGINS` | `http://localhost:5173` | Allowed web origins, comma-separated |
 | `START_WORKERS` | `true` | Background jobs: timers, messages, simulated GPS |
+| `MEDIA_DIR`, `MEDIA_RETENTION_DAYS`, `UPLOAD_RATE_LIMIT_PER_MIN` | `uploads/`, `7`, `10` | Citizen media storage (outside the web root), demo retention, upload rate per address. ERSS 2.0 values (1 year live, 3 years archive) are a documented reference only, not a compliance claim |
 | `ALERT_CHANNEL`, `ALERT_ALLOWLIST`, `ALERT_MAX_PER_HOUR`, `ALERT_LINK_BASE`, `ALERT_SMS_ENABLED`, `TWILIO_*` | `simulated`, empty, `20`, `http://localhost:5173`, `false`, empty | Team alerts; see "Team alerts" below and `.env.example` |
 
 Limits, weights, checklists and speeds are in `config/*.yaml`. They are reference defaults, not official policy.
+
+## Testing on a phone (HTTPS tunnel)
+
+Phone browsers allow location and the microphone only over HTTPS (or on `localhost`). To try the SOS page, voice notes or the crew page on a real phone, run `dev` and expose the web app through a tunnel, for example `cloudflared tunnel --url http://localhost:5173` or `ngrok http 5173`, then open the printed `https://` address on the phone. Add that address to `CORS_ORIGINS` if you call the API directly. Anyone with the link can reach the demo while the tunnel runs: use synthetic data only and stop it afterwards.
 
 ## Team alerts (optional Twilio)
 

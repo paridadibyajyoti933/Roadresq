@@ -102,6 +102,14 @@ class GateIn(Strict):
     skip_reason: str | None = Field(None, max_length=40)
 
 
+class SosDetailsIn(Strict):
+    reported_injured_count: int = Field(ge=0, le=200)
+
+
+class TranscriptIn(Strict):
+    text: str = Field(min_length=1, max_length=4000)
+
+
 class KillSwitchIn(Strict):
     on: bool
 

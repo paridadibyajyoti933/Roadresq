@@ -7,7 +7,7 @@ from collections.abc import Callable
 
 from app.adapters import sim_notify
 from app.db import SessionLocal
-from app.services import alerts, escalation, metrics, rerouting, sim_gps
+from app.services import alerts, escalation, media, metrics, rerouting, sim_gps
 
 log = logging.getLogger("roadresq.workers")
 
@@ -52,10 +52,16 @@ def _alerts() -> None:
         alerts.tick(db)
 
 
+def _purge_media() -> None:
+    with SessionLocal() as db:
+        media.purge(db)
+
+
 def start_all() -> list[asyncio.Task]:
     return [asyncio.create_task(every(5, "metrics", _flush_metrics)),
             asyncio.create_task(every(5, "sim_gps", _sim_gps)),
             asyncio.create_task(every(1, "notify", _notify)),
             asyncio.create_task(every(5, "escalation", _escalate)),
             asyncio.create_task(every(2, "reroute", _reroute)),
-            asyncio.create_task(every(2, "alerts", _alerts))]
+            asyncio.create_task(every(2, "alerts", _alerts)),
+            asyncio.create_task(every(600, "media_retention", _purge_media))]
