@@ -285,7 +285,6 @@ export function IncidentPage({ id }: { id: number }) {
               {!located ? "no usable GPS position, so no route is shown." : !ends ? "patient on board, no facility contacted yet." : routeErr ? routeErr : !route ? "computing route…" : (
                 <>
                   {Math.floor(route.eta_s / 60)} min {Math.floor(route.eta_s % 60)} s, {(route.distance_m / 1000).toFixed(1)} km from its last fix to {transporting ? inc.referral?.facility.name : "the crash"}. <EtaSource r={route} />
-                  <div className="muted">The line joins mapped junctions, so it may cut across bends.</div>
                 </>
               )}
             </div>

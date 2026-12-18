@@ -8,7 +8,7 @@
 
 ## Known functional limits
 - **ETA:** static road speeds, no live traffic. The gap between a point and the nearest mapped road is shown, not added. Outside the Bhubaneswar–Cuttack road graph a rough straight-line estimate is used.
-- **Route line:** it joins junctions, so it cuts across bends.
+- **Route line:** follows the stored OSM road shape; it is still a static-speed route, not live traffic.
 - **Facility ETA:** starts at the crash site, also when the patient is already on the way.
 - **Hospital arrival:** there is no own step; the next fact after "patient on board" is the handover.
 - **Offline steps:** they count from the time of receipt, so limits show them as late. Reroute answers need a connection. Offline start needs one earlier visit, and HTTPS or `localhost`.

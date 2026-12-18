@@ -103,6 +103,24 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Real phone through a tunnel: NOT TESTED.
 - Gate: 139 tests passed; demo exit 0 in 190 s.
 
+## P8 Routing and efficiency: DONE
+- Graph rebuilt with `scripts/build_graph.py` (OSMnx 2.2.0, same bbox; the OSM download came from the local OSMnx cache, so it is the same network: 36,476 nodes, 91,036 edges). Each edge now stores its bend points; routes follow the road (example: crash at 20.36, 85.885 to NHAI-AMB-01, 167 shape points). File 1.14 MB to 2.13 MB. The build writes a temporary file and keeps the previous graph as `bbsr_ctc.json.gz.bak` (gitignored).
+- Search: SciPy sparse matrix + `scipy.sparse.csgraph.dijkstra` from the incident (one search for all units), strongly connected part from `connected_components`, snapping with a `cKDTree`. Haversine fallback unchanged. New dependency: `scipy==1.18.1` (and `pillow` listed explicitly, used since P7).
+- Off the event loop: every route search already runs outside it (sync FastAPI endpoints run in the thread pool; workers use `asyncio.to_thread`). No change needed.
+- Graph and KD-tree load at startup (as before). Indexes added for the worker and analytics queries (`CREATE INDEX IF NOT EXISTS`, so old databases get them too); the task query plan now uses `ix_tasks_status_due`. Escalation worker interval 5 s to 2 s (tick p50 about 1 to 2 ms on the demo database).
+- Benchmark `scripts/bench_routing.py` (same method as M3: 40 seeded random origins, 13 targets, path included), same machine, same graph network:
+
+| | Before (heapq Dijkstra, grid snap) | After (SciPy, KD-tree) |
+|---|---|---|
+| Graph load | 816 ms | 1,259 ms (slower: larger file, matrix and tree build) |
+| Uncached search p50 / p95 | 152.8 / 176.2 ms | 17.7 / 22.7 ms |
+| Cached search p50 / p95 | 12.6 / 14.9 ms | 4.4 / 9.1 ms |
+
+- Worker ticks on the demo database (4 incidents, 163 events), before / after indexes, p50: escalation 2.08 / 1.00 ms, notify 0.59 / 0.44 ms, alerts 0.81 / 0.42 ms, decision analytics 1.41 / 0.68 ms. The data is too small for indexes to matter; the difference is mostly noise and warm caches.
+- Demo run after the change: 89 route searches, p50 0.9 ms (cached), p95 22.7 ms, max 44.5 ms.
+- Ranking: the unit order by road ETA is identical for all 10 seeded scenario locations (before/after snapshots compared). ETA and distance to NHAI-AMB-01 from the P4 walkthrough case are unchanged (7 min 42 s, 6.8 km).
+- Gate: 139 tests passed (routing and scenario tests unchanged); demo exit 0 in 189 s.
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).
@@ -136,7 +154,7 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Simulated dispatch message after every assignment: delay, random loss, retry with backoff, FAILED after the last retry (`config/notifications.yaml`). Sent, delivered and acknowledged are stored and shown separately. A replaced or cancelled unit gets a simulated stand-down message.
 - Crew actions: acknowledge, reject (reason required), depart, arrive, transfer. Crews can act only for their own unit. A repeated or out-of-order action returns 409.
 - SLA timers: acknowledgement from assignment, departure from acknowledgement, arrival from departure (scaled beyond 10 km). Assigning a unit has its own timer (demo default 120 s).
-- Escalation worker (every 5 s): level 1 at the due time, next level every 60 s up to the maximum, event and simulated notification each time. It never completes the task. Manual escalation is also possible.
+- Escalation worker (every 5 s; 2 s since P8): level 1 at the due time, next level every 60 s up to the maximum, event and simulated notification each time. It never completes the task. Manual escalation is also possible.
 - TRACKING_STALE when the GPS of an en-route unit goes stale; back to EN_ROUTE when fixes return.
 - Units that rejected, or never acknowledged, an incident are excluded for that incident unless the operator overrides with a reason.
 - UI: responder page (mobile layout), escalation panel, checklist with countdowns, escalation list, dispatch message status.
@@ -203,9 +221,8 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - There is no warning when a case covering several patients is closed; the incident page shows how many patients a case covers.
 - The service worker stays registered for `localhost:5173` in the browser. It only serves stored copies when that address does not answer.
 - Map tiles need internet.
-- The route line joins mapped junctions (the graph file has no road geometry), so it cuts across bends. Distances and ETAs use true road lengths.
 - ETAs exclude the gap between a point and its nearest mapped road; the gap is shown and scored.
-- An escalation appears up to 5 s after the due time (worker interval).
+- An escalation appears up to 2 s after the due time (worker interval).
 - Facility ETAs start at the crash site, also when the patient is already on the way (labelled in the UI).
 - The justified-exception closure was tested through the API, not clicked through in the browser.
 - The "cannot continue" reject path was tested through the API, not clicked through in the browser.
