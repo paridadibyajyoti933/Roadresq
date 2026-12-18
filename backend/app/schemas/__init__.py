@@ -102,6 +102,10 @@ class GateIn(Strict):
     skip_reason: str | None = Field(None, max_length=40)
 
 
+class KillSwitchIn(Strict):
+    on: bool
+
+
 class FeedbackIn(Strict):
     useful: bool
 

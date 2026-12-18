@@ -50,3 +50,6 @@ Simplest option that obeys the hard rules (brief section 2), recorded as made.
 | 44 | The crew role stays `responder` in the API and database; the UI says "Crew". | A rename touches every test, scenario and seed file for no user-visible gain. |
 | 45 | Checks before choosing (location, injured count, callback) are enforced by the API for non-P1 only; P1 gets a one-tap skip with a reason code. | Cognitive forcing catches a wrong location before a unit moves, at the cost of a few seconds. A P1 case must never wait for it. |
 | 46 | Time to decision runs from "options unlocked" (checks or skip; else priority set) to the first assignment, from the event log. | Viewing the options is not an event; a GET must not write to the log. |
+| 47 | Team alerts use the Twilio WhatsApp sandbox only; SMS code exists but is off. | Indian SMS needs DLT registration (weeks). The sandbox needs each phone to opt in, which suits a team demo. |
+| 48 | Alerts are queued in the workflow transaction and sent by a worker; Twilio is called with httpx, not the Twilio SDK. | A slow or failing channel must never block a step; one REST call does not justify a dependency. |
+| 49 | Alert text is only "[DEMO]", the case number and a link. | R12: a forwarded message must reveal nothing about a patient. |

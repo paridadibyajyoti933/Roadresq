@@ -30,8 +30,8 @@ def test_role_boundary(client, role, method, path, allowed):
 
 def test_crew_cannot_reach_any_admin_endpoint(client):
     crew = auth(client, "responder1")
-    paths = [p for p in client.app.openapi()["paths"] if p.startswith("/api/admin")]
-    assert paths and all(client.get(p, headers=crew).status_code == 403 for p in paths)
+    ops = [(m, p) for p, d in client.app.openapi()["paths"].items() if p.startswith("/api/admin") for m in d]
+    assert ops and all(client.request(m, p, headers=crew, json={}).status_code == 403 for m, p in ops)
 
 
 def test_admin_users_hides_password_hash(client):

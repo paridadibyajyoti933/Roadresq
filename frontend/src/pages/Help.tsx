@@ -64,7 +64,9 @@ const MANUALS: { id: string; title: string; body: ReactNode }[] = [
       <ol>
         <li>Check that demo accounts are not used outside a demo: run with <span className="mono">DEMO_MODE=false</span> and a real <span className="mono">SECRET_KEY</span>.</li>
         <li>Review overrides and their reasons; a high override rate means the ranking does not fit how people work.</li>
-        <li>Alerts: keep the channel on <span className="mono">simulated</span> unless the team has joined the Twilio WhatsApp sandbox. Use the kill switch if anything looks wrong.</li>
+        <li>Alerts are team notifications for the demo, never dispatch. Each text is only "[DEMO]", the case number and a link, sent only to numbers in <span className="mono">ALERT_ALLOWLIST</span>. Use "Stop all alerts" (kill switch) if anything looks wrong.</li>
+        <li>WhatsApp sandbox, once per team phone: in the Twilio console open Messaging, Try it out, Send a WhatsApp message. From the phone, send the shown "join &lt;two words&gt;" text to the sandbox number. Add that phone in E.164 form (e.g. +9199…) to <span className="mono">ALERT_ALLOWLIST</span>, set <span className="mono">ALERT_CHANNEL=whatsapp</span> and the Twilio keys in <span className="mono">.env</span>, restart the API. A sandbox join expires after 72 hours without messages.</li>
+        <li>SMS stays off: Indian SMS needs DLT registration, which takes weeks.</li>
       </ol>
       <h3>Colours</h3>{COLOURS}
       <h3>When something is stale or late</h3>

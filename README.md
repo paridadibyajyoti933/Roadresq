@@ -54,6 +54,7 @@ To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator
 | Unit choice | Filters, road ETA, score, "why" and "why not", override with a reason | The units and their capabilities | Coverage-aware ranking |
 | Routing | Shortest path on an OpenStreetMap road graph, static road speeds | | Live traffic |
 | Dispatch | Separate sent, delivered, acknowledged states; timers, escalation, reassignment | Message delivery, loss and retry | Real push or SMS |
+| Team alerts | One alert service: simulated channel (default), Twilio WhatsApp sandbox (optional); allowlist, "[DEMO]" prefix, hourly cap, kill switch, fallback | Default channel writes to the admin alerts log only | Twilio SMS (code present, off: Indian SMS needs DLT registration, which takes weeks) |
 | Tracking | Fix age and freshness always shown, stale state, reroute suggestion | GPS positions | Real devices |
 | Crew app | Works offline, replays stored steps safely | | Arrival at the hospital as its own step |
 | Hospital | Referral, accept or reject, MIST card, team ready, handover | The hospital desks; capabilities are sample data | Live capacity |
@@ -122,8 +123,13 @@ Set in `.env`. All have a default.
 | `SOS_RATE_LIMIT_PER_MIN` | `5` | Public reports per minute and address |
 | `CORS_ORIGINS` | `http://localhost:5173` | Allowed web origins, comma-separated |
 | `START_WORKERS` | `true` | Background jobs: timers, messages, simulated GPS |
+| `ALERT_CHANNEL`, `ALERT_ALLOWLIST`, `ALERT_MAX_PER_HOUR`, `ALERT_LINK_BASE`, `ALERT_SMS_ENABLED`, `TWILIO_*` | `simulated`, empty, `20`, `http://localhost:5173`, `false`, empty | Team alerts; see "Team alerts" below and `.env.example` |
 
 Limits, weights, checklists and speeds are in `config/*.yaml`. They are reference defaults, not official policy.
+
+## Team alerts (optional Twilio)
+
+Alerts are team notifications for the demo, not emergency dispatch. With the default `ALERT_CHANNEL=simulated` nothing leaves the computer and no credentials are needed; the admin panel shows the log. To try WhatsApp, each team phone joins the Twilio sandbox (steps in the in-app Admin manual), then set `ALERT_CHANNEL=whatsapp`, `ALERT_ALLOWLIST` and the Twilio keys in `.env` (never commit it). Every text is only `[DEMO] RoadResQ case #<id>: <link>`. **SMS stays disabled:** sending SMS in India requires DLT registration, which takes weeks.
 
 ## Scenarios
 

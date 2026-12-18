@@ -79,6 +79,16 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 - Not checked: the facility page screenshot; a real tablet or phone; screen readers.
 - Gate: 121 tests passed; build OK; demo exit 0 in 186 s.
 
+## P6 Alert service: DONE (Twilio not tested live)
+- `services/alerts.py`: one service, channels `simulated` (default; writes to the alerts log in the admin panel), `whatsapp` (Twilio sandbox, optional) and `sms` (code present, refused unless `ALERT_SMS_ENABLED=true`; README and admin manual say Indian SMS needs DLT registration).
+- Triggers, from the event log in one place: new unverified case, crew assignment, escalation levels 1 to 3, hospital pre-arrival notice (MIST card sent), stale unit (TRACKING_STALE).
+- R12: text is exactly `[DEMO] RoadResQ case #<id>: <link>`; only numbers in `ALERT_ALLOWLIST` (checked again at send time); hourly cap `ALERT_MAX_PER_HOUR`; admin kill switch (written to the new audit log with who, old, new). Recipients are masked in the API.
+- Queued inside the workflow transaction and sent by a worker every 2 s, so a channel never blocks a request; queueing cannot raise. Status SENT, DELIVERED, FAILED, BLOCKED kept separately. A Twilio error marks the row FAILED and adds a simulated DELIVERED row (`fallback_of`). Twilio delivery is not confirmed (no status callback): it stays SENT.
+- `.env.example`: placeholder keys only. Admin manual: WhatsApp sandbox join steps for team phones.
+- Tests: `tests/test_alerts.py` (9, mocked Twilio): prefix, ID and link only (names and plate in the description are absent); assignment trigger; allowlist enforced; no allowlist means nothing sent; cap; kill switch (403 for operator, audit row); failure falls back and no token or number in logs or API; simulated default needs no credentials; SMS off by default.
+- Gate: 130 tests passed; demo with `ALERT_CHANNEL=simulated` and no credentials exit 0 in 190 s, 10 alerts DELIVERED (simulated), first text `[DEMO] RoadResQ case #1: http://localhost:5173/#/incidents/1`. `demo.log`: 0 matches for auth token or account SID patterns; `git log -p --all`: 0 matches besides the placeholders.
+- Not done: a real WhatsApp message (needs your Twilio account and the sandbox join).
+
 ## M1 Core engine: what works
 - Models: incidents, incident_events, resources, resource_assignments, facilities, facility_referrals, tasks, escalations, notifications, users, metrics.
 - Config loading from `config/*.yaml` (reference defaults, not official policy).
@@ -164,7 +174,7 @@ Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing
 
 ## Simulated
 - Units in scenarios move 60 times faster than their ETA (`--speed`). Recorded arrival and delivery times of demo incidents are therefore compressed: they are not evidence for any service level. The 60 s acknowledgement wait in scenario 2 is real time.
-- Notifications: nothing is sent to any person or device.
+- Notifications: nothing is sent to any person or device unless an admin configures the optional Twilio WhatsApp sandbox with allowlisted team phones.
 - GPS: a background worker gives seeded units a new fix about every 15–20 s (`ok`), 200 s late (`stale`) or never (`none`). Units move only when a scenario drives them.
 - All intake is synthetic; no real 112/ERSS, NHAI, 108, police or hospital connection.
 

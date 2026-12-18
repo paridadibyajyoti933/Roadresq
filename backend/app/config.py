@@ -42,6 +42,15 @@ class Settings:
         self.sos_rate_limit_per_min = int(os.environ.get("SOS_RATE_LIMIT_PER_MIN", "5"))
         self.cors_origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
         self.start_workers = os.environ.get("START_WORKERS", "true").lower() == "true"
+        self.alert_channel = os.environ.get("ALERT_CHANNEL", "simulated")  # simulated | whatsapp | sms
+        self.alert_allowlist = [n.strip() for n in os.environ.get("ALERT_ALLOWLIST", "").split(",") if n.strip()]
+        self.alert_max_per_hour = int(os.environ.get("ALERT_MAX_PER_HOUR", "20"))
+        self.alert_link_base = os.environ.get("ALERT_LINK_BASE", "http://localhost:5173")
+        self.alert_sms_enabled = os.environ.get("ALERT_SMS_ENABLED", "false").lower() == "true"
+        self.twilio_sid = os.environ.get("TWILIO_ACCOUNT_SID", "")
+        self.twilio_token = os.environ.get("TWILIO_AUTH_TOKEN", "")
+        self.twilio_whatsapp_from = os.environ.get("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
+        self.twilio_sms_from = os.environ.get("TWILIO_SMS_FROM", "")
         self.graph_path = Path(os.environ.get("GRAPH_PATH", DATA_DIR / "graph" / "bbsr_ctc.json.gz"))
 
 

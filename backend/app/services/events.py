@@ -9,6 +9,7 @@ from sqlalchemy import event as sa_event
 from sqlalchemy.orm import Session
 
 from app.models import Incident, IncidentEvent
+from app.services import alerts
 from app.services.bus import enqueue
 from app.services.clock import clock
 
@@ -37,6 +38,7 @@ def record(db: Session, inc: Incident, event_type: str, actor: Actor, *, field: 
     db.add(ev)
     inc.updated_at = ev.at
     enqueue(db, "incident.updated", {"id": inc.id})
+    alerts.on_event(db, inc, ev)
     return ev
 
 
