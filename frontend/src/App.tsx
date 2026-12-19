@@ -104,8 +104,10 @@ export function App() {
 
   const isPublic = route.startsWith("/sos") || route === "/login" || route.startsWith("/help");
   useEffect(() => {
-    if (!session && !isPublic) go("/login");
-  }, [session, isPublic]);
+    // Logged-out visitors to the start page see the static welcome page (frontend/public/welcome.html).
+    if (!session && route === "/") window.location.replace("/welcome.html");
+    else if (!session && !isPublic) go("/login");
+  }, [session, isPublic, route]);
 
   let page;
   const m = route.match(/^\/incidents\/(\d+)(\/facility)?$/);
@@ -152,7 +154,7 @@ export function App() {
                 <input ref={searchRef} type="search" placeholder={`${L("Search")}: case # or unit (press /)`} aria-label="Search case number or unit code" />
               </form>
             )}
-            {!session && <><a href="#/sos">Public SOS</a><a href="#/help">Help</a></>}
+            {!session && <><a href="/welcome.html">Home</a><a href="#/sos">Public SOS</a><a href="#/help">Help</a></>}
             <span className="spacer" />
             {session && <LiveBadge />}
             {role && OPS.includes(role) && <Bell lang={prefs.lang} />}

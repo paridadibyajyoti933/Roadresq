@@ -8,7 +8,7 @@ RoadResQ is a prototype built for the Road Safety Innovation Challenge and Hacka
 
 > **This is a simulated demo.** It is not connected to any real emergency service, ambulance, hospital or camera. **In a real emergency, dial 112.**
 
-Landing page: see `docs/index.html` (or the GitHub Pages link in the repo About box once enabled).
+When the demo runs, <http://localhost:5173> opens on a welcome page (`frontend/public/welcome.html`) with links to every screen.
 
 ---
 
@@ -68,7 +68,7 @@ It does three simple things:
    ```
    The first line allows the scripts in this window only. `setup` installs what the demo needs (only once; about 3 to 4 minutes). `demo` starts the demo and plays the example cases (about 5 minutes).
 4. **Open <http://localhost:5173>** in your browser.
-5. **Follow the on-screen guide.** The login page has a button for each demo user, grouped by role. The demo password is `demo1234`. These are demo passwords only.
+5. **Follow the on-screen guide.** Click **Open the demo** on the welcome page. The login page has a button for each demo user, grouped by role. The demo password is `demo1234`. These are demo passwords only.
 
 To stop the demo, press `Ctrl + C` in the PowerShell window. Next time, skip `setup` and run only the first and last lines.
 

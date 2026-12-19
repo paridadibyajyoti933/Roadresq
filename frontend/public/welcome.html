@@ -52,7 +52,7 @@ footer .k{color:var(--text);font-weight:600}
 <div class="wrap">
 <nav>
 <div class="brand">RoadResQ <span>2.0</span></div>
-<div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#start">Quick start</a><a href="https://github.com/paridadibyajyoti933/Roadresq">GitHub</a></div>
+<div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#screens">Screens</a><a href="/#/sos">Report a crash</a><a href="/#/help">Help</a><a href="/#/login">Staff log in</a></div>
 </nav>
 
 <section class="hero">
@@ -61,7 +61,7 @@ footer .k{color:var(--text);font-weight:600}
 <h1>After a crash is reported, make sure help is really on the way.</h1>
 <p class="mute">RoadResQ sits on top of the emergency numbers people already call. It tracks every case, nudges a human when something stalls, and keeps a record of who confirmed what.</p>
 <p><b>Humans decide. Software advises. Nothing counts as done until someone confirms it.</b></p>
-<div class="btns"><a class="btn p" href="#start">Try it in 3 steps</a><a class="btn s" href="https://github.com/paridadibyajyoti933/Roadresq">View the code</a></div>
+<div class="btns"><a class="btn p" href="/#/login">Open the demo</a><a class="btn s" href="/#/sos">Report a crash (demo SOS)</a></div>
 </div>
 <div class="r card">
 <p class="mute" style="font-size:16px;margin-bottom:8px">Example case, simulated data</p>
@@ -116,16 +116,17 @@ footer .k{color:var(--text);font-weight:600}
 </div>
 </section>
 
-<section id="start">
-<h2>Quick start</h2>
-<div class="grid">
-<div class="card"><div class="step">1. Download</div><p class="mute">On the GitHub page, use the green Code button, then Download ZIP, and unzip it.</p></div>
-<div class="card"><div class="step">2. Start the demo</div><p class="mute">Open Windows PowerShell in the project folder and run:</p><pre>Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\setup.ps1
-.\scripts\demo.ps1</pre></div>
-<div class="card"><div class="step">3. Open it</div><p class="mute">Open <code>http://localhost:5173</code> in your browser, pick a demo account on the login page and follow the on-screen guide.</p></div>
+<section id="screens">
+<h2>Open a screen</h2>
+<div class="grid sm">
+<div class="card"><div class="step">Operator</div><p class="mute">New cases, the map, suggested ambulances and hospitals, alerts.</p><p style="margin-top:12px"><a href="/#/login">Log in as Operator</a></p></div>
+<div class="card"><div class="step">Crew</div><p class="mute">Accept the job, update the trip, hand over the patient.</p><p style="margin-top:12px"><a href="/#/login">Log in as Crew</a></p></div>
+<div class="card"><div class="step">Hospital desk</div><p class="mute">Accept or decline an incoming patient and see the handover card.</p><p style="margin-top:12px"><a href="/#/login">Log in as Hospital desk</a></p></div>
+<div class="card"><div class="step">Admin</div><p class="mute">Units, hospitals, users, settings, the audit log and team alerts.</p><p style="margin-top:12px"><a href="/#/login">Log in as Admin</a></p></div>
+<div class="card"><div class="step">Citizen</div><p class="mute">Report a crash with the demo SOS form. No real service is contacted.</p><p style="margin-top:12px"><a href="/#/sos">Report a crash</a></p></div>
+<div class="card"><div class="step">Help</div><p class="mute">Short manuals for each role, and how people make every decision here.</p><p style="margin-top:12px"><a href="/#/help">Read the help</a> · <a href="/#/help/decide">How humans decide</a></p></div>
 </div>
-<p class="mute" style="margin-top:20px">Tested on Windows 11. Needs Python 3.11 or newer, Node.js 22.12 or newer, and an internet connection (first-run install and map tiles). Full steps are in the <a href="https://github.com/paridadibyajyoti933/Roadresq#readme">README</a>.</p>
+<p class="mute" style="margin-top:20px">On the login page, pick the demo account for the role you want. Demo password: <code>demo1234</code>.</p>
 </section>
 
 <footer>
