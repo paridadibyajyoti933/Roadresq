@@ -1,193 +1,138 @@
-# RoadResQ 2.0 (SIMULATED DEMO)
+# RoadResQ 2.0
 
-**Road-crash coordination prototype: every step after an SOS gets an owner, a time limit and an escalation, and a person makes every decision.**
+**After a crash is reported, make sure help is really on the way.**
 
-![Operator console during the demo](docs/screens/operator.jpg)
+> Humans decide. Software advises. Nothing counts as done until someone confirms it.
 
-> **No real service is contacted or dispatched.** All data is synthetic and every external system is a simulated adapter. In a real emergency dial **112**.
+RoadResQ is a prototype built for the Road Safety Innovation Challenge and Hackathon 2027 (PanIIT Odisha), Theme 3: Emergency Care that Saves Crash Victims.
 
-Built for the Road Safety Innovation Challenge 2027 (PanIIT Odisha), Theme 3 "Emergency Care that Saves Crash Victims".
+> **This is a simulated demo.** It is not connected to any real emergency service, ambulance, hospital or camera. **In a real emergency, dial 112.**
 
-## What RoadResQ is, and is not
+Landing page: see `docs/index.html` (or the GitHub Pages link in the repo About box once enabled).
 
-**It is** a coordination layer: after a crash is reported it tracks who responds, whether they acknowledge, how old their position is, which facility can receive the patient and whether the handover is complete. It keeps an append-only timeline of every step.
+---
 
-**It is not** a replacement for **112** (ERSS), **108** (ambulance) or **1033** (NHAI highway helpline). It is connected to none of them, does not triage with AI and does not dispatch anyone. Software advises; humans decide.
+## What is it, in plain words?
 
-## 60-second quickstart
+When someone reports a crash, many things can quietly go wrong: a message is sent but nobody reads it, an ambulance is chosen but never leaves, or a hospital is never asked. RoadResQ sits on top of existing emergency numbers (112, 1033, 108). It does not replace them.
 
-Needs Python 3.11+, Node.js 22.12+ and Git. Windows PowerShell, in the project folder:
+It does three simple things:
 
-```powershell
-Set-ExecutionPolicy -Scope Process Bypass   # this window only
-.\scripts\setup.ps1     # Python and npm packages, .env (needs internet, about 3 min the first time)
-.\scripts\demo.ps1      # fresh demo database, both servers, scripted scenarios
-```
+1. **Keeps a record** of every step of every case. The record cannot be edited later.
+2. **Alerts a person** when a step is taking too long. It never completes a step by itself.
+3. **Suggests, but never decides.** A human operator picks the ambulance and the hospital.
 
-Linux, macOS or Git Bash: `bash scripts/setup.sh` then `bash scripts/demo.sh`.
+## Who uses it?
 
-Open <http://localhost:5173>, click **Operator (demo)** and watch. Ctrl+C stops the servers.
-
-### All entry points
-
-Every script exists as `.ps1` and `.sh` in `scripts/`:
-
-| Script | Does |
+| Person | What they see |
 |---|---|
-| `setup` | Creates `.venv`, installs packages, copies `.env.example` to `.env` |
-| `seed` | **Deletes** the data in `roadresq.db` and loads the demo data |
-| `dev` | Starts the API (127.0.0.1:8000) and the web app (localhost:5173) |
-| `demo` | Fresh `demo.db`, both servers, scenarios 1, 2, 5 and 8 (about 5 min). Stop `dev` first. Options: scenario numbers, `--speed`, `--pause`, `--delay`, `--exit` |
-| `test` | Backend tests, then type check and build of the web app |
-| `experiment` | Batch simulation; writes to `simulator/results/` |
-| `build_graph` | Rebuilds the road graph from OpenStreetMap (not needed: the graph is in the repository) |
-| `fetch_clips` | Downloads the two open-licence demo camera clips (optional: without them the camera page shows a labelled placeholder) |
+| Operator | The control screen: new cases, a map, suggested ambulances and hospitals, alerts |
+| Crew | A simple phone page: accept the job, update the trip, hand over the patient |
+| Hospital desk | Accept or decline an incoming patient, and see the handover card |
+| Admin | Units, hospitals, users, settings, the audit log and team alerts |
+| Citizen | A simple report page (SOS) in the demo |
 
-To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator\scenario_runner\runner.py 3`.
+## Features
 
-## Built, simulated, planned
+- **Full case history.** Every action is logged, with who did it and when.
+- **Stall alerts.** If nobody responds in time, the operator is alerted to call, reassign or override.
+- **Suggested ambulances and hospitals.** Ranked using a saved road map of Bhubaneswar and Cuttack. The operator always chooses. Nothing is pre-selected.
+- **Works with a weak signal.** The crew page keeps working offline and sends its updates when the signal returns.
+- **Handover card.** A short patient summary that travels with the crew.
+- **Closure check.** A case closes only after the handover is confirmed.
+- **Duplicate flags.** Two reports of the same crash are flagged for a person to review, never merged automatically.
+- **Linked patients.** Several patients from one crash stay in one case.
+- **Camera page (simulated).** Recorded video clips stand in for cameras. A detection is only a lead, and a person must check it.
 
-| Area | Built | Simulated | Planned, not built |
-|---|---|---|---|
-| Intake | Public SOS form, operator entry, idempotency, duplicate flag with human review | Crash sensor, AIS-140 and 112 messages | Real feeds |
-| Accounts | Login with four roles, role landing pages, route guards on API and UI, one-time stream tickets, demo-mode guard | Demo accounts | Single sign-on |
-| Priority | Transparent rule as a suggestion; a person decides and gives a reason | | |
-| Unit choice | Filters, road ETA, score, "why" and "why not", override with a reason | The units and their capabilities | Coverage-aware ranking |
-| Routing | Shortest path on an OpenStreetMap road graph (SciPy, KD-tree snapping), routes follow road bends, 10-minute reach area per unit ("no traffic, approximate") | | Live traffic |
-| Dispatch | Separate sent, delivered, acknowledged states; timers, escalation, reassignment | Message delivery, loss and retry | Real push or SMS |
-| Team alerts | One alert service: simulated channel (default), Twilio WhatsApp sandbox (optional); allowlist, "[DEMO]" prefix, hourly cap, kill switch, fallback | Default channel writes to the admin alerts log only | Twilio SMS (code present, off: Indian SMS needs DLT registration, which takes weeks) |
-| Tracking | Fix age and freshness always shown, stale state, reroute suggestion; a crew phone can report its unit's GPS (needs HTTPS, see tunnel note) | GPS positions of other units | Dedicated vehicle trackers |
-| Crew app | Works offline, replays stored steps safely | | Arrival at the hospital as its own step |
-| Hospital | Referral, accept or reject, MIST card, team ready, handover | The hospital desks; capabilities are sample data | Live capacity |
-| Closure | Blocked until every required step is done, or an exception is justified | | |
-| Analytics | Time per stage, limits met, latency; batch experiment | The incidents | Field evaluation |
-| Admin | Read-only panel (units, facilities, users, config, audit log, latency, alerts) and audited edits of facilities, unit status and config within safe ranges; escalation cannot be switched off | | |
-| Push | | | Web Push (VAPID): planned, not built |
-| Map 3D | | | 3D map with building extrusion: planned, not built |
-| Offline tools | `scripts/refresh_facilities` (OSM hospitals for review, run by hand) | | Offline camera detector (`simulator/camera_detect`): planned |
-| Weather | Rain, wind, visibility and temperature near a case or camera from Open-Meteo (CC BY 4.0), advice only; STALE or unavailable when a fetch fails; recorded sample for offline demos (`WEATHER_MODE=recorded`) | | |
-| Camera feeds | Camera page, map layer, leads that a person opens or dismisses, admin detection log | Every camera: demo cameras playing recorded open-licence clips; detections are pre-computed synthetic labels | Real camera integration (needs written permission from the owning authority) |
-| Help | In-app manuals per role, "How humans decide here" | | Official citizen guidance text |
-| Citizen SOS v2 | One SOS button, 5 s cancel, offline queue with replay, status page (no live position), injured count, up to 3 photos (re-encoded, metadata removed) and a 30 s voice note; staff-only media access, typed transcript, retention and delete | Reports are synthetic | Audio re-encoding (no encoder in the project) |
+## What is real and what is simulated
 
-Current state of every feature and every measured number: [STATUS.md](STATUS.md).
-
-## Architecture
-
-```
- Browser (React)                     API process (FastAPI)                     Storage
- operator / crew / hospital /  REST  role checks -> services: state machine,   SQLite (WAL),
- admin pages, crew outbox  -------->  allocation, referral, closure, routing -> append-only events
- (IndexedDB)               <--------  event bus (after commit)                 OSM road graph file
-                            SSE        background jobs: timers, messages, GPS
-                                       SIMULATED adapters: sensor, AIS-140, 112, messages
- Scenario runner  --REST, as each role-->
-```
-
-Details and diagram: [docs/architecture.md](docs/architecture.md). Choices and reasons: [docs/decisions.md](docs/decisions.md).
-
-## Demo accounts
-
-Quick-login buttons appear only when `DEMO_MODE=true` (default). Password: `demo1234` unless you changed `DEMO_PASSWORD`.
-
-| Account | Role | Lands on |
-|---|---|---|
-| `operator1` | Operator: verifies, prioritises, assigns, refers, closes | Dashboard |
-| `responder1`, `resp-<unit>` e.g. `resp-nhai-amb-01` | Crew, any unit or one unit | My assignments |
-| `hospital1`, `hosp-<facility>` e.g. `hosp-f-capital` | Hospital desk, any facility or one | Incoming referrals |
-| `admin1` | Admin: everything | Admin panel |
-
-## Honest results
-
-From `scripts/experiment` (SimPy, 100 synthetic incidents, 4 seeds). **A simulation with assumed delays and failure rates, not field data.**
-
-| Over 4 seeds (simulation) | RoadResQ | Baselines |
-|---|---|---|
-| Incidents stuck without an owner, of 100 | 0 | 10 to 23 |
-| Acknowledged within 5 min | 93 to 98% | 77 to 87% |
-| Responding unit has the required capability | 97 to 99% | 82 to 87% |
-
-RoadResQ is **not faster**: the median acknowledgement is 5 to 10 s slower and the median arrival is about the same or slower. The first row follows from the design, because the baselines have no timeout. Method and limits: [docs/metrics_method.md](docs/metrics_method.md).
-
-Measured on one Windows 11 laptop (see [STATUS.md](STATUS.md)): API p50 11 ms, p95 64 ms in a demo run; POST to SSE event 10 to 46 ms; uncached route search p50 161 ms, p95 192 ms.
-
-## API overview
-
-Interactive documentation while the API runs: <http://127.0.0.1:8000/docs>. Summary: [docs/api.md](docs/api.md). Main groups: `/api/auth`, `/api/incidents`, `/api/public/sos`, `/api/resources`, `/api/assignments`, `/api/tasks`, `/api/referrals`, `/api/routes`, `/api/analytics`, `/api/admin`, `/api/stream` (server-sent events, opened with a one-time ticket).
-
-## Environment variables
-
-Set in `.env`. All have a default.
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `DATABASE_URL` | `roadresq.db` in the project folder | SQLite database |
-| `DEMO_MODE` | `true` | Shows demo quick-login buttons. `false` refuses to start while the default secret or passwords work |
-| `WEATHER_MODE` | `live` | `recorded` serves a labelled recorded weather sample (offline demo); weather is advice only |
-| `SECRET_KEY` | `change-me-demo-only` | Signs login tokens. Change it before anyone else can reach the server |
-| `DEMO_PASSWORD` | `demo1234` | Password of all demo accounts; used when seeding |
-| `TOKEN_TTL_S` | `43200` | Login lifetime in seconds |
-| `ROUTING_PROVIDER` | `auto` | `auto` (road graph, else straight line), `osm`, `haversine` |
-| `GRAPH_PATH` | `data/graph/bbsr_ctc.json.gz` | Road graph file |
-| `SOS_RATE_LIMIT_PER_MIN` | `5` | Public reports per minute and address |
-| `CORS_ORIGINS` | `http://localhost:5173` | Allowed web origins, comma-separated |
-| `START_WORKERS` | `true` | Background jobs: timers, messages, simulated GPS |
-| `MEDIA_DIR`, `MEDIA_RETENTION_DAYS`, `UPLOAD_RATE_LIMIT_PER_MIN` | `uploads/`, `7`, `10` | Citizen media storage (outside the web root), demo retention, upload rate per address. ERSS 2.0 values (1 year live, 3 years archive) are a documented reference only, not a compliance claim |
-| `ALERT_CHANNEL`, `ALERT_ALLOWLIST`, `ALERT_MAX_PER_HOUR`, `ALERT_LINK_BASE`, `ALERT_SMS_ENABLED`, `TWILIO_*` | `simulated`, empty, `20`, `http://localhost:5173`, `false`, empty | Team alerts; see "Team alerts" below and `.env.example` |
-
-Limits, weights, checklists and speeds are in `config/*.yaml`. They are reference defaults, not official policy.
-
-## Testing on a phone (HTTPS tunnel)
-
-Phone browsers allow location and the microphone only over HTTPS (or on `localhost`). To try the SOS page, voice notes or the crew page on a real phone, run `dev` and expose the web app through a tunnel, for example `cloudflared tunnel --url http://localhost:5173` or `ngrok http 5173`, then open the printed `https://` address on the phone. Add that address to `CORS_ORIGINS` if you call the API directly. Anyone with the link can reach the demo while the tunnel runs: use synthetic data only and stop it afterwards.
-
-## Team alerts (optional Twilio)
-
-Alerts are team notifications for the demo, not emergency dispatch. With the default `ALERT_CHANNEL=simulated` nothing leaves the computer and no credentials are needed; the admin panel shows the log. To try WhatsApp, each team phone joins the Twilio sandbox (steps in the in-app Admin manual), then set `ALERT_CHANNEL=whatsapp`, `ALERT_ALLOWLIST` and the Twilio keys in `.env` (never commit it). Every text is only `[DEMO] RoadResQ case #<id>: <link>`. **SMS stays disabled:** sending SMS in India requires DLT registration, which takes weeks.
-
-## Scenarios
-
-JSON files in `data/scenarios/`, played through the real HTTP API as each role. A run stops with an error if a step does not end as expected.
-
-| No. | Story |
+| Real | Simulated |
 |---|---|
-| 1 | Report to closure |
-| 2 | Crew does not acknowledge: escalation and reassignment |
-| 3 | Unit with stale GPS is penalised |
-| 4 | Crew rejects with a reason |
-| 5 | Hospital rejects, the second one accepts |
-| 6 | Two reports of one crash |
-| 7 | Two patients, two ambulances |
-| 8 | Case stays open because a task is not done |
-| 9 | Crew phone loses the connection, then replays |
-| 10 | Unit leaves its route, reroute suggestion |
+| The workflow, timers and alerts | GPS positions and ambulance movement |
+| The case history | Incoming reports from sensors and call centres |
+| The offline crew page | Cameras (recorded clips) |
+| Route search on a saved road map | Hospital data (sample data, never verified) |
+| | Messages and alerts (clearly marked `[DEMO]`) |
 
-Choose with `.\scripts\demo.ps1 7 9 10`. Options: `--speed`, `--pause`, `--delay`, `--exit`. The timed two-minute story is in [docs/demo_script.md](docs/demo_script.md).
+## Quick start (no coding needed)
 
-## Tests
+**You need:** a Windows 11 computer (the only system we tested), [Python 3.11 or newer](https://www.python.org/downloads/), [Node.js 22.12 or newer](https://nodejs.org/), and an internet connection (for the first-run install and for the map tiles).
 
-`.\scripts\test.ps1` runs the backend tests, including every scenario with a frozen clock and every role boundary, and builds the web app. There are no automated browser tests.
+1. **Download.** On this page, click the green **Code** button, choose **Download ZIP**, and unzip it.
+2. **Open PowerShell in the folder.** In File Explorer, open the unzipped folder, click the address bar, type `powershell` and press Enter.
+3. **Start the demo.** Type these lines and press Enter after each:
+   ```
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\scripts\setup.ps1
+   .\scripts\demo.ps1
+   ```
+   The first line allows the scripts in this window only. `setup` installs what the demo needs (only once; about 3 to 4 minutes). `demo` starts the demo and plays the example cases (about 5 minutes).
+4. **Open <http://localhost:5173>** in your browser.
+5. **Follow the on-screen guide.** The login page has a button for each demo user, grouped by role. The demo password is `demo1234`. These are demo passwords only.
 
-## Limitations
+To stop the demo, press `Ctrl + C` in the PowerShell window. Next time, skip `setup` and run only the first and last lines.
 
-- Not production-ready: no HTTPS, no limit on login attempts, token in browser storage, in-memory rate limiter and ticket store (run one API process only).
-- No live traffic; ETAs use static road speeds and say so. Map tiles need internet and come from openstreetmap.org.
-- Use synthetic data only. Do not enter details of real people.
+### Optional: real camera clips
 
-Full list and what a real integration would need: [docs/limitations.md](docs/limitations.md).
+The camera page shows a placeholder video by default. To fetch the open-licence demo clips, run:
 
-## Fonts and credits
-Chakra Petch and Inter, SIL Open Font License 1.1, self-hosted (licences in `frontend/public/licenses/`). Camera clips: see `data/cameras/LICENSES.md`. Map data © OpenStreetMap contributors (ODbL). Weather data: Open-Meteo.com, CC BY 4.0.
+```
+.\scripts\fetch_clips.ps1
+```
 
-## References
+Check `data/cameras/LICENSES.md` for each clip's licence and credit.
 
-- **Roads and map:** © OpenStreetMap contributors, [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). `data/graph/bbsr_ctc.json.gz` is a database derived from OpenStreetMap and stays under the ODbL. Map tiles come from openstreetmap.org.
-- **Hospitals:** names from public listings, positions approximate and unverified. Capabilities and scheme flags are **invented**. They say nothing about the real hospitals.
-- **Ambulances, crews, incidents:** invented.
-- **Time limits:** NHAI service levels as reported in August 2026, not verified; the others are demo defaults. The source is shown next to each limit.
+## Try this 2-minute walk-through
 
-More: [data/DATA_NOTES.md](data/DATA_NOTES.md).
+1. Log in as **Operator**.
+2. Open the **Cams** page and open the case from a camera lead (or start a new case). Verify the case and set its priority.
+3. Choose an ambulance from the ranked list.
+4. Log in as **Crew** (another browser window) and acknowledge the job under **My assignments**.
+5. Back as Operator, choose a hospital. Log in as **Hospital desk** and accept it under **Incoming referrals**.
+6. Complete the handover and close the case. Look at the history.
 
-## Attribution and licence
+## What we measured
 
-Map data © OpenStreetMap contributors (ODbL 1.0); the derived graph file stays under the ODbL. Code: written for the challenge by the RoadResQ team; no licence has been chosen yet, so all rights are reserved until one is added. Libraries keep their own licences (FastAPI, SQLAlchemy, React, MapLibre GL, SimPy, Matplotlib).
+- All nine build milestones are done (see `STATUS.md`).
+- A new case is accepted in about 15 ms.
+- A route search takes about 18 ms (median, 13 targets, 36,000-node map).
+- The full demo runs in about 5 minutes (271 to 304 s in our runs), after a one-time setup of 3 to 4 minutes.
+- In a simulation of 100 incidents (4 random seeds), RoadResQ left **0** incidents without an owner. The baseline methods left **10 to 23**.
+
+**Not faster:** in the same simulation, arrival times were about the same or slower. We do **not** claim faster ambulances or lives saved. We claim fewer silent failures and a record of who confirmed what. A real pilot is the next step.
+
+## Limits you should know
+
+- Tested on Windows 11 only.
+- No live traffic. Road speeds are fixed values.
+- Ambulances move about 60 times faster than their estimated time in the demo.
+- Hospital data is sample data, never verified.
+- Map tiles need an internet connection.
+- A real deployment needs a proper database, background workers and a person reviewing the alerts.
+- Weather is advice only and never changes any ranking or timer.
+
+## How it is built
+
+Python 3.11, FastAPI, SQLite, React with MapLibre, an OpenStreetMap road map built with OSMnx and searched with SciPy, SimPy and pytest for simulation and tests. More detail is in `STATUS.md` and `docs/`. The developer guide (all scripts, demo accounts, settings, scenarios and API) is in `docs/technical.md`.
+
+## Run the tests
+
+In PowerShell, in the project folder (after `setup`):
+
+```
+.\scripts\test.ps1
+```
+
+## Team
+
+- Sachidananda Mallick (team leader)
+- Asit Kumar Pradhan
+- Dibyajyoti Parida
+- Sandeep Kumar Sahu
+
+## Credits and licences
+
+- Road data and map tiles: OpenStreetMap contributors (ODbL).
+- Camera clips: see `data/cameras/LICENSES.md`. Fonts (Chakra Petch, Inter, SIL OFL 1.1): see `frontend/public/licenses/`. Weather data: Open-Meteo.com (CC BY 4.0).
+- Built with AI coding assistance (Claude Code); design decisions and testing by the team.
+- Road accident figures: MoRTH, *Road Accidents in India 2023*.

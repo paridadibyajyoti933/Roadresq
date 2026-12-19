@@ -17,7 +17,7 @@ export function PhoneGps({ resourceId, code }: { resourceId: number; code: strin
   useEffect(() => {
     if (!on) return;
     if (!window.isSecureContext || !navigator.geolocation) {
-      setErr("Location needs HTTPS and a browser with GPS. See the tunnel note in the README.");
+      setErr("Location needs HTTPS and a browser with GPS. See the tunnel note in docs/technical.md.");
       setOn(false);
       return;
     }

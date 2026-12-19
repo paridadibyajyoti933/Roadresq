@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadResQ 2.0</title>
+<meta name="description" content="RoadResQ 2.0: a simulated coordination and proof layer on top of 112, 1033 and 108. Humans decide, software advises.">
+<style>
+:root{--bg:#0E1012;--surf:#171A1D;--line:#2A2F34;--text:#F2F3F0;--mute:#B4B8BE;--acc:#5FD6AC;--warn:#FF8A7A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}a:hover{color:#9BEBD0}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.15}
+p{margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+section{padding:56px 0}
+.banner{background:#3A1A16;color:#FFD9D3;padding:10px 16px;text-align:center;font-size:16px}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:24px}
+.brand{font-size:26px;font-weight:700}.brand span{color:var(--acc)}
+nav .links{display:flex;flex-wrap:wrap;gap:24px;font-size:17px}
+.hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.hero .l{flex:1 1 520px;display:flex;flex-direction:column;gap:24px}
+.hero .r{flex:1 1 360px}
+.eyebrow{color:var(--acc);font-size:16px;font-weight:600}
+h1{font-size:clamp(34px,5vw,60px)}
+h2{font-size:clamp(28px,3.5vw,40px);margin-bottom:28px}
+h3{font-size:22px;margin-bottom:6px}
+.mute{color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:16px}
+.btn{display:inline-block;min-height:44px;padding:12px 26px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid var(--acc)}
+.btn.p{background:var(--acc);color:#0E1012}.btn.s{color:var(--acc)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:24px}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+.row:last-child{border-bottom:0}
+.grid{display:flex;flex-wrap:wrap;gap:20px}
+.grid>*{flex:1 1 300px}
+.grid.sm>*{flex:1 1 240px}
+.stat{font-size:44px;font-weight:700;color:var(--acc)}
+.step{color:var(--acc);font-weight:600;margin-bottom:6px}
+.feat{border-top:2px solid var(--acc);padding-top:14px}
+.warnbox{border-left:3px solid var(--warn);padding-left:20px}
+.warnbox b{color:var(--warn)}
+code,pre{font-family:ui-monospace,Consolas,monospace}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0 0;overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mute);font-size:16px;display:flex;flex-direction:column;gap:10px}
+footer .k{color:var(--text);font-weight:600}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="banner">Simulated demo. Not connected to any real emergency service. In a real emergency, dial 112.</div>
+<div class="wrap">
+<nav>
+<div class="brand">RoadResQ <span>2.0</span></div>
+<div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#start">Quick start</a><a href="https://github.com/paridadibyajyoti933/Roadresq">GitHub</a></div>
+</nav>
+
+<section class="hero">
+<div class="l">
+<div class="eyebrow">Road Safety Innovation Challenge 2027 · Theme 3</div>
+<h1>After a crash is reported, make sure help is really on the way.</h1>
+<p class="mute">RoadResQ sits on top of the emergency numbers people already call. It tracks every case, nudges a human when something stalls, and keeps a record of who confirmed what.</p>
+<p><b>Humans decide. Software advises. Nothing counts as done until someone confirms it.</b></p>
+<div class="btns"><a class="btn p" href="#start">Try it in 3 steps</a><a class="btn s" href="https://github.com/paridadibyajyoti933/Roadresq">View the code</a></div>
+</div>
+<div class="r card">
+<p class="mute" style="font-size:16px;margin-bottom:8px">Example case, simulated data</p>
+<div class="row"><span>Crash reported</span><span class="mute">00:00</span></div>
+<div class="row"><span>Operator chose Unit 7</span><span style="color:var(--acc)">human decision</span></div>
+<div class="row"><span>Crew has not acknowledged</span><span style="color:var(--warn)">timer passed</span></div>
+<div class="row"><span>Operator is alerted to call or reassign</span><span class="mute">no auto-action</span></div>
+</div>
+</section>
+
+<section>
+<h2>A message sent is not a rescue done.</h2>
+<div class="grid sm">
+<div class="card"><div class="stat">4,80,583</div><p class="mute">road accidents in India in 2023</p></div>
+<div class="card"><div class="stat">1,72,890</div><p class="mute">deaths on the road in 2023</p></div>
+<div class="card"><div class="stat">31.2%</div><p class="mute">of accidents on National Highways, 2.1% of road length</p></div>
+</div>
+<p class="mute" style="font-size:16px;margin-top:16px">Source: MoRTH, Road Accidents in India 2023.</p>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<div class="grid">
+<div class="card"><div class="step">Step 1</div><h3>A crash is reported</h3><p class="mute">By a sensor, a call centre, a camera lead or a person. Duplicates are flagged, never merged.</p></div>
+<div class="card"><div class="step">Step 2</div><h3>An operator checks it</h3><p class="mute">A person confirms the report is real before anything is sent.</p></div>
+<div class="card"><div class="step">Step 3</div><h3>The software suggests a unit</h3><p class="mute">It ranks nearby ambulances. The operator picks one. Nothing is pre-selected.</p></div>
+<div class="card"><div class="step">Step 4</div><h3>The crew confirms</h3><p class="mute">The crew taps to acknowledge, even with a weak signal. Their taps are saved and replayed later.</p></div>
+<div class="card"><div class="step">Step 5</div><h3>A hospital is chosen</h3><p class="mute">Suggested by suitability. The hospital desk accepts or declines. A decline sends it back.</p></div>
+<div class="card"><div class="step">Step 6</div><h3>Handover is checked</h3><p class="mute">A short patient summary goes with the crew. The case closes only after a closure check.</p></div>
+</div>
+<p class="mute" style="margin-top:20px">If any timer passes, the operator is alerted. Timers never complete a task on their own.</p>
+</section>
+
+<section id="features">
+<h2>What you get</h2>
+<div class="grid sm">
+<div class="feat"><h3>Full case history</h3><p class="mute">Every step is logged and cannot be edited afterwards.</p></div>
+<div class="feat"><h3>Stall alerts</h3><p class="mute">If nobody responds in time, a person is told.</p></div>
+<div class="feat"><h3>Better suggestions</h3><p class="mute">Units and hospitals ranked on a saved road map. The operator always decides.</p></div>
+<div class="feat"><h3>Works with weak signal</h3><p class="mute">The crew app keeps working offline and syncs later.</p></div>
+<div class="feat"><h3>Handover card</h3><p class="mute">A short patient summary the hospital sees before arrival.</p></div>
+<div class="feat"><h3>Linked patients</h3><p class="mute">Several patients from one crash stay in one case.</p></div>
+<div class="feat"><h3>Camera feed page</h3><p class="mute">Recorded clips stand in for cameras. A detection is only a lead for a person to check.</p></div>
+<div class="feat"><h3>Separate screens</h3><p class="mute">Operator, crew, hospital desk and admin each see only what they need.</p></div>
+</div>
+</section>
+
+<section>
+<div class="card grid" style="gap:32px;padding:36px">
+<div><h2 style="font-size:30px;margin-bottom:12px">What we measured, and what we did not</h2><p class="mute">In a simulation of 100 incidents, run with 4 different random seeds, RoadResQ left 0 incidents without an owner. The baseline methods left 10 to 23.</p></div>
+<div class="warnbox"><b>Not faster</b><p class="mute">In the same simulation, arrival times were about the same or slower. We do not claim faster ambulances or lives saved. We claim fewer silent failures. A real pilot is the next step.</p></div>
+</div>
+</section>
+
+<section id="start">
+<h2>Quick start</h2>
+<div class="grid">
+<div class="card"><div class="step">1. Download</div><p class="mute">On the GitHub page, use the green Code button, then Download ZIP, and unzip it.</p></div>
+<div class="card"><div class="step">2. Start the demo</div><p class="mute">Open Windows PowerShell in the project folder and run:</p><pre>Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\setup.ps1
+.\scripts\demo.ps1</pre></div>
+<div class="card"><div class="step">3. Open it</div><p class="mute">Open <code>http://localhost:5173</code> in your browser, pick a demo account on the login page and follow the on-screen guide.</p></div>
+</div>
+<p class="mute" style="margin-top:20px">Tested on Windows 11. Needs Python 3.11 or newer, Node.js 22.12 or newer, and an internet connection (first-run install and map tiles). Full steps are in the <a href="https://github.com/paridadibyajyoti933/Roadresq#readme">README</a>.</p>
+</section>
+
+<footer>
+<p>Team: Sachidananda Mallick (leader), Asit Kumar Pradhan, Dibyajyoti Parida, Sandeep Kumar Sahu.</p>
+<p>Prototype for the Road Safety Innovation Challenge and Hackathon 2027. All people, vehicles and cameras shown are simulated.</p>
+<p class="k">In a real emergency, dial 112.</p>
+</footer>
+</div>
+</body>
+</html>

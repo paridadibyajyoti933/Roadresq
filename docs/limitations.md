@@ -29,7 +29,7 @@
 ## Technical limits
 - One API process: live events, rate limit and jobs live in its memory.
 - SQLite. PostgreSQL is untested.
-- Security is at demo level, see the README.
+- Security is at demo level, see [technical.md](technical.md).
 
 ## What a real integration would need
 None of this exists yet.
