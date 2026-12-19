@@ -163,8 +163,12 @@ Gate: 145 tests passed; demo exit 0 in 191 s.
 - `scripts/refresh_facilities.py` written: one Overpass query for `amenity=hospital` in the road-graph area, descriptive User-Agent, writes `data/facilities_osm.json` with `last_verified: never` and no capabilities, never replaces the seed, never runs at runtime. NOT run successfully: overpass-api.de answered HTTP 502 twice on 2026-12-19; not retried further.
 - `simulator/camera_detect`: PLANNED, not built. It needs a detector stack (PyTorch and a model) and crash clips with confirmed licences that were never used in training; neither is available, so no accuracy figure exists. The detections stay pre-computed synthetic labels.
 
-## P11b 3D map: PLANNED, not built
-- Cut first under the brief's cut order to protect the must and should items before the 20 Dec deadline. No vector tile source was chosen; the map stays 2D raster OSM.
+## P11b 3D map: DONE (needs internet)
+- 3D button on the full map (`MapView.tsx`, not on small maps): tilts to 55°, zooms to at least 15, adds OpenFreeMap building extrusion under the route and markers; off removes the layer and source and returns to flat. Off by default, so the 2D map makes no extra requests. Legend line and attribution (OpenFreeMap, OpenMapTiles, OSM) shown while on.
+- Checked in Chrome on 2026-12-19 as operator on `#/map`: on shows tilted buildings, off returns flat and the attribution goes. No automated test (no browser tests in the project). Build passes.
+
+## Licence: MIT (2026-12-19)
+- `LICENSE` added (MIT, the four team members). README and `docs/technical.md` updated.
 
 ## Demo camera moment
 - `scripts/demo.py` ends with a camera moment (about 20 s at the default pause): waits for the first lead, shows it, the operator "watches" the clip and opens the case (stays UNVERIFIED, no priority), an admin takes DEMO-CAM-05 offline and the feed shows as stale. Run with `--pause 1`: exit 0 in 277 s.

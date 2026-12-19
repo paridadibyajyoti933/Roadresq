@@ -30,7 +30,7 @@ It does three simple things:
 | Crew | A simple phone page: accept the job, update the trip, hand over the patient |
 | Hospital desk | Accept or decline an incoming patient, and see the handover card |
 | Admin | Units, hospitals, users, settings, the audit log and team alerts |
-| Citizen | A simple report page (SOS) in the demo |
+| Citizen | A simple report page (SOS) in the demo, with up to 3 photos and a short voice note |
 
 ## Features
 
@@ -39,10 +39,13 @@ It does three simple things:
 - **Suggested ambulances and hospitals.** Ranked using a saved road map of Bhubaneswar and Cuttack. The operator always chooses. Nothing is pre-selected.
 - **Works with a weak signal.** The crew page keeps working offline and sends its updates when the signal returns.
 - **Handover card.** A short patient summary that travels with the crew.
-- **Closure check.** A case closes only after the handover is confirmed.
+- **Closure check.** A case closes only when the hospital has confirmed the handover and every required step is done, or a person records a reason for the exception.
 - **Duplicate flags.** Two reports of the same crash are flagged for a person to review, never merged automatically.
 - **Linked patients.** Several patients from one crash stay in one case.
 - **Camera page (simulated).** Recorded video clips stand in for cameras. A detection is only a lead, and a person must check it.
+- **Analytics page.** Time spent in each step and how many time limits were met.
+- **3D map.** A 3D button on the full map tilts it and shows buildings (OpenStreetMap data from OpenFreeMap). Off by default.
+- **Help in the app.** A short manual for each role. Labels in English, Odia or Hindi, and a dark mode.
 
 ## What is real and what is simulated
 
@@ -107,13 +110,13 @@ Check `data/cameras/LICENSES.md` for each clip's licence and credit.
 - No live traffic. Road speeds are fixed values.
 - Ambulances move about 60 times faster than their estimated time in the demo.
 - Hospital data is sample data, never verified.
-- Map tiles need an internet connection.
+- Map tiles and 3D buildings need an internet connection. Building heights are estimated where OpenStreetMap has none.
 - A real deployment needs a proper database, background workers and a person reviewing the alerts.
 - Weather is advice only and never changes any ranking or timer.
 
 ## How it is built
 
-Python 3.11, FastAPI, SQLite, React with MapLibre, an OpenStreetMap road map built with OSMnx and searched with SciPy, SimPy and pytest for simulation and tests. More detail is in `STATUS.md` and `docs/`. The developer guide (all scripts, demo accounts, settings, scenarios and API) is in `docs/technical.md`.
+Python 3.11 or newer (tested on 3.12), FastAPI, SQLite, React with MapLibre, an OpenStreetMap road map built with OSMnx and searched with SciPy, SimPy and pytest for simulation and tests. More detail is in `STATUS.md` and `docs/`. The developer guide (all scripts, demo accounts, settings, scenarios and API) is in `docs/technical.md`.
 
 ## Run the tests
 
@@ -135,4 +138,9 @@ In PowerShell, in the project folder (after `setup`):
 - Road data and map tiles: OpenStreetMap contributors (ODbL).
 - Camera clips: see `data/cameras/LICENSES.md`. Fonts (Chakra Petch, Inter, SIL OFL 1.1): see `frontend/public/licenses/`. Weather data: Open-Meteo.com (CC BY 4.0).
 - Built with AI coding assistance (Claude Code); design decisions and testing by the team.
+- 3D buildings: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap.
 - Road accident figures: MoRTH, *Road Accidents in India 2023*.
+
+## Licence
+
+The code is under the MIT licence: see `LICENSE`. The road map file (`data/graph/bbsr_ctc.json.gz`) is derived from OpenStreetMap and stays under the ODbL. Camera clips, fonts and libraries keep their own licences.

@@ -23,7 +23,7 @@
 - **Web Push:** planned, not built.
 - **Camera feeds:** every camera is simulated and plays a recorded open-licence clip of Chicago traffic (480p). Detections are pre-computed synthetic labels: there is no detector and no real-world detection accuracy. A lead is only a lead; a person decides. Real camera integration needs written permission from the owning authority.
 - **Weather:** advice only, from Open-Meteo (free, non-commercial terms). It never changes ranking, ETAs or timers. Offline it shows unavailable, stale or a labelled recorded sample.
-- **3D map:** not built; it would need internet and a third-party vector tile source.
+- **3D map:** needs internet and depends on OpenFreeMap's free vector tiles; building heights are estimated where OpenStreetMap has none. Off by default.
 - **Facility list from OSM:** the refresh script exists but has not produced a file yet (Overpass was unavailable when tried).
 
 ## Technical limits

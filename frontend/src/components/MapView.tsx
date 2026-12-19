@@ -33,6 +33,8 @@ const CENTER: [number, number] = [85.84, 20.36]; // between Bhubaneswar and Cutt
 const ROUTE = "#c2185b";
 export const TAG_COLOR = { designated: "#00704a", limited: "#b35900", unknown: "#6b7280" } as const;
 const CLUSTER_ABOVE = 5;
+// 3D buildings: OpenFreeMap vector tiles (OpenStreetMap data, no key). Requested only while 3D is on.
+const BUILDINGS = "https://tiles.openfreemap.org/planet";
 
 const toGeo = (pts: MapPoint[], extra: (p: MapPoint) => object = () => ({})) => ({
   type: "FeatureCollection" as const,
@@ -96,6 +98,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
   const staleMarkers = useRef<maplibregl.Marker[]>([]);
   const [layers, setLayers] = useState<Layers>({ units: true, hospitals: true, routes: true, cameras: true });
   const [following, setFollowing] = useState(false);
+  const [three, setThree] = useState(false);
   const latest = useRef({ points, resources, hospitals, route, reach, cameras, selected, onPick, layers });
   latest.current = { points, resources, hospitals, route, reach, cameras, selected, onPick, layers };
 
@@ -206,6 +209,23 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
     if (following && follow && map.current) map.current.easeTo({ center: [follow.lon, follow.lat], duration: 500 });
   }, [following, follow?.lat, follow?.lon]);
 
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready.current) return;
+    if (three) {
+      if (!m.getSource("bld")) m.addSource("bld", { type: "vector", url: BUILDINGS });
+      // Under the reach line, so routes and markers stay on top.
+      if (!m.getLayer("bld")) m.addLayer({ id: "bld", type: "fill-extrusion", source: "bld", "source-layer": "building", minzoom: 13,
+        paint: { "fill-extrusion-color": "#b8bcc2", "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
+          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": 0.75 } }, "reach");
+      m.easeTo({ pitch: 55, bearing: -20, zoom: Math.max(m.getZoom(), 15), duration: 800 });
+    } else {
+      if (m.getLayer("bld")) m.removeLayer("bld");
+      if (m.getSource("bld")) m.removeSource("bld");
+      m.easeTo({ pitch: 0, bearing: 0, duration: 500 });
+    }
+  }, [three]);
+
   const toggle = (k: keyof Layers) => setLayers((l) => ({ ...l, [k]: !l[k] }));
   return (
     <div className={`map-wrap${small ? " small" : ""}`}>
@@ -216,6 +236,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
         {!small && (["units", "hospitals", "routes", ...(cameras.length ? ["cameras" as const] : [])] as const).map((k) => (
           <label key={k} className="pick small"><input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} /> {k}</label>
         ))}
+        {!small && <button type="button" className={three ? "" : "secondary"} aria-pressed={three} onClick={() => setThree((t) => !t)} title="Tilt the map and show buildings (needs internet)">3D</button>}
       </div>
       <details className="map-legend small">
         <summary>Legend</summary>
@@ -225,6 +246,7 @@ export function MapView({ points, resources = NONE, hospitals = NONE, route = nu
         <div>Hospitals (sample data): {(Object.keys(TAG_COLOR) as (keyof typeof TAG_COLOR)[]).map((k) => <span key={k} style={{ color: TAG_COLOR[k], fontWeight: 700 }}> ✚ {k}</span>)}</div>
         <div><span style={{ color: ROUTE, fontWeight: 700 }}>━</span> route, static road speeds, no traffic</div>
         {cameras.length > 0 && <div><span className="dot" style={{ background: "#0072b2" }} /> demo camera (simulated, recorded clip), ▲ view direction; grey: offline</div>}
+        {three && <div>3D: grey blocks are buildings from OpenFreeMap (OpenStreetMap data); heights are estimated where unknown. Right-drag to rotate.</div>}
         <div><span style={{ color: "#009e73", fontWeight: 700 }}>━</span> 10-minute reach of the selected unit: no traffic, approximate</div>
       </details>
     </div>
