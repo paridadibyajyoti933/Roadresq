@@ -35,7 +35,6 @@ COLORS = {BASELINE: "#257de0", ROAD: "#f47230", ROADRESQ: "#00b894"}
 # Assumptions, identical for every policy.
 MEAN_GAP_S = 720  # between incidents (Poisson)
 PRIORITY = {"P1": 0.3, "P2": 0.5, "P3": 0.2}
-P_SILENT = 0.15  # a crew never answers one dispatch
 ACK_S, TURNOUT_S = (25, 0.6), (50, 0.5)  # lognormal: median, sigma
 GPS = {"FRESH": 0.85, "STALE": 0.10, "UNAVAILABLE": 0.05}  # for units whose seeded feed is "ok"
 P_INCOMPLETE = 0.15  # a required step is still open after the handover
@@ -66,6 +65,7 @@ class World:
     rows: list[dict[str, Any]] = field(default_factory=list)
     route_ms: list[float] = field(default_factory=list)
     match_ms: list[float] = field(default_factory=list)
+    silent_rate: float = 0.15  # config/simulation.yaml
 
     def rng(self, *key: Any) -> random.Random:
         """Own stream per question, so every policy meets the same crew, the same luck and the same road."""
@@ -112,9 +112,11 @@ def handle(w: World, inc: dict):
     yield env.timeout(inc["at"])
     t0 = env.now
     row = {"policy": w.policy, "incident": me, "priority": inc["priority"], "attempts": 0, "stale_flags": 0,
-           **dict.fromkeys(("unit", "dispatch_s", "ack_s", "depart_s", "arrive_s", "arrival_limit_s", "deliver_s"))}
+           **dict.fromkeys(("unit", "dispatch_s", "ack_s", "depart_s", "arrive_s", "arrival_limit_s", "deliver_s")),
+           "operator_s": 0.0, "no_unit_wait_s": 0.0, "reassign_wait_s": 0.0, "crew_ack_s": None}  # parts of ack_s
     w.rows.append(row)
-    yield env.timeout(w.rng("operator", me).uniform(*OPERATOR_S))
+    row["operator_s"] = w.rng("operator", me).uniform(*OPERATOR_S)
+    yield env.timeout(row["operator_s"])
     tried: set[str] = set()
     waiting_since = env.now
     while True:
@@ -124,6 +126,7 @@ def handle(w: World, inc: dict):
         w.match_ms.append((time.perf_counter() - clock0) * 1000)
         if not unit:
             yield env.timeout(15)
+            row["no_unit_wait_s"] += 15
             continue
         row["stale_flags"] += flagged
         unit.busy = True
@@ -131,9 +134,10 @@ def handle(w: World, inc: dict):
             row["dispatch_s"] = env.now - t0
         luck = w.rng("ack", me, unit.code, row["attempts"])
         row["attempts"] += 1
-        silent, ack = luck.random() < P_SILENT, luck.lognormvariate(math.log(ACK_S[0]), ACK_S[1])
+        silent, ack = luck.random() < w.silent_rate, luck.lognormvariate(math.log(ACK_S[0]), ACK_S[1])
         if w.policy == ROADRESQ and (silent or ack > sla_seconds("alert_accepted") + REASSIGN_S):
             yield env.timeout(sla_seconds("alert_accepted") + REASSIGN_S)
+            row["reassign_wait_s"] += sla_seconds("alert_accepted") + REASSIGN_S
             unit.busy = False
             tried.add(unit.code)
             waiting_since = env.now
@@ -145,7 +149,7 @@ def handle(w: World, inc: dict):
         break
     yield env.timeout(ack)
     caps = set(policy("scoring")["required_capability_by_priority"][inc["priority"]])
-    row |= {"unit": unit.code, "ack_s": env.now - t0, "capable": not caps - unit.caps, "fresh_gps": gps == "FRESH"}
+    row |= {"unit": unit.code, "ack_s": env.now - t0, "crew_ack_s": ack, "capable": not caps - unit.caps, "fresh_gps": gps == "FRESH"}
     yield env.timeout(w.rng("turnout", me).lognormvariate(math.log(TURNOUT_S[0]), TURNOUT_S[1]))
     row["depart_s"] = env.now - t0
     leg = w.legs(inc["pos"], [unit.pos], "to_origin")[0]  # from where the unit really is
@@ -171,7 +175,8 @@ def incidents(seed: int, n: int) -> list[dict]:
     return out
 
 
-def run_all(seed: int, n: int) -> tuple[list[dict], dict[str, list[float]]]:
+def run_all(seed: int, n: int, silent_rate: float | None = None) -> tuple[list[dict], dict[str, list[float]]]:
+    silent_rate = policy("simulation")["silent_rate"] if silent_rate is None else silent_rate
     res = json.loads((DATA_DIR / "seed_resources.json").read_text(encoding="utf-8"))["resources"]
     fac = json.loads((DATA_DIR / "seed_facilities.json").read_text(encoding="utf-8"))["facilities"]
     rows, latency = [], {"route_search": [], "matching_roadresq": []}
@@ -180,7 +185,7 @@ def run_all(seed: int, n: int) -> tuple[list[dict], dict[str, list[float]]]:
                       (r["lat"], r["lon"]), (r["lat"], r["lon"])) for r in res
                  if r["type"] in policy("scoring")["assignable_types"] and r["availability"] == "AVAILABLE"]
         w = World(simpy.Environment(), name, seed, units,
-                  [(f["lat"], f["lon"]) for f in fac if "TRAUMA_CENTRE" in f["capability_tags"]])
+                  [(f["lat"], f["lon"]) for f in fac if "TRAUMA_CENTRE" in f["capability_tags"]], silent_rate=silent_rate)
         for inc in incidents(seed, n):
             w.env.process(handle(w, inc))
         w.env.run()

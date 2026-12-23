@@ -1,0 +1,16 @@
+# SIMULATION assumptions for simulator/experiment (docs/simulation.md). Invented values, not field data.
+note: "Assumptions for the simulation only, not measured."
+
+# Chance that a crew never answers one dispatch. The same crews serve every policy;
+# the baselines never notice a silent crew, RoadResQ replaces it after the acknowledgement limit.
+silent_rate: 0.15
+
+# scripts/sim_sensitivity: each setting runs `seeds` seeds of `incidents` incidents.
+sensitivity:
+  seeds: 30
+  incidents: 100
+  silent_rate:
+    zero: 0.0     # control: no silent crews at all
+    low: 0.05     # 1 in 20 dispatches unanswered: a well-run service
+    medium: 0.15  # the default above
+    high: 0.30    # 3 in 10: a stressed service (night shifts, poor mobile coverage)
