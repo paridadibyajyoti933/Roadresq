@@ -100,9 +100,13 @@ Check `data/cameras/LICENSES.md` for each clip's licence and credit.
 - A new case is accepted in about 15 ms.
 - A route search takes about 18 ms (median, 13 targets, 36,000-node map).
 - The full demo runs in about 5 minutes (271 to 304 s in our runs), after a one-time setup of 3 to 4 minutes.
-- In a simulation of 100 incidents (4 random seeds), RoadResQ left **0** incidents without an owner. The baseline methods left **10 to 23**.
+- In a simulation of 100 incidents, repeated with 30 random seeds and assuming 15% of dispatches are never answered, RoadResQ left **0** incidents without an owner. The baseline methods left a median of **14 to 15** (8 to 24 across seeds). With no unanswered dispatches there is no difference. Details: [docs/simulation.md](docs/simulation.md).
 
-**Not faster:** in the same simulation, arrival times were about the same or slower. We do **not** claim faster ambulances or lives saved. We claim fewer silent failures and a record of who confirmed what. A real pilot is the next step.
+**Not faster:** in the same simulation, acknowledgement was about 5 s slower and arrival about 2 minutes slower (medians). We do **not** claim faster ambulances or lives saved. We claim fewer silent failures and a record of who confirmed what. A real pilot is the next step.
+
+## Evidence
+
+Checked against published sources. No field data or interviews yet. Sources, dates and what each one does and does not say: [docs/evidence.md](docs/evidence.md).
 
 ## Limits you should know
 

@@ -40,6 +40,7 @@ Every script exists as `.ps1` and `.sh` in `scripts/`:
 | `demo` | Fresh `demo.db`, both servers, scenarios 1, 2, 5 and 8 (about 5 min). Stop `dev` first. Options: scenario numbers, `--speed`, `--pause`, `--delay`, `--exit` |
 | `test` | Backend tests, then type check and build of the web app |
 | `experiment` | Batch simulation; writes to `simulator/results/` |
+| `sim_sensitivity` | Simulation at four silent-crew rates, 30 seeds each; writes `results/sensitivity.csv` and `docs/simulation.md` |
 | `build_graph` | Rebuilds the road graph from OpenStreetMap (not needed: the graph is in the repository) |
 | `fetch_clips` | Downloads the two open-licence demo camera clips (optional: without them the camera page shows a labelled placeholder) |
 
@@ -108,6 +109,8 @@ From `scripts/experiment` (SimPy, 100 synthetic incidents, 4 seeds). **A simulat
 | Responding unit has the required capability | 97 to 99% | 82 to 87% |
 
 RoadResQ is **not faster**: the median acknowledgement is 5 to 10 s slower and the median arrival is about the same or slower. The first row follows from the design, because the baselines have no timeout. Method and limits: [docs/metrics_method.md](metrics_method.md).
+
+Sensitivity (`scripts/sim_sensitivity`, 30 seeds per setting, [simulation.md](simulation.md)): at the 15% silent rate the baselines leave a median of 14 to 15 incidents without an owner (8 to 24 across seeds) and RoadResQ 0; median acknowledgement +4.8 s, median arrival +115 s for RoadResQ. With no silent crews nobody is left without an owner and RoadResQ is still slower to arrive.
 
 Measured on one Windows 11 laptop (see [STATUS.md](../STATUS.md)): API p50 11 ms, p95 64 ms in a demo run; POST to SSE event 10 to 46 ms; uncached route search p50 161 ms, p95 192 ms.
 

@@ -1,6 +1,6 @@
 # STATUS
 
-Updated: 2026-12-16. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing is dispatched.
+Updated: 2026-12-23. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing is dispatched.
 
 | Milestone | State |
 |-----------|-------|
@@ -302,3 +302,37 @@ Gate: 145 tests passed; demo exit 0 in 191 s.
 - Route search, 13 targets, 36k-node graph (40 random origins), since P8: p50 17.7 ms, p95 22.7 ms uncached; p50 4.4 ms cached. Graph load at startup: 1.26 s. (Before P8: p50 161 ms, p95 192 ms; see P8.)
 - 2026-12-16, one short demo run (scenarios 2 and 8, 218 API calls): API p50 11 ms, p95 64 ms. Matching p50 9 ms, max 181 ms (7 samples). Incident persistence 1.4 and 13.7 ms (2 samples). Server publish to browser: 1 ms (1 sample, same machine).
 - Experiment run, 879 routing searches, cached and uncached: see `simulator/results/latency.csv`.
+
+# Evidence pass (branch `evidence-pass`, 2026-12-23)
+
+## Label tidy: DONE
+- Inventory of every "simulated", "simulation", "demo" or "[DEMO]" line: `docs/labels.md`. 450 hits: 12 removed (repeats in headings, buttons, map tooltips, paragraphs), 7 shrunk (banners and the docs describing them), 28 must stay, 403 kept (identifiers, simulated-adapter labels, comments, tests, records). README had no duplicate to remove.
+- The top banner and the separate footer became one sticky footer line on every screen: "Prototype. Data is simulated. In an emergency, dial 112." Contrast 18.47:1 light, 15.06:1 dark (`scripts/contrast_table.py`, 19 pairs, 0 below 4.5). Decision 63 records the change to brief section 2 rule 1.
+- Landing page: top red banner removed; footer line "Prototype with simulated data. In a real emergency, dial 112."; sample card caption kept.
+- Unchanged: "SIMULATED FEED, recorded clip" on every camera feed, "[DEMO]" alert text, the Built / Simulated table, the Limits sections.
+- Checked in Chrome (1272 px wide): login, operator, camera grid, camera view, admin, crew, hospital desk, SOS and Help each show the notice once and one footer with 112, no banner, notice 16 px high (one line); camera view shows "SIMULATED FEED, recorded clip"; dark theme text rgb(230,233,238) on rgb(17,21,26). Not checked at phone width.
+- Tests: `tests/test_labels.py` (6) reads the source, because the repo has no browser test runner: every listed screen renders inside the one shell with one notice and one footer, no screen repeats it, the notice is one line and AA, the landing page footer, the camera label, the "[DEMO]" prefix.
+
+## Evidence file: DONE
+- `docs/evidence.md`: 16 rows, 13 checked, 3 unverified (Uttarakhand 108 study and Meghalaya 108 evaluation: connection timed out from two networks; MoRTH 2023 edition: link now opens the ministry's web app). The 2023 road figures are checked in the official 2024 edition instead.
+- Corrections found while checking: the "IIT Madras 108 report" is a Madras Christian College report for the Tamil Nadu Health System Reform Programme, hosted on an IIT Madras site. 31.2% is the National Highways share of accidents in 2023; their share of deaths is 36.5%. The Odisha Assembly item gives a 30-minute standard, not 20.
+- README has an "Evidence" section.
+
+## Simulation sensitivity: DONE
+- The silent-crew rate is `silent_rate` in `config/simulation.yaml` (default 0.15, unchanged). The published seed-2027 `summary.csv` is byte-identical after the change. RoadResQ's logic is unchanged.
+- `scripts/sim_sensitivity` (`.ps1`/`.sh`) runs 30 seeds × 100 incidents at silent rates 0, 0.05, 0.15 and 0.30 (5 min 20 s, 8 processes) and writes `results/sensitivity.csv` and `docs/simulation.md`.
+
+| Silent rate | Without an owner, median (min–max): straight line / road ETA / RoadResQ | Median ack, s | Median arrival, s |
+|---|---|---|---|
+| 0 | 0 (0–0) / 0 (0–0) / 0 (0–0) | 67.8 / 67.6 / 68.4 | 895 / 862 / 935 |
+| 0.05 | 5 (0–13) / 5 (1–9) / 0 (0–0) | 67.3 / 67.8 / 68.6 | 879 / 839 / 944 |
+| 0.15 | 14 (8–23) / 15 (10–24) / 0 (0–0) | 67.8 / 67.4 / 72.6 | 881 / 833 / 996 |
+| 0.30 | 28.5 (23–38) / 30 (20–38) / 0 (0–0) | 67.4 / 67.6 / 79.6 | 837 / 818 / 1050 |
+
+- With no silent crews the ownership advantage disappears. RoadResQ's median arrival is later in all four settings (+40 to +212 s against the straight-line baseline).
+- Why acknowledgement is slower (0.15, same 2,281 incidents acknowledged under all policies, mean seconds): waiting out a silent or slow crew +13.3, waiting for an eligible unit +6.1, crew answer time −2.6, operator 0 (same draw). Selection effect: medians 68.0 vs 71.5 s on the same incidents, 67.8 vs 72.8 s on all acknowledged ones. The real app's decision checks are not modelled; they would add a few seconds to RoadResQ.
+- Replaces the old "4 seeds, 0 versus 10 to 23" figure in README, landing page, technical guide and demo script.
+- Tests: `tests/test_simulation.py` (2): rate from config; no silent crews means nothing stuck and the acknowledgement parts add up.
+
+## Gate
+- 165 tests passed (59 s). `npm run build` OK. `scripts/demo.sh --exit --pause 0 --delay 0` exit 0 in 181 s.

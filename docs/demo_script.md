@@ -5,7 +5,7 @@ One story, scenario 2: the first crew stays silent, RoadResQ notices, a second c
 ## Before
 1. Stop `scripts/dev` if it runs.
 2. Run `.\scripts\demo.ps1 2 --delay 45`.
-3. Open <http://localhost:5173> and click **Operator (demo)**. The banner "SIMULATED DEMO / SYNTHETIC DATA" must stay in the picture.
+3. Open <http://localhost:5173> and click **Operator (demo)**. The footer line "Prototype. Data is simulated. In an emergency, dial 112." must stay in the picture.
 4. Start recording when the terminal prints "Operator records a call".
 
 ## Story
@@ -28,7 +28,7 @@ One story, scenario 2: the first crew stays silent, RoadResQ notices, a second c
 ## If there is time
 - **Ranking table:** it is visible only while a case needs a unit, about one second in this run. To show it, send a report through **Public SOS**, then open it as operator, verify it and set a priority.
 - **Analytics:** "One silent crew cost about a minute; the chart shows where the time went." Use the number on the screen.
-- **Experiment:** "In a simulation of 100 incidents, none was left without an owner; with simple dispatch rules it was 10 to 23. It is not faster, it is more reliable." Always say "simulation".
+- **Experiment:** "In a simulation of 100 incidents, repeated with 30 seeds, none was left without an owner; with simple dispatch rules a median of 14 to 15 were. That assumes 15% of dispatches go unanswered; with none, there is no difference. It is not faster." Always say "simulation".
 
 ## Do not say
 - That RoadResQ is connected to 112, NHAI, 108, police or a hospital.

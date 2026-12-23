@@ -20,7 +20,7 @@ Run: `scripts/experiment.ps1` (or `.sh`), options `--seed`, `--incidents`, `--ou
 
 Every policy gets the same incidents, the same units, and the same random draws for crew behaviour, road and scene times. Routing, scoring function, weights and limits are the app's own code and config. The filter loop is a copy of the app's logic, not the same function, because the app's version needs the database.
 
-### Assumptions (invented, set at the top of `run.py`)
+### Assumptions (invented, set at the top of `run.py`; the silent rate in `config/simulation.yaml`)
 - Incidents: Poisson, one per 12 min on average, at random road nodes. P1 30%, P2 50%, P3 20%.
 - A crew never answers a dispatch with probability 15%. Otherwise it answers after a median of 25 s and departs after a median of 50 s.
 - Units with a working feed are FRESH 85%, STALE 10% and UNAVAILABLE 5% of the time. A feed that is not fresh shows the unit's previous position.
@@ -60,7 +60,7 @@ Across seeds 1, 2, 3 and 2027:
 
 ### Limits
 - The gains on stuck incidents and unfinished cases follow from the design: the baselines have no timeout and no closure guard, as the brief defines them. In real operations callers ring again and supervisors step in, so a real baseline would do better than this one.
-- The size of the gain depends on the assumed 15% silent rate.
+- The size of the gain depends on the assumed 15% silent rate. With no silent crews it disappears, and arrival stays slower: see [simulation.md](simulation.md) (30 seeds per setting, rates 0, 0.05, 0.15, 0.30).
 - One city, 10 available units, 100 incidents per seed, no confidence intervals.
 
 ### Files
