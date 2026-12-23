@@ -152,7 +152,7 @@ export function Candidates({ incidentId, data, fetchedAt, replacing, picked, onP
       )}
       {err && <div className="alert error" role="alert">{err}</div>}
       <button disabled={!unit || busy || (needsReason && reason.trim().length < 3)}>
-        {busy ? "Saving…" : unit ? `Assign ${unit.resource.code} (simulated)` : "Select a unit"}
+        {busy ? "Saving…" : unit ? `Assign ${unit.resource.code}` : "Select a unit"}
       </button>
     </form>
   );

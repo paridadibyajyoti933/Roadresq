@@ -68,7 +68,7 @@ export function Admin() {
       )}
       {cams && (
         <section className="card stack" aria-label="Camera leads">
-          <h2>Camera feeds (simulated) and leads</h2>
+          <h2>Camera feeds and leads</h2>
           <p className="small">{cams.note} Leads {cams.counts.leads} · opened {cams.counts.opened} · dismissed {cams.counts.dismissed} · confirmed {cams.counts.confirmed} · false alarms {cams.counts.false_alarms}</p>
           <div className="scroll"><table className="wide">
             <thead><tr><th>Camera</th><th>Road</th><th>Status</th><th>Last frame</th><th>Detections</th></tr></thead>

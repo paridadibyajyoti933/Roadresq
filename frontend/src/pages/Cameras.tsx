@@ -114,7 +114,7 @@ export function Cameras({ cameraId }: { cameraId?: number }) {
 
   return (
     <section className="stack" aria-label="Camera feeds">
-      <h1>Camera feeds <span className="chip state">SIMULATED: recorded clips, demo cameras</span></h1>
+      <h1>Camera feeds</h1>
       <p className="small muted">No real camera is connected. A detection is only a lead: a person watches the clip and opens or dismisses it.</p>
       {err && <div className="alert error" role="alert">{err}</div>}
       {cameraId && detail ? (

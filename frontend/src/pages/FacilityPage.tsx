@@ -49,7 +49,7 @@ function Options({ inc, onChanged }: { inc: Incident; onChanged: () => void }) {
                 <td className="small">{o.facility.capability_tags.join(", ").replace(/_/g, " ") || "none listed"}</td>
                 <td>{o.facility.scheme_designated ? "Yes" : "No"}</td>
                 <td className="small">{o.trade_off}</td>
-                <td className="small muted">{o.facility.source}. Last verified: {o.facility.last_verified_at ? new Date(o.facility.last_verified_at).toLocaleString() : "never"} (simulated sample)</td>
+                <td className="small muted">{o.facility.source}. Last verified: {o.facility.last_verified_at ? new Date(o.facility.last_verified_at).toLocaleString() : "never"}</td>
               </tr>
             ))}
           </tbody>
@@ -58,7 +58,7 @@ function Options({ inc, onChanged }: { inc: Incident; onChanged: () => void }) {
       {choice ? (
         <ReasonForm
           title={`Contact ${choice.name}`}
-          submitLabel="Contact facility (simulated)"
+          submitLabel="Contact facility"
           onSubmit={async (reason) => {
             await api(`/incidents/${inc.id}/referrals`, { body: { facility_id: choice.id, reason } });
             setPicked(null);

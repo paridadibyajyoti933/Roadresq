@@ -135,7 +135,6 @@ export function App() {
   const active = (href: string) => (href === "/" ? route === "/" || route.startsWith("/incidents") : route.startsWith(href));
   return (
     <div className="shell">
-      <div className="banner" role="note">SIMULATED DEMO / SYNTHETIC DATA</div>
       <div className="frame">
         {session && (
           <nav className="sidebar" aria-label="Main">
@@ -174,7 +173,7 @@ export function App() {
           <main><Suspense fallback={<p className="muted">Loading…</p>}>{page}</Suspense></main>
         </div>
       </div>
-      <footer><strong>Dial 112 in a real emergency.</strong> Demo only: no real services are contacted or dispatched. Map data © OpenStreetMap contributors.</footer>
+      <footer><strong className="notice" role="note">Prototype. Data is simulated. In an emergency, dial 112.</strong> <span className="small">Map data © OpenStreetMap contributors.</span></footer>
     </div>
   );
 }

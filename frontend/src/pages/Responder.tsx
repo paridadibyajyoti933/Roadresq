@@ -156,7 +156,7 @@ export function Responder() {
   return (
     <div className="mobile stack">
       <h1>My assignments</h1>
-      <p className="muted small">{session?.user.resource_id ? "Showing your unit only." : "This account can act for any unit."} Simulated demo.</p>
+      <p className="muted small">{session?.user.resource_id ? "Showing your unit only." : "This account can act for any unit."}</p>
       {session?.user.resource_id && <PhoneGps resourceId={session.user.resource_id} code={session.user.username.replace(/^resp-/, "").toUpperCase()} />}
       {err && <div className="alert error" role="alert">{err}{data && ` Showing the list from ${clockTime(data.fetchedAt)}.`}</div>}
       {waiting.length > 0 && (

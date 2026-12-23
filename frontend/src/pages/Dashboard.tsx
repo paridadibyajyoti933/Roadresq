@@ -100,7 +100,7 @@ export function Dashboard({ mapOnly = false, focusUnit }: { mapOnly?: boolean; f
     if (r.last_lat == null || r.last_lon == null) return [];
     const f = freshnessNow(r, units.fetchedAt, Math.max(now, units.fetchedAt));
     const old = f.state === "STALE" || f.state === "UNAVAILABLE";
-    return [{ id: r.id, lat: r.last_lat, lon: r.last_lon, color: FCOLOR[f.state], label: `${r.code} (simulated): ${r.availability.replace(/_/g, " ").toLowerCase()}, GPS ${f.state}, ${f.text}`,
+    return [{ id: r.id, lat: r.last_lat, lon: r.last_lon, color: FCOLOR[f.state], label: `${r.code}: ${r.availability.replace(/_/g, " ").toLowerCase()}, GPS ${f.state}, ${f.text}`,
       stale: old ? `${r.code} ${f.text.replace("last fix ", "")}` : undefined }];
   }), [units, now]);
   const hidden = units.list.filter((r) => r.last_lat == null).map((r) => r.code);

@@ -106,7 +106,7 @@ export function Hospital() {
   return (
     <div className="mobile stack">
       <h1>Incoming referrals</h1>
-      <p className="muted small">{session?.user.facility_id ? "Showing your facility only." : "This account can answer for any facility."} Simulated demo.</p>
+      <p className="muted small">{session?.user.facility_id ? "Showing your facility only." : "This account can answer for any facility."}</p>
       {err && <div className="alert error" role="alert">{err}</div>}
       {!data ? !err && <p className="muted">Loading referrals…</p> : data.list.length === 0 ? (
         <p className="card">No open referral. A new one appears here by itself.</p>

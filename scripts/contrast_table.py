@@ -21,7 +21,7 @@ PAIRS = [
     ("Late chip text", "LATE_TEXT", "danger"), ("OK text", "ok", "surface"), ("Warning flag chip", "warn-ink", "warn-bg"),
     ("P1 chip", "#ffffff", "p1-chip"), ("P2 chip", "#111111", "p2"), ("P3 chip", "#ffffff", "p3"),
     ("Priority not set chip", "pnone", "surface"), ("System text (grey)", "system", "surface"),
-    ("State chip", "ink", "STATE_BG"), ("Simulated banner", "#ffd54a", "#1d1d1d"),
+    ("State chip", "ink", "STATE_BG"), ("Prototype notice (footer)", "ink", "surface"),
     ("Camera feed label", "#ffd166", "#000000"), ("Camera replay time", "#ffffff", "#000000"),
 ]
 LITERALS = {"light": {"BUTTON_TEXT": "#ffffff", "LATE_TEXT": "#ffffff", "STATE_BG": "#eef1f6"},

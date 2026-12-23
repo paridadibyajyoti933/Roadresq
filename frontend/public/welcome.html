@@ -14,7 +14,6 @@ h1,h2,h3{margin:0;font-weight:700;line-height:1.15}
 p{margin:0}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 section{padding:56px 0}
-.banner{background:#3A1A16;color:#FFD9D3;padding:10px 16px;text-align:center;font-size:16px}
 nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:24px}
 .brand{font-size:26px;font-weight:700}.brand span{color:var(--acc)}
 nav .links{display:flex;flex-wrap:wrap;gap:24px;font-size:17px}
@@ -48,7 +47,6 @@ footer .k{color:var(--text);font-weight:600}
 </style>
 </head>
 <body>
-<div class="banner">Simulated demo. Not connected to any real emergency service. In a real emergency, dial 112.</div>
 <div class="wrap">
 <nav>
 <div class="brand">RoadResQ <span>2.0</span></div>
@@ -111,8 +109,8 @@ footer .k{color:var(--text);font-weight:600}
 
 <section>
 <div class="card grid" style="gap:32px;padding:36px">
-<div><h2 style="font-size:30px;margin-bottom:12px">What we measured, and what we did not</h2><p class="mute">In a simulation of 100 incidents, run with 4 different random seeds, RoadResQ left 0 incidents without an owner. The baseline methods left 10 to 23.</p></div>
-<div class="warnbox"><b>Not faster</b><p class="mute">In the same simulation, arrival times were about the same or slower. We do not claim faster ambulances or lives saved. We claim fewer silent failures. A real pilot is the next step.</p></div>
+<div><h2 style="font-size:30px;margin-bottom:12px">What we measured, and what we did not</h2><p class="mute">In a simulation of 100 incidents, repeated with 30 random seeds and assuming 15% of dispatches are never answered, RoadResQ left 0 incidents without an owner. The baseline methods left a median of 14 to 15. With no unanswered dispatches there is no difference.</p></div>
+<div class="warnbox"><b>Not faster</b><p class="mute">In the same simulation, arrival times were about 2 minutes slower (median). We do not claim faster ambulances or lives saved. We claim fewer silent failures. A real pilot is the next step.</p></div>
 </div>
 </section>
 
@@ -131,8 +129,8 @@ footer .k{color:var(--text);font-weight:600}
 
 <footer>
 <p>Team: Sachidananda Mallick (leader), Asit Kumar Pradhan, Dibyajyoti Parida, Sandeep Kumar Sahu.</p>
-<p>Prototype for the Road Safety Innovation Challenge and Hackathon 2027. All people, vehicles and cameras shown are simulated.</p>
-<p class="k">In a real emergency, dial 112.</p>
+<p>Prototype for the Road Safety Innovation Challenge and Hackathon 2027.</p>
+<p class="k">Prototype with simulated data. In a real emergency, dial 112.</p>
 </footer>
 </div>
 </body>

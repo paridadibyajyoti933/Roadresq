@@ -76,7 +76,7 @@ export function PublicSOS({ statusKey }: { statusKey?: string }) {
   if (phase === "sent" && key) return <SosStatus k={key} />;
   return (
     <div className="stack mobile">
-      <h1>Report a road crash (demo)</h1>
+      <h1>Report a road crash</h1>
       <CallBar />
       {phase === "count" ? (
         <div className="card stack" role="alert">

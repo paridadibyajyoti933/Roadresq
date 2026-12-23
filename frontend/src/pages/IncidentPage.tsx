@@ -274,7 +274,7 @@ export function IncidentPage({ id }: { id: number }) {
         <section className="stack" aria-label="Map and route">
           <MapView
             points={[{ id: inc.id, lat: inc.lat, lon: inc.lon, color: "#d55e00", label: `#${inc.id}` }]}
-            resources={located ? [{ id: unit.id, lat: unit.last_lat!, lon: unit.last_lon!, color: FCOLOR[fresh.state], label: `${unit.code} (simulated), GPS ${fresh.state}, ${fresh.text}` }] : []}
+            resources={located ? [{ id: unit.id, lat: unit.last_lat!, lon: unit.last_lon!, color: FCOLOR[fresh.state], label: `${unit.code}, GPS ${fresh.state}, ${fresh.text}` }] : []}
             route={route?.geometry}
             small
             zoom={13}

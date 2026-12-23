@@ -65,7 +65,7 @@ export function Login() {
           )}
         </div>
       )}
-      <p className="small">Member of the public? <a href="#/sos">Report a crash (demo SOS form)</a></p>
+      <p className="small">Member of the public? <a href="#/sos">Report a crash (SOS form)</a></p>
     </div>
   );
 }
