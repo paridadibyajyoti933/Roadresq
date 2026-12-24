@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Incident
-from app.services import dedup, metrics
+from app.services import dedup, lifecycle, metrics
 from app.services.clock import clock
 from app.services.events import Actor, record
 
@@ -32,6 +32,7 @@ def create_incident(db: Session, fields: dict[str, Any], actor: Actor, source: s
         return db.scalars(select(Incident).where(Incident.idempotency_key == key)).one(), False
     record(db, inc, "INCIDENT_CREATED", actor, field="workflow_state", new="RECEIVED", source=source,
            data={"source_type": inc.source_type})
+    lifecycle.on_created(db, inc)  # same transaction: a crash must never leave a case without its first timer
     db.commit()
     metrics.observe("incident_persist", (time.perf_counter() - t0) * 1000)
     with metrics.timed("dedup_check"):

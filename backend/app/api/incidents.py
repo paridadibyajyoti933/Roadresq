@@ -26,9 +26,6 @@ def get_incident(db: Session, incident_id: int) -> Incident:
 
 def create(db: Session, fields: dict, actor: Actor, response: Response, source: str) -> dict:
     inc, created = intake.create_incident(db, fields, actor, source=source)
-    if created:
-        lifecycle.on_created(db, inc)
-        db.commit()
     response.status_code = 201 if created else 200
     return {**views.incident(db, inc), "idempotent_replay": not created}
 
