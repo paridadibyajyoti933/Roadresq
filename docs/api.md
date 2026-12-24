@@ -1,8 +1,8 @@
 # API overview
 
-Full, always current reference with all fields: <http://127.0.0.1:8000/docs> while the API runs. All paths start with `/api`.
+Contract for partner systems with examples and error codes: [integration.md](integration.md). Full, always current reference with all fields: <http://127.0.0.1:8000/docs> while the API runs. All paths start with `/api`.
 
-- **Login:** `POST /auth/login` returns a token. Send it as `Authorization: Bearer <token>`. Only `GET /stream` also takes `?token=`.
+- **Login:** `POST /auth/login` returns a token. Send it as `Authorization: Bearer <token>`. Only `GET /stream` takes a one-time `?ticket=` from `POST /stream/ticket` instead.
 - **Roles:** shown below. `admin` may do everything. "any" means any signed-in user.
 - **Errors:** `{"error": {"code", "message", "details"}}`. 409 means the step is not possible now; `details.missing` lists missing steps.
 - **Times:** UTC, ISO 8601.
@@ -33,6 +33,9 @@ Full, always current reference with all fields: <http://127.0.0.1:8000/docs> whi
 | `POST /routes/compute`, `/routes/matrix` | any | Road ETA, static speeds |
 | `POST /adapters/sensor-msd`, `/ais140`, `/sim112` | operator | SIMULATED intake |
 | `GET /analytics/lifecycle`, `/analytics/sla`, `/analytics/waterfall/{id}`, `GET /metrics/latency` | operator | Measurements |
+| `GET /analytics/shift`, `GET /analytics/shift/export?format=csv` or `pdf` | operator | Shift report for `from` and `to` (UTC) |
+| `GET /admin/record.csv` | admin | Export of the record for `incident_id`, or `from` and `to`; logged |
+| `PATCH /admin/playback` | admin | Speed of simulated units, 1 = real time |
 | `POST /metrics/event-delay` | any | Delay measured by the browser |
 | `GET /stream` | any | Live events: `incident.updated`, `resource.updated`, `task.updated`, `escalation.created` |
 | `GET /health`, `GET /auth/demo-users` | public | State, demo accounts |

@@ -40,9 +40,12 @@ Every script exists as `.ps1` and `.sh` in `scripts/`:
 | `demo` | Fresh `demo.db`, both servers, scenarios 1, 2, 5 and 8 (about 5 min). Stop `dev` first. Options: scenario numbers, `--speed`, `--pause`, `--delay`, `--exit` |
 | `test` | Backend tests, then type check and build of the web app |
 | `experiment` | Batch simulation; writes to `simulator/results/` |
-| `sim_sensitivity` | Simulation at four silent-crew rates, 30 seeds each; writes `results/sensitivity.csv` and `docs/simulation.md` |
+| `sim_sensitivity` | Simulation at four silent-crew rates, 30 seeds each; writes `results/sensitivity.csv` and `docs/simulation_sensitivity.md` |
+| `run_scenarios` | Four calibrated corridor scenarios, 30 seeds each; writes `results/scenarios.csv` and `docs/simulation.md` |
 | `build_graph` | Rebuilds the road graph from OpenStreetMap (not needed: the graph is in the repository) |
 | `fetch_clips` | Downloads the two open-licence demo camera clips (optional: without them the camera page shows a labelled placeholder) |
+
+Python only, run with the `.venv` interpreter: `scripts/backup.py` (back up, verify, restore), `scripts/load_test.py` (load and soak), `scripts/failure_tests.py`, `scripts/export_openapi.py`. The tests use their own servers and databases.
 
 To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator\scenario_runner\runner.py 3`.
 
@@ -61,6 +64,8 @@ To play one scenario into a running `dev`: `.\.venv\Scripts\python.exe simulator
 | Crew app | Works offline, replays stored steps safely | | Arrival at the hospital as its own step |
 | Hospital | Referral, accept or reject, MIST card, team ready, handover | The hospital desks; capabilities are sample data | Live capacity |
 | Closure | Blocked until every required step is done, or an exception is justified | | |
+| Shift report | Counts and medians for a period from the append-only record, CSV and PDF; export of the record for admins | | Reports by mail |
+| Backup | Backup of the running system, verification by hash chain, restore into an empty folder | | Scheduled backups |
 | Analytics | Time per stage, limits met, latency; batch experiment | The incidents | Field evaluation |
 | Admin | Read-only panel (units, facilities, users, config, audit log, latency, alerts) and audited edits of facilities, unit status and config within safe ranges; escalation cannot be switched off | | |
 | Push | | | Web Push (VAPID): planned, not built |
@@ -110,9 +115,21 @@ From `scripts/experiment` (SimPy, 100 synthetic incidents, 4 seeds). **A simulat
 
 RoadResQ is **not faster**: the median acknowledgement is 5 to 10 s slower and the median arrival is about the same or slower. The first row follows from the design, because the baselines have no timeout. Method and limits: [docs/metrics_method.md](metrics_method.md).
 
-Sensitivity (`scripts/sim_sensitivity`, 30 seeds per setting, [simulation.md](simulation.md)): at the 15% silent rate the baselines leave a median of 14 to 15 incidents without an owner (8 to 24 across seeds) and RoadResQ 0; median acknowledgement +4.8 s, median arrival +115 s for RoadResQ. With no silent crews nobody is left without an owner and RoadResQ is still slower to arrive.
+Sensitivity (`scripts/sim_sensitivity`, 30 seeds per setting, [simulation_sensitivity.md](simulation_sensitivity.md)): at the 15% silent rate the baselines leave a median of 14 to 15 incidents without an owner (8 to 24 across seeds) and RoadResQ 0; median acknowledgement +4.8 s, median arrival +115 s for RoadResQ. With no silent crews nobody is left without an owner and RoadResQ is still slower to arrive.
 
 Measured on one Windows 11 laptop (see [STATUS.md](../STATUS.md)): API p50 11 ms, p95 64 ms in a demo run; POST to SSE event 10 to 46 ms; uncached route search p50 161 ms, p95 192 ms.
+
+## Security checks (2026-12-24)
+
+| Check | Result |
+|---|---|
+| Every endpoint and screen against every role (`backend/tests/test_access_matrix.py`) | A new endpoint or a changed role fails the tests until the matrix lists it |
+| Public SOS endpoints (`backend/tests/test_public_input.py`) | Limits on rate, size, characters and fields; no body is read above 4 MB |
+| `npm audit` | 0 known vulnerabilities |
+| `pip-audit` on the installed packages | 1: Pillow 13.0.0, CVE-2026-137940, no fixed version yet. A crafted TIFF can crash a program that uses `ImageMath`. The app does not use `ImageMath` and refuses TIFF files, so it is not affected. Update when a fix appears |
+| `gitleaks`, all commits and the source folders | 1 finding, a false alarm: an invented idempotency key in `backend/tests/test_core.py` |
+
+Known gaps: no limit on login attempts, login token in the browser's local storage, HTTP only, shared demo accounts, crew and hospital accounts can read every case through the API ([privacy.md](privacy.md)).
 
 ## API overview
 

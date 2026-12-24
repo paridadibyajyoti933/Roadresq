@@ -3,6 +3,7 @@
 ## What this prototype cannot show
 - It has never been used by a control room, crew or hospital. Nothing here is evidence for real response times or patient outcomes.
 - Crash detection is not part of it. The sensor adapter accepts an invented message.
+- **All results come from calibrated simulations and from tests on one laptop, not from field data.** Calibrated means that some inputs come from public statistics; the rate of silent crews and most delays are guesses ([assumptions.md](assumptions.md)).
 - Comparison figures come from a simulation with assumed delays and failure rates ([metrics_method.md](metrics_method.md)).
 - Time limits and weights are reference defaults. They need approval by the responsible agencies.
 
@@ -24,11 +25,16 @@
 - **Camera feeds:** every camera is simulated and plays a recorded open-licence clip of Chicago traffic (480p). Detections are pre-computed synthetic labels: there is no detector and no real-world detection accuracy. A lead is only a lead; a person decides. Real camera integration needs written permission from the owning authority.
 - **Weather:** advice only, from Open-Meteo (free, non-commercial terms). It never changes ranking, ETAs or timers. Offline it shows unavailable, stale or a labelled recorded sample.
 - **3D map:** needs internet and depends on OpenFreeMap's free vector tiles; building heights are estimated where OpenStreetMap has none. Off by default.
-- **Facility list from OSM:** the refresh script exists but has not produced a file yet (Overpass was unavailable when tried).
+- **Facility list from OSM:** 203 hospitals and 1 fire station on the corridor (`data/facilities_osm.json`, 2026-12-24), no ambulance station found. For review only: the app does not load it, because OSM says nothing reliable about trauma capability.
+- **Reading rights:** the crew and hospital screens show their own work, but the API lets both roles read every case ([privacy.md](privacy.md)).
+- **Erasure:** personal text in the append-only record cannot be removed.
+- **Re-entry after an outage:** the record stamps the time of entry and cannot be back-dated ([runbook.md](runbook.md)).
 
 ## Technical limits
 - One API process: live events, rate limit and jobs live in its memory.
-- SQLite. PostgreSQL is untested.
+- **Load:** see [performance.md](performance.md). One API process uses about one processor core, and the target load exceeds it.
+- **SQLite only. There is no working PostgreSQL path:** `DATABASE_URL` accepts such an address, but no driver is installed, nothing was tested, and the database guard that refuses changes to the record exists only for SQLite. On PostgreSQL only the application would protect the record. The backup script also supports SQLite only.
+- No limit on login attempts.
 - Security is at demo level, see [technical.md](technical.md).
 
 ## What a real integration would need

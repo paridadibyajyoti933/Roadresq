@@ -44,10 +44,14 @@ It does three simple things:
 - **Linked patients.** Several patients from one crash stay in one case.
 - **Camera page (simulated).** Recorded video clips stand in for cameras. A detection is only a lead, and a person must check it.
 - **Analytics page.** Time spent in each step and how many time limits were met.
+- **Shift report.** Counts and median times for a chosen period, calculated from the case history, with CSV and PDF export.
+- **Backup and restore.** One script, with a check that the restored history is unchanged.
 - **3D map.** A 3D button on the full map tilts it and shows buildings (OpenStreetMap data from OpenFreeMap). Off by default.
 - **Help in the app.** A short manual for each role. Labels in English, Odia or Hindi, and a dark mode.
 
 ## What is real and what is simulated
+
+The full table of what is built, simulated and only planned is in [docs/technical.md](docs/technical.md#built-simulated-planned).
 
 | Real | Simulated |
 |---|---|
@@ -97,10 +101,13 @@ Check `data/cameras/LICENSES.md` for each clip's licence and credit.
 ## What we measured
 
 - All nine build milestones are done (see `STATUS.md`).
-- A new case is accepted in about 15 ms.
+- A new case is accepted in about 15 ms when nothing else runs.
 - A route search takes about 18 ms (median, 13 targets, 36,000-node map).
 - The full demo runs in about 5 minutes (271 to 304 s in our runs), after a one-time setup of 3 to 4 minutes.
-- In a simulation of 100 incidents, repeated with 30 random seeds and assuming 15% of dispatches are never answered, RoadResQ left **0** incidents without an owner. The baseline methods left a median of **14 to 15** (8 to 24 across seeds). With no unanswered dispatches there is no difference. Details: [docs/simulation.md](docs/simulation.md).
+- In a simulation of 100 incidents, repeated with 30 random seeds and assuming 15% of dispatches are never answered, RoadResQ left **0** incidents without an owner. The baseline methods left a median of **14 to 15** (8 to 24 across seeds). With no unanswered dispatches there is no difference. Details: [docs/simulation_sensitivity.md](docs/simulation_sensitivity.md).
+- In a second simulation, calibrated with public figures for the Bhubaneswar to Cuttack corridor (4 scenarios, 30 seeds, 456 incidents per method in each), RoadResQ left **0** incidents without an owner and the baselines 58 to 66. The arrival was 1.6 to 2.9 minutes **slower** (medians). Details: [docs/simulation.md](docs/simulation.md), every assumption: [docs/assumptions.md](docs/assumptions.md).
+- With 50 users on one laptop, half of all requests took up to 0.4 s at 250 incidents an hour and 1.7 s at 500: **500 an hour is too much for this setup**. All 33 failure checks passed (crash, restart, repeated messages, locked database, restore). Details: [docs/performance.md](docs/performance.md).
+- **All results come from calibrated simulations and from tests, not from the field.**
 
 **Not faster:** in the same simulation, acknowledgement was about 5 s slower and arrival about 2 minutes slower (medians). We do **not** claim faster ambulances or lives saved. We claim fewer silent failures and a record of who confirmed what. A real pilot is the next step.
 
@@ -112,7 +119,7 @@ Checked against published sources. No field data or interviews yet. Sources, dat
 
 - Tested on Windows 11 only.
 - No live traffic. Road speeds are fixed values.
-- Ambulances move about 60 times faster than their estimated time in the demo.
+- Simulated ambulances move in real time by default. The scripted demo uses a fast-forward mode (60 times), marked with a "Fast-forward" badge on every screen; timers are never accelerated.
 - Hospital data is sample data, never verified.
 - Map tiles and 3D buildings need an internet connection. Building heights are estimated where OpenStreetMap has none.
 - A real deployment needs a proper database, background workers and a person reviewing the alerts.
@@ -120,7 +127,7 @@ Checked against published sources. No field data or interviews yet. Sources, dat
 
 ## How it is built
 
-Python 3.11 or newer (tested on 3.12), FastAPI, SQLite, React with MapLibre, an OpenStreetMap road map built with OSMnx and searched with SciPy, SimPy and pytest for simulation and tests. More detail is in `STATUS.md` and `docs/`. The developer guide (all scripts, demo accounts, settings, scenarios and API) is in `docs/technical.md`.
+Python 3.11 or newer (tested on 3.12), FastAPI, SQLite, React with MapLibre, an OpenStreetMap road map built with OSMnx and searched with SciPy, SimPy and pytest for simulation and tests. More detail is in `STATUS.md` and `docs/`: [integration contract](docs/integration.md), [privacy](docs/privacy.md), [runbook](docs/runbook.md), one-page guides per role in [docs/manuals](docs/manuals), and three [case reconstructions](docs/cases) from public reports. The developer guide (all scripts, demo accounts, settings, scenarios and API) is in `docs/technical.md`.
 
 ## Run the tests
 
@@ -139,7 +146,7 @@ In PowerShell, in the project folder (after `setup`):
 
 ## Credits and licences
 
-- Road data and map tiles: OpenStreetMap contributors (ODbL).
+- Road data, map tiles and the list of hospitals on the corridor (`data/facilities_osm.json`): © OpenStreetMap contributors (ODbL).
 - Camera clips: see `data/cameras/LICENSES.md`. Fonts (Chakra Petch, Inter, SIL OFL 1.1): see `frontend/public/licenses/`. Weather data: Open-Meteo.com (CC BY 4.0).
 - Built with AI coding assistance (Claude Code); design decisions and testing by the team.
 - 3D buildings: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap.
@@ -147,4 +154,4 @@ In PowerShell, in the project folder (after `setup`):
 
 ## Licence
 
-The code is under the MIT licence: see `LICENSE`. The road map file (`data/graph/bbsr_ctc.json.gz`) is derived from OpenStreetMap and stays under the ODbL. Camera clips, fonts and libraries keep their own licences.
+The code is under the MIT licence: see `LICENSE`. The road map file (`data/graph/bbsr_ctc.json.gz`) and the hospital list (`data/facilities_osm.json`) are derived from OpenStreetMap and stay under the ODbL. Camera clips, fonts and libraries keep their own licences.

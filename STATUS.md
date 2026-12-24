@@ -1,6 +1,6 @@
 # STATUS
 
-Updated: 2026-12-23. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing is dispatched.
+Updated: 2026-12-24. Everything is a SIMULATED DEMO with SYNTHETIC DATA; nothing is dispatched.
 
 | Milestone | State |
 |-----------|-------|
@@ -276,7 +276,7 @@ Gate: 145 tests passed; demo exit 0 in 191 s.
 - Not tested: Linux and macOS; a computer without Python or npm caches.
 
 ## Simulated
-- Units in scenarios move 60 times faster than their ETA (`--speed`). Recorded arrival and delivery times of demo incidents are therefore compressed: they are not evidence for any service level. The 60 s acknowledgement wait in scenario 2 is real time.
+- Units in scenarios move in real time by default. `scripts/demo` uses fast-forward (60 times, `--speed`), with a badge on every screen. Its recorded arrival and delivery times of demo incidents are therefore compressed: they are not evidence for any service level. The 60 s acknowledgement wait in scenario 2 is real time.
 - Notifications: nothing is sent to any person or device unless an admin configures the optional Twilio WhatsApp sandbox with allowlisted team phones.
 - GPS: a background worker gives seeded units a new fix about every 15–20 s (`ok`), 200 s late (`stale`) or never (`none`). Units move only when a scenario drives them.
 - All intake is synthetic; no real 112/ERSS, NHAI, 108, police or hospital connection.
@@ -320,7 +320,7 @@ Gate: 145 tests passed; demo exit 0 in 191 s.
 
 ## Simulation sensitivity: DONE
 - The silent-crew rate is `silent_rate` in `config/simulation.yaml` (default 0.15, unchanged). The published seed-2027 `summary.csv` is byte-identical after the change. RoadResQ's logic is unchanged.
-- `scripts/sim_sensitivity` (`.ps1`/`.sh`) runs 30 seeds × 100 incidents at silent rates 0, 0.05, 0.15 and 0.30 (5 min 20 s, 8 processes) and writes `results/sensitivity.csv` and `docs/simulation.md`.
+- `scripts/sim_sensitivity` (`.ps1`/`.sh`) runs 30 seeds × 100 incidents at silent rates 0, 0.05, 0.15 and 0.30 (5 min 20 s, 8 processes) and writes `results/sensitivity.csv` and `docs/simulation_sensitivity.md`.
 
 | Silent rate | Without an owner, median (min–max): straight line / road ETA / RoadResQ | Median ack, s | Median arrival, s |
 |---|---|---|---|
@@ -336,3 +336,26 @@ Gate: 145 tests passed; demo exit 0 in 191 s.
 
 ## Gate
 - 165 tests passed (59 s). `npm run build` OK. `scripts/demo.sh --exit --pause 0 --delay 0` exit 0 in 181 s.
+
+# Realism (branch `realism`, 2026-12-24)
+
+Results come from calibrated simulations and from tests on one laptop (18 logical CPUs, 16.6 GB RAM, Windows 11), not from the field.
+
+| Phase | State |
+|---|---|
+| 1 Real data | DONE: OSM hospital list, sources with licences, `docs/assumptions.md`. No openly licensed location-level accident data found; district and state totals used |
+| 2 Calibrated scenarios, real-time mode | DONE: `scripts/run_scenarios`, `docs/simulation.md`; real time is the default, fast-forward has a badge |
+| 3 Shift report | DONE: page, CSV, PDF, all from the append-only record |
+| 4 Load and failure tests | PARTLY: load and failure tests done, **soak test running**. PostgreSQL does not work and is documented as a gap |
+| 5 Security and privacy | DONE: role matrix, audits (`docs/technical.md`), SOS limits, `docs/privacy.md`, record export |
+| 6 Contract and runbook | DONE: `docs/openapi.json`, `docs/integration.md`, contract tests, `docs/runbook.md`, `docs/manuals/` |
+| 7 Case reconstructions | DONE: three in `docs/cases/`, illustrative only |
+
+## Measured
+- Load, 50 users, p50 / p95: 188 / 624 ms at 100 incidents per hour, 433 / 980 ms at 250, 1,660 / 3,273 ms at 500. 0 errors in 56,032 requests. **At 500 the API uses a whole core and is too slow.**
+- Failure tests: 33 of 33 checks passed; restart in 8.7 s.
+- Calibrated simulation, 30 seeds, 456 incidents per method and scenario: without an owner RoadResQ 0, baselines 58 to 66; RoadResQ's median arrival 1.6 to 2.9 minutes later than the straight-line baseline.
+
+## Gate
+- 242 tests passed (six parallel parts, the longest 68 s), `npm run build` OK, `scripts/demo.sh --exit --pause 0 --delay 0` exit 0.
+- Not checked in a browser in this phase: the merged reloads of the dashboard, crew and hospital pages.

@@ -19,7 +19,7 @@ One story, scenario 2: the first crew stays silent, RoadResQ notices, a second c
 | 0:55 | "Missing before closure" | "This list shows what is still open. The case cannot be closed before it is empty." |
 | 1:08 | The red escalation message appears | "No answer. The case escalates by itself, and the task stays open. Nobody has to remember it." |
 | 1:12 | Assigned unit changes | "The operator replaces the unit with a reason. The silent one is now ruled out." |
-| 1:17 | Map: the unit drives | "The second crew accepts and drives. Movement is sped up 60 times. The ETA uses static road speeds, no live traffic." |
+| 1:17 | Map: the unit drives | "The second crew accepts and drives. This is fast-forward, 60 times; the badge says so. The timers are real time. The ETA uses static road speeds, no live traffic." |
 | 1:35 | Click **Facility options, handover and closure** | "The operator compares hospitals side by side. These capabilities are sample data." |
 | 1:39 | Referral status | "Contacted, accepted, team ready, handed over: four separate facts, each from the person who did it." |
 | 1:52 | Handover confirmed | "The hospital confirms the handover, and only then the ambulance is free." |
@@ -34,4 +34,4 @@ One story, scenario 2: the first crew stays silent, RoadResQ notices, a second c
 - That RoadResQ is connected to 112, NHAI, 108, police or a hospital.
 - That it saves lives, shortens real response times or detects crashes.
 - "Live traffic" or "live beds".
-- Arrival times from the demo: the units drive 60 times too fast.
+- Arrival times from the fast-forward demo: the units drive 60 times too fast. For real-time movement start it with `--speed 1`.

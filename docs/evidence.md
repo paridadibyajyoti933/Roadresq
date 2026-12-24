@@ -41,6 +41,10 @@ Aggregates only, no personal data. "Licence" is what the publisher states; where
 - Odisha TV, 28 May 2019, names five police black spots between Bhubaneswar and Cuttack without counts or a data licence: <https://odishatv.in/odisha-news/traffic-police-identifies-5-black-spots-on-cuttack-bhubaneswar-highway-374098>.
 - OMMCOM News, 18 May 2024, reports 11,663 accidents and 5,467 deaths in 2022 "on NH-16": <https://ommcomnews.com/odisha-news/nh-16-turns-deathtrap-for-commuters-sees-11000-accidents-every-year/>. These are exactly the state totals for all roads in the Transport Department table above, so the article is **mislabelled. Do not quote it for NH-16.**
 
+## Case reconstructions
+
+Three incidents from public reports, with what RoadResQ would and would not have changed. Illustrative, not an evaluation: [Odisha Assembly 2026](cases/odisha-2026-assembly.md), [Kollam 2017](cases/kollam-2017-refusals.md), [Delhi 2010](cases/delhi-2010-refusals.md). Their sources were read on 2026-12-24.
+
 ## Note on the NHAI 1033 upgrade
 
 Ranked suggestions are not unique to RoadResQ. The difference is confirmation at each step, a record that cannot be edited, and the human decision.

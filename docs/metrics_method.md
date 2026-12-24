@@ -60,7 +60,7 @@ Across seeds 1, 2, 3 and 2027:
 
 ### Limits
 - The gains on stuck incidents and unfinished cases follow from the design: the baselines have no timeout and no closure guard, as the brief defines them. In real operations callers ring again and supervisors step in, so a real baseline would do better than this one.
-- The size of the gain depends on the assumed 15% silent rate. With no silent crews it disappears, and arrival stays slower: see [simulation.md](simulation.md) (30 seeds per setting, rates 0, 0.05, 0.15, 0.30).
+- The size of the gain depends on the assumed 15% silent rate. With no silent crews it disappears, and arrival stays slower: see [simulation_sensitivity.md](simulation_sensitivity.md) (30 seeds per setting, rates 0, 0.05, 0.15, 0.30).
 - One city, 10 available units, 100 incidents per seed, no confidence intervals.
 
 ### Files
@@ -73,4 +73,4 @@ Across seeds 1, 2, 3 and 2027:
 - **Correctly left open:** patient handed over, but the closure guard still lists a required task.
 - **Event to dashboard:** browser time minus server publish time, one sample per 10 s at most. Valid only when both clocks agree (same machine).
 - **Percentiles:** nearest rank, newest 5000 samples per measure.
-- Scenario ambulances move 60 times faster than their ETA, so arrival and delivery figures of demo incidents are compressed.
+- Simulated ambulances move in real time by default. In fast-forward mode (used by `scripts/demo`, 60 times) arrival and delivery figures are compressed; the shift report counts such cases separately.
