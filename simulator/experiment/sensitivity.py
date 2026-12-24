@@ -1,7 +1,7 @@
 """SIMULATION sensitivity: how the comparison moves with the silent-crew rate. Settings: config/simulation.yaml.
 
 Usage: python simulator/experiment/sensitivity.py [--workers 8]
-Writes results/sensitivity.csv and docs/simulation.md. The policies are those of run.py, unchanged.
+Writes results/sensitivity.csv and docs/simulation_sensitivity.md. The policies are those of run.py, unchanged.
 Every delay and failure rate is an ASSUMPTION, not field data.
 """
 from __future__ import annotations
@@ -209,7 +209,7 @@ def main() -> None:
         w.writeheader()
         w.writerows(table)
     bds = {s: breakdown(runs[s]) for s in rates}
-    write_md(ROOT / "docs" / "simulation.md", table, rates, cfg, bds)
+    write_md(ROOT / "docs" / "simulation_sensitivity.md", table, rates, cfg, bds)
     print("SIMULATION sensitivity. Assumed delays and failure rates; not field data.\n")
     print(f"{'setting':<14}{'policy':<20}{'stuck med (min-max)':>22}{'ack med s':>12}{'arrival med s':>15}")
     for r in table:
@@ -219,7 +219,7 @@ def main() -> None:
     for s in rates:
         print(f"\nWhy RoadResQ acknowledges later, {s} ({rates[s]}):")
         print("\n".join(fmt_breakdown(bds[s])))
-    print("\nWrote results/sensitivity.csv and docs/simulation.md")
+    print("\nWrote results/sensitivity.csv and docs/simulation_sensitivity.md")
 
 
 if __name__ == "__main__":

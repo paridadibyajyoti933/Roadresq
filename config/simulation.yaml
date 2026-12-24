@@ -1,4 +1,4 @@
-# SIMULATION assumptions for simulator/experiment (docs/simulation.md). Invented values, not field data.
+# SIMULATION assumptions for simulator/experiment (docs/simulation_sensitivity.md). Invented values, not field data.
 note: "Assumptions for the simulation only, not measured."
 
 # Chance that a crew never answers one dispatch. The same crews serve every policy;
@@ -14,3 +14,36 @@ sensitivity:
     low: 0.05     # 1 in 20 dispatches unanswered: a well-run service
     medium: 0.15  # the default above
     high: 0.30    # 3 in 10: a stressed service (night shifts, poor mobile coverage)
+
+# scripts/run_scenarios: one calibrated week per seed on the NH-16 corridor. Table with reasons: docs/assumptions.md.
+# Every value is "sourced" (URL in docs/evidence.md), "derived" from sourced values, or "assumption".
+calibrated:
+  seeds: 30
+  days: 7
+  corridor: [[20.2580, 85.7870], [20.4950, 85.9330]]   # Khandagiri to Jagatpur; incidents lie on the fastest road between them
+  # derived: (Khurda 1189 + Cuttack 855 accidents in 2024) x 2358/6142 (National Highway share of Odisha road deaths) / 366 days
+  incidents_per_day: 2.14
+  # sourced: accidents per 3 h interval, India 2024, from 00:00 (MoRTH Table 7.3; 6118 with unknown time left out)
+  accidents_by_3h: [25001, 23398, 49395, 68287, 71386, 85010, 102897, 56215]
+  # call handling + crew answer + turnout average 3.53 min (sourced: Maharashtra 108, t1); the split in three is an assumption
+  operator_s: [40, 120]          # uniform
+  ack_s: [30, 0.6]               # lognormal: median, sigma
+  turnout_s: [85, 0.5]           # lognormal: median, sigma
+  scene_s: [480, 975]            # uniform; mean 12.12 min is sourced (Maharashtra 108, t3), the spread is an assumption
+  handover_s: [400, 900]         # uniform; mean 10.85 min is sourced (Maharashtra 108, t5), the spread is an assumption
+  road_noise: [0.9, 1.3]         # assumption: real driving time / static-speed ETA
+  checks_s: [3, 15]              # RoadResQ only, non-P1: decision checks, measured in the P4 browser walkthrough (STATUS.md)
+  hospital:
+    contact_s: [20, 60]          # assumption: RoadResQ operator chooses and contacts a facility after arrival or a refusal
+    answer_s: [90, 0.6]          # assumption: lognormal median, sigma; same draw for every policy
+    reject_rate: 0.10            # assumption: a facility refuses this patient; same draw for every policy
+  scenarios:                     # only the listed values differ from the ones above; all differences are assumptions
+    weekday_normal: {}
+    night_low_visibility:
+      hours: [18, 6]             # every incident falls between 18:00 and 06:00
+      turnout_s: [130, 0.5]
+      road_noise: [1.1, 1.6]
+    heavy_rain:                  # slower driving for every policy; ranking and ETAs do not know about the rain
+      road_noise: [1.2, 1.8]
+    unit_shortage:
+      units: 3                   # of the 10 seeded available ambulances, drawn per seed

@@ -39,6 +39,9 @@ ACK_S, TURNOUT_S = (25, 0.6), (50, 0.5)  # lognormal: median, sigma
 GPS = {"FRESH": 0.85, "STALE": 0.10, "UNAVAILABLE": 0.05}  # for units whose seeded feed is "ok"
 P_INCOMPLETE = 0.15  # a required step is still open after the handover
 OPERATOR_S, SCENE_S, HANDOVER_S, ROAD_NOISE = (20, 60), (480, 1200), (300, 600), (0.9, 1.3)
+# The published run; scenarios.py passes the calibrated values of config/simulation.yaml instead.
+DEFAULTS = {"operator_s": OPERATOR_S, "ack_s": ACK_S, "turnout_s": TURNOUT_S, "scene_s": SCENE_S, "handover_s": HANDOVER_S,
+            "road_noise": ROAD_NOISE, "checks_s": None, "hospital": None}
 # Policy rules.
 REASSIGN_S = 15  # RoadResQ: operator reaction after the acknowledgement limit
 OVERRIDE_S = 120  # RoadResQ: with no eligible unit for this long, the operator overrides the filters
@@ -66,6 +69,7 @@ class World:
     route_ms: list[float] = field(default_factory=list)
     match_ms: list[float] = field(default_factory=list)
     silent_rate: float = 0.15  # config/simulation.yaml
+    p: dict[str, Any] = field(default_factory=lambda: DEFAULTS)
 
     def rng(self, *key: Any) -> random.Random:
         """Own stream per question, so every policy meets the same crew, the same luck and the same road."""
@@ -75,6 +79,19 @@ class World:
         r = get_provider().matrix(origin, targets, direction)
         self.route_ms.append(r.search_ms)
         return r.legs
+
+
+def lognormal(rng: random.Random, median_sigma: tuple[float, float]) -> float:
+    return rng.lognormvariate(math.log(median_sigma[0]), median_sigma[1])
+
+
+def seeded_world() -> tuple[list[Unit], list[tuple[float, float]]]:
+    """The available ambulances and the TRAUMA_CENTRE facilities of the seed data."""
+    res = json.loads((DATA_DIR / "seed_resources.json").read_text(encoding="utf-8"))["resources"]
+    fac = json.loads((DATA_DIR / "seed_facilities.json").read_text(encoding="utf-8"))["facilities"]
+    return ([Unit(r["code"], capabilities(r["capability_tags"]), r["sim_gps"], (r["lat"], r["lon"]), (r["lat"], r["lon"]))
+             for r in res if r["type"] in policy("scoring")["assignable_types"] and r["availability"] == "AVAILABLE"],
+            [(f["lat"], f["lon"]) for f in fac if "TRAUMA_CENTRE" in f["capability_tags"]])
 
 
 def choose(w: World, inc: dict, tried: set[str], attempt: int, override: bool) -> tuple[Unit | None, str, int]:
@@ -115,7 +132,9 @@ def handle(w: World, inc: dict):
            **dict.fromkeys(("unit", "dispatch_s", "ack_s", "depart_s", "arrive_s", "arrival_limit_s", "deliver_s")),
            "operator_s": 0.0, "no_unit_wait_s": 0.0, "reassign_wait_s": 0.0, "crew_ack_s": None}  # parts of ack_s
     w.rows.append(row)
-    row["operator_s"] = w.rng("operator", me).uniform(*OPERATOR_S)
+    row["operator_s"] = w.rng("operator", me).uniform(*w.p["operator_s"])
+    if w.p["checks_s"] and w.policy == ROADRESQ and inc["priority"] != "P1":
+        row["operator_s"] += w.rng("checks", me).uniform(*w.p["checks_s"])
     yield env.timeout(row["operator_s"])
     tried: set[str] = set()
     waiting_since = env.now
@@ -134,7 +153,7 @@ def handle(w: World, inc: dict):
             row["dispatch_s"] = env.now - t0
         luck = w.rng("ack", me, unit.code, row["attempts"])
         row["attempts"] += 1
-        silent, ack = luck.random() < w.silent_rate, luck.lognormvariate(math.log(ACK_S[0]), ACK_S[1])
+        silent, ack = luck.random() < w.silent_rate, lognormal(luck, w.p["ack_s"])
         if w.policy == ROADRESQ and (silent or ack > sla_seconds("alert_accepted") + REASSIGN_S):
             yield env.timeout(sla_seconds("alert_accepted") + REASSIGN_S)
             row["reassign_wait_s"] += sla_seconds("alert_accepted") + REASSIGN_S
@@ -150,19 +169,52 @@ def handle(w: World, inc: dict):
     yield env.timeout(ack)
     caps = set(policy("scoring")["required_capability_by_priority"][inc["priority"]])
     row |= {"unit": unit.code, "ack_s": env.now - t0, "crew_ack_s": ack, "capable": not caps - unit.caps, "fresh_gps": gps == "FRESH"}
-    yield env.timeout(w.rng("turnout", me).lognormvariate(math.log(TURNOUT_S[0]), TURNOUT_S[1]))
+    yield env.timeout(lognormal(w.rng("turnout", me), w.p["turnout_s"]))
     row["depart_s"] = env.now - t0
     leg = w.legs(inc["pos"], [unit.pos], "to_origin")[0]  # from where the unit really is
     row["arrival_limit_s"] = sla_seconds("arrival", leg.distance_m / 1000)
-    yield env.timeout(leg.eta_s * w.rng("road", me).uniform(*ROAD_NOISE))
+    yield env.timeout(leg.eta_s * w.rng("road", me).uniform(*w.p["road_noise"]))
     row["arrive_s"] = env.now - t0
-    yield env.timeout(w.rng("scene", me).uniform(*SCENE_S))
+    if w.p["hospital"]:
+        yield from deliver(w, inc, row, unit, leg.distance_m, t0)
+        return
+    yield env.timeout(w.rng("scene", me).uniform(*w.p["scene_s"]))
     ways = w.legs(inc["pos"], w.hospitals, "from_origin")
     best = min((x.eta_s, k) for k, x in enumerate(ways) if x)
-    yield env.timeout(best[0] * w.rng("road2", me).uniform(*ROAD_NOISE) + w.rng("handover", me).uniform(*HANDOVER_S))
+    yield env.timeout(best[0] * w.rng("road2", me).uniform(*w.p["road_noise"]) + w.rng("handover", me).uniform(*w.p["handover_s"]))
     row["deliver_s"] = env.now - t0
     row["incomplete"] = w.rng("task", me).random() < P_INCOMPLETE
     unit.old_pos, unit.pos, unit.busy = unit.pos, w.hospitals[best[1]], False
+
+
+def deliver(w: World, inc: dict, row: dict, unit: Unit, distance_m: float, t0: float):
+    """Calibrated runs only: a hospital has to accept. RoadResQ asks from the arrival on scene, one facility at a time;
+    the baselines have no such step, so the crew asks at the door and drives on after a refusal."""
+    env, me, h = w.env, inc["id"], w.p["hospital"]
+    row |= {"distance_m": distance_m, "refusals": 0}
+    leave = env.now + w.rng("scene", me).uniform(*w.p["scene_s"])
+    here, left = inc["pos"], dict(enumerate(w.hospitals))
+    while True:
+        ways = w.legs(here, list(left.values()), "from_origin")
+        eta, k = min((x.eta_s, k) for k, x in zip(left, ways) if x)
+        ask = w.rng("hospital", me, k)
+        answer, refused = lognormal(ask, h["answer_s"]), len(left) > 1 and ask.random() < h["reject_rate"]
+        drive = eta * w.rng("road2", me).uniform(*w.p["road_noise"])
+        if w.policy == ROADRESQ:
+            yield env.timeout(w.rng("contact", me, k).uniform(*h["contact_s"]) + answer)
+        else:
+            yield env.timeout(max(0.0, leave - env.now) + drive + answer)
+        if not refused:
+            break
+        row["refusals"] += 1
+        here = here if w.policy == ROADRESQ else left[k]
+        del left[k]
+    row["accept_s"] = env.now - t0
+    if w.policy == ROADRESQ:
+        yield env.timeout(max(0.0, leave - env.now) + drive)
+    yield env.timeout(w.rng("handover", me).uniform(*w.p["handover_s"]))
+    row["deliver_s"] = env.now - t0
+    unit.old_pos, unit.pos, unit.busy = unit.pos, left[k], False
 
 
 def incidents(seed: int, n: int) -> list[dict]:
@@ -177,15 +229,10 @@ def incidents(seed: int, n: int) -> list[dict]:
 
 def run_all(seed: int, n: int, silent_rate: float | None = None) -> tuple[list[dict], dict[str, list[float]]]:
     silent_rate = policy("simulation")["silent_rate"] if silent_rate is None else silent_rate
-    res = json.loads((DATA_DIR / "seed_resources.json").read_text(encoding="utf-8"))["resources"]
-    fac = json.loads((DATA_DIR / "seed_facilities.json").read_text(encoding="utf-8"))["facilities"]
     rows, latency = [], {"route_search": [], "matching_roadresq": []}
     for name in POLICIES:
-        units = [Unit(r["code"], capabilities(r["capability_tags"]), r["sim_gps"],
-                      (r["lat"], r["lon"]), (r["lat"], r["lon"])) for r in res
-                 if r["type"] in policy("scoring")["assignable_types"] and r["availability"] == "AVAILABLE"]
-        w = World(simpy.Environment(), name, seed, units,
-                  [(f["lat"], f["lon"]) for f in fac if "TRAUMA_CENTRE" in f["capability_tags"]], silent_rate=silent_rate)
+        units, hospitals = seeded_world()
+        w = World(simpy.Environment(), name, seed, units, hospitals, silent_rate=silent_rate)
         for inc in incidents(seed, n):
             w.env.process(handle(w, inc))
         w.env.run()
