@@ -1,0 +1,80 @@
+{
+ "measured_at": "2026-12-24T05:56:17+00:00",
+ "machine": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel, 18 logical CPUs, 16.6 GB RAM, Windows-11-10.0.26300-SP0, Python 3.12.10",
+ "users": 50,
+ "cases": {
+  "started": 59,
+  "closed": 59,
+  "failed": 0
+ },
+ "requests": 56032,
+ "errors": {},
+ "server_tracebacks": 0,
+ "steps": [
+  {
+   "incidents_per_h": 100.0,
+   "measured_min": 2.0,
+   "requests_per_s": 38.3,
+   "http": {
+    "n": 4598,
+    "p50_ms": 188.2,
+    "p95_ms": 624.1,
+    "max_ms": 1296.2
+   },
+   "sse": {
+    "n": 8450,
+    "p50_ms": 32.7,
+    "p95_ms": 165.8,
+    "max_ms": 457.4
+   },
+   "api_cpu_pct_of_one_core": 26.1,
+   "busiest_generator_cpu_pct": 4.4
+  },
+  {
+   "incidents_per_h": 250.0,
+   "measured_min": 2.0,
+   "requests_per_s": 82.5,
+   "http": {
+    "n": 9906,
+    "p50_ms": 433.2,
+    "p95_ms": 980.2,
+    "max_ms": 2148.1
+   },
+   "sse": {
+    "n": 19500,
+    "p50_ms": 70.0,
+    "p95_ms": 427.6,
+    "max_ms": 722.8
+   },
+   "api_cpu_pct_of_one_core": 69.0,
+   "busiest_generator_cpu_pct": 9.6
+  },
+  {
+   "incidents_per_h": 500.0,
+   "measured_min": 4.0,
+   "requests_per_s": 92.0,
+   "http": {
+    "n": 22082,
+    "p50_ms": 1660.1,
+    "p95_ms": 3273.2,
+    "max_ms": 4822.1
+   },
+   "sse": {
+    "n": 72150,
+    "p50_ms": 688.0,
+    "p95_ms": 2074.0,
+    "max_ms": 3592.1
+   },
+   "api_cpu_pct_of_one_core": 102.8,
+   "busiest_generator_cpu_pct": 14.4
+  }
+ ],
+ "api_rss_mb": {
+  "first": 235.2,
+  "first_quarter_median": 243.25,
+  "last_quarter_median": 267.0,
+  "max": 291.6
+ },
+ "db_mb": 14.2,
+ "record_problems": []
+}
