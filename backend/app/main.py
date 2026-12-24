@@ -19,6 +19,7 @@ from app.services.bus import bus
 
 logging.basicConfig(level=logging.INFO, format='{"t":"%(asctime)s","lvl":"%(levelname)s","log":"%(name)s","msg":"%(message)s"}')
 log = logging.getLogger("roadresq")
+MAX_BODY_BYTES = 4_000_000  # the largest allowed upload is a 3 MB photo
 
 
 @asynccontextmanager
@@ -57,6 +58,17 @@ async def latency(request: Request, call_next):
         metrics.observe("api_latency", (time.perf_counter() - t0) * 1000,
                         {"route": f"{request.method} {path}", "status": resp.status_code})
     return resp
+
+
+@app.middleware("http")
+async def body_limit(request: Request, call_next):
+    """Refuse a large or unannounced body before reading it: the SOS endpoints are open to anyone."""
+    size = request.headers.get("content-length", "")
+    if "transfer-encoding" in request.headers and not size:
+        return errors.reply(411, "length_required", "Send a Content-Length header")
+    if size.isdigit() and int(size) > MAX_BODY_BYTES:
+        return errors.reply(413, "too_large", f"The request is larger than {MAX_BODY_BYTES // 1_000_000} MB")
+    return await call_next(request)
 
 
 for r in (auth.router, incidents.router, adapters.router, resources.router, response.router, referrals.router,

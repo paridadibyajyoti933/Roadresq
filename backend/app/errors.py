@@ -1,12 +1,17 @@
 """Consistent JSON errors: {"error": {"code", "message", "details"}}."""
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+log = logging.getLogger("roadresq")
 
 
 class ApiError(Exception):
@@ -31,10 +36,19 @@ def _body(code: str, message: str, details: Any = None) -> dict:
     return {"error": {"code": code, "message": message, "details": details}}
 
 
+def reply(status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(_body(code, message), status_code=status)
+
+
 def install(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api(_: Request, e: ApiError) -> JSONResponse:
         return JSONResponse(_body(e.code, e.message, e.details), status_code=e.status)
+
+    @app.exception_handler(OperationalError)
+    async def _db(_: Request, e: OperationalError) -> JSONResponse:
+        log.error("database unavailable: %s", e.orig)
+        return reply(503, "database_unavailable", "The database did not answer in time. Nothing was saved; try again.")
 
     @app.exception_handler(StarletteHTTPException)
     async def _http(_: Request, e: StarletteHTTPException) -> JSONResponse:

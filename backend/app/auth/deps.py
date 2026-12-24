@@ -58,7 +58,10 @@ class RateLimiter:
             if len(q) >= self.limit():
                 raise ApiError(429, "rate_limited", self.message)
             q.append(now)
+            if len(self.hits) > 10_000:  # one entry per address must not grow for ever
+                self.hits = defaultdict(deque, {k: v for k, v in self.hits.items() if v and now - v[-1] <= 60})
 
 
 sos_rate_limit = RateLimiter()
+details_rate_limit = RateLimiter(message="Too many changes from this device; try again in a minute, or dial 112.")
 upload_rate_limit = RateLimiter(lambda: settings.upload_rate_limit_per_min, "Too many uploads from this device; try again in a minute.")

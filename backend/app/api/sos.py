@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth.deps import actor_of, require, upload_rate_limit
+from app.auth.deps import actor_of, details_rate_limit, require, upload_rate_limit
 from app.config import settings
 from app.db import get_db
 from app.errors import ApiError, conflict, not_found
@@ -53,7 +53,7 @@ def sos_status(key: str, db: Session = Depends(get_db)) -> dict:
             "media": {k: db.query(Media).filter_by(incident_id=inc.id, kind=k).count() for k in ("photo", "voice")}}
 
 
-@router.post("/public/sos/{key}/details")
+@router.post("/public/sos/{key}/details", dependencies=[Depends(details_rate_limit)])
 def sos_details(key: str, body: SosDetailsIn, db: Session = Depends(get_db)) -> dict:
     inc = _by_key(db, key)
     if inc.workflow_state in ("CLOSED", "CANCELLED", "REJECTED"):
@@ -69,7 +69,7 @@ def sos_details(key: str, body: SosDetailsIn, db: Session = Depends(get_db)) -> 
 @router.post("/public/sos/{key}/media", status_code=201, dependencies=[Depends(upload_rate_limit)])
 async def sos_media(key: str, kind: Literal["photo", "voice"], request: Request, db: Session = Depends(get_db)) -> dict:
     """Raw body upload (one file per request). Validated, photos re-encoded without metadata."""
-    data = await request.body()  # shortcut: whole body in memory; fine for 3 MB caps, stream if caps grow
+    data = await request.body()  # shortcut: whole body in memory; capped by main.body_limit, stream if caps grow
     if not data:
         raise ApiError(400, "empty", "No file received")
     m = media.add(db, _by_key(db, key), kind, data, PUBLIC)

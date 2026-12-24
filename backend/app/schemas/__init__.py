@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 SourceType = Literal["CITIZEN_SOS", "OPERATOR", "SENSOR_MSD", "AIS140_SOS", "SIM_112", "RESPONDER"]
 Reason = Field(min_length=3, max_length=1000)
@@ -33,12 +33,19 @@ class IncidentCreate(Strict):
 
 
 class PublicSOS(Strict):
-    idempotency_key: str = Field(min_length=8, max_length=128)
+    idempotency_key: str = Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9._:-]+$")  # also used in URLs
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
     location_text: str | None = Field(None, max_length=300)
     reported_injured_count: int = Field(0, ge=0, le=200)
     description: str | None = Field(None, max_length=1000)
+
+    @field_validator("location_text", "description")
+    @classmethod
+    def _no_control_characters(cls, v: str | None) -> str | None:
+        if v and any(ord(c) < 32 and c not in "\t\n\r" for c in v):
+            raise ValueError("control characters are not allowed")
+        return v
 
 
 class IncidentPatch(Strict):
