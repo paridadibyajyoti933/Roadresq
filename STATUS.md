@@ -346,13 +346,14 @@ Results come from calibrated simulations and from tests on one laptop (18 logica
 | 1 Real data | DONE: OSM hospital list, sources with licences, `docs/assumptions.md`. No openly licensed location-level accident data found; district and state totals used |
 | 2 Calibrated scenarios, real-time mode | DONE: `scripts/run_scenarios`, `docs/simulation.md`; real time is the default, fast-forward has a badge |
 | 3 Shift report | DONE: page, CSV, PDF, all from the append-only record |
-| 4 Load and failure tests | PARTLY: load and failure tests done, **soak test running**. PostgreSQL does not work and is documented as a gap |
+| 4 Load and failure tests | PARTLY: load and failure tests done, **soak test valid for 100 minutes of the planned 4 hours** (the laptop slept), full run still to do. PostgreSQL does not work and is documented as a gap |
 | 5 Security and privacy | DONE: role matrix, audits (`docs/technical.md`), SOS limits, `docs/privacy.md`, record export |
 | 6 Contract and runbook | DONE: `docs/openapi.json`, `docs/integration.md`, contract tests, `docs/runbook.md`, `docs/manuals/` |
 | 7 Case reconstructions | DONE: three in `docs/cases/`, illustrative only |
 
 ## Measured
 - Load, 50 users, p50 / p95: 188 / 624 ms at 100 incidents per hour, 433 / 980 ms at 250, 1,660 / 3,273 ms at 500. 0 errors in 56,032 requests. **At 500 the API uses a whole core and is too slow.**
+- Soak, 60 incidents per hour, 100 minutes: API memory 240 MB (first quarter) to 236 MB (last quarter), 99 of 101 cases closed and 2 in work, no failed case request. Answer times and errors of the open pages were lost with the stopped run.
 - Failure tests: 33 of 33 checks passed; restart in 8.7 s.
 - Calibrated simulation, 30 seeds, 456 incidents per method and scenario: without an owner RoadResQ 0, baselines 58 to 66; RoadResQ's median arrival 1.6 to 2.9 minutes later than the straight-line baseline.
 
