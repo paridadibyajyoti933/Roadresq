@@ -51,6 +51,15 @@ function LiveBadge() {
   );
 }
 
+/** Shown on every screen while simulated units move faster than real time. */
+function FastForward() {
+  const [speed, setSpeed] = useState(1);
+  useEffect(() => void api<{ playback_speed: number }>("/health").then((h) => setSpeed(h.playback_speed), () => undefined), []);
+  useLive((m) => void (m.topic === "playback.updated" && setSpeed(Number(m.data.speed))));
+  return speed === 1 ? null
+    : <span className="chip late" role="status" title={`Simulated units move ${speed} times faster than their ETA. Timers run in real time.`}>⏩ Fast-forward {speed}×</span>;
+}
+
 /** Open escalations for operators: the bell count. */
 function Bell({ lang }: { lang: Lang }) {
   const [n, setN] = useState<number | null>(null);
@@ -155,6 +164,7 @@ export function App() {
             )}
             {!session && <><a href="/welcome.html">Home</a><a href="#/sos">Public SOS</a><a href="#/help">Help</a></>}
             <span className="spacer" />
+            <FastForward />
             {session && <LiveBadge />}
             {role && OPS.includes(role) && <Bell lang={prefs.lang} />}
             <select className="compact" value={prefs.lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label="Label language">

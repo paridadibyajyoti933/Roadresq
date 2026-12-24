@@ -35,6 +35,7 @@ class Leg:
     distance_m: float
     snap_m: float  # target point to the nearest road node; not included in the ETA
     path: list[LatLon] = field(default_factory=list)  # in travel direction
+    times: list[float] = field(default_factory=list)  # seconds from the start of the path, one per point
 
 
 @dataclass
@@ -67,7 +68,8 @@ class HaversineFallbackProvider:
         for t in targets:
             d = haversine_m(*origin, *t) * p["road_factor_haversine"]
             ends = [t, origin] if direction == "to_origin" else [origin, t]
-            legs.append(Leg(d / (p["haversine_kmh"] / 3.6), d, 0.0, ends if with_path else []))
+            eta = d / (p["haversine_kmh"] / 3.6)
+            legs.append(Leg(eta, d, 0.0, ends, [0.0, eta]) if with_path else Leg(eta, d, 0.0))
         return RouteResult(self.name, clock.now(), (time.perf_counter() - t0) * 1000, 0.0, legs)
 
 
@@ -125,25 +127,35 @@ class OsmGraphProvider:
             self._cache[key] = (now, tree)
         return tree
 
-    def _walk(self, node: int, pred: np.ndarray, direction: Direction, with_path: bool) -> tuple[float, list[LatLon]]:
+    def _walk(self, node: int, pred: np.ndarray, direction: Direction, with_path: bool) -> tuple[float, list[LatLon], list[float]]:
         """Length and shape from the target back to the origin along the search tree."""
-        length, path, n = 0.0, [], node
+        length, path, times, at, n = 0.0, [], [], 0.0, node
         while n >= 0:
             if with_path:
                 path.append(self.pos[n])
+                times.append(at)
             p = int(pred[n])
             if p < 0:
                 break
             u, v = (n, p) if direction == "to_origin" else (p, n)  # the real road direction
-            _, metres, shape = self.edge[(u, v)]
+            secs, metres, shape = self.edge[(u, v)]
             length += metres
             if with_path:
                 pts = [(shape[i], shape[i + 1]) for i in range(0, len(shape), 2)]
-                path.extend(pts if direction == "to_origin" else pts[::-1])
+                pts = pts if direction == "to_origin" else pts[::-1]
+                bends = [self.pos[n], *pts, self.pos[p]]
+                part = [math.dist(a, b) for a, b in zip(bends, bends[1:])]  # constant speed within one road segment
+                done = 0.0
+                for q, d in zip(pts, part):
+                    done += d
+                    path.append(q)
+                    times.append(at + secs * done / (sum(part) or 1))
+                at += secs
             n = p
         if direction == "from_origin":
             path.reverse()
-        return length, path
+            times = [at - t for t in reversed(times)]
+        return length, path, times
 
     @lru_cache(maxsize=64)  # noqa: B019: one provider for the process lifetime
     def reach(self, src: int, seconds: float) -> list[list[float]]:
@@ -168,8 +180,8 @@ class OsmGraphProvider:
             if snap_m > max_snap or math.isinf(dist[node]):
                 legs.append(None)
                 continue
-            length, path = self._walk(node, pred, direction, with_path)
-            legs.append(Leg(float(dist[node]), length, snap_m, path))
+            length, path, times = self._walk(node, pred, direction, with_path)
+            legs.append(Leg(float(dist[node]), length, snap_m, path, times))
         return RouteResult(self.name, clock.now(), (time.perf_counter() - t0) * 1000, origin_snap, legs)
 
 

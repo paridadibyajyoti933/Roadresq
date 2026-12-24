@@ -11,7 +11,7 @@ from tests.test_scenarios import tick
 
 def test_waterfall_adds_up_and_shows_the_late_step(client, op):
     """M7 gate data: the demo incident whose first crew never acknowledged."""
-    Runner(client, "demo1234", sleep=tick).play("02")
+    Runner(client, "demo1234", speed=60, sleep=tick).play("02")
     w = client.get("/api/analytics/waterfall/1", headers=op).json()
     assert abs(sum(s["seconds"] for s in w["stages"]) - w["total_s"]) < 1 and not w["open"]
     assert [s["state"] for s in w["stages"]][-1] == "HANDOVER"
@@ -36,7 +36,7 @@ def test_open_incident_and_unfinished_steps(client, op):
 
 
 def test_kept_open_is_counted(client, op):
-    Runner(client, "demo1234", sleep=tick).play("08")
+    Runner(client, "demo1234", speed=60, sleep=tick).play("08")
     kept = client.get("/api/analytics/lifecycle", headers=op).json()["kept_open"]
     assert len(kept) == 1 and "Inform police" in kept[0]["missing"][0]
 

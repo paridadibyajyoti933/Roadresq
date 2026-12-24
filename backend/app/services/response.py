@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.adapters import sim_notify
 from app.errors import conflict
 from app.models import ClientAction, Incident, Resource, ResourceAssignment
-from app.services import checklist, state_machine, views
+from app.services import checklist, playback, state_machine, views
 from app.services.clock import clock, iso, naive_utc
 from app.services.events import Actor, record
 from app.services.lifecycle import release_assignment
@@ -79,7 +79,7 @@ def advance(db: Session, a: ResourceAssignment, action: str, actor: Actor) -> No
     s, now = STEPS[action], clock.now()
     inc = _claim(db, a, action, (s.frm,), {"status": s.to, s.stamp: now})
     note = f"{db.get(Resource, a.resource_id).code}: {action}"
-    state_machine.transition(db, inc, s.state, actor, note=note)
+    state_machine.transition(db, inc, s.state, actor, note=note, data=playback.mark(db))
     if s.done_key:
         complete_key(db, inc.id, s.done_key, actor, note)
     if s.next_key:

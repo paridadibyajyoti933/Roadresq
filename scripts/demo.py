@@ -72,7 +72,7 @@ def camera_moment(r: Runner, pause: float) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("scenarios", nargs="*", default=["1", "2", "5", "8"])
-    ap.add_argument("--speed", type=float, default=60, help="how many times faster than the ETA units move")
+    ap.add_argument("--speed", type=float, default=60, help="fast-forward factor, shown as a badge in the app; 1 = real time")
     ap.add_argument("--pause", type=float, default=1, help="seconds after each caption")
     ap.add_argument("--delay", type=float, default=15, help="seconds to open the browser before the story starts")
     ap.add_argument("--exit", action="store_true", help="stop the servers at the end")
@@ -102,12 +102,15 @@ def main() -> int:
                                       stderr=log))
         wait_up(WEB, procs[1])
         print(f"\nSIMULATED DEMO / SYNTHETIC DATA. Nothing real is dispatched.\nOpen {WEB} and sign in as operator1. "
-              f"The story starts in {a.delay:g} s. Units move at {a.speed:g}x playback speed.", flush=True)
+              f"The story starts in {a.delay:g} s. "
+              + ("Units move in real time." if a.speed == 1 else f"FAST-FORWARD: units move {a.speed:g} times faster than their ETA; timers do not."), flush=True)
         time.sleep(a.delay)
         with httpx.Client(base_url=API, timeout=30) as client:
             runner = Runner(client, settings.demo_password, a.speed, a.pause)
+            runner.playback(a.speed)
             for n in a.scenarios:
                 runner.play(n)
+            runner.playback(1)
             camera_moment(runner, a.pause)
         print("\nDemo finished: every scenario ended as expected.", flush=True)
         if not a.exit:

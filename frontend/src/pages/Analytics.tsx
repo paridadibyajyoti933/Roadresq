@@ -74,7 +74,7 @@ export function Analytics() {
   return (
     <div className="stack">
       <div className="row"><h1 style={{ margin: 0 }}>Analytics</h1><button className="secondary" onClick={load}>Refresh</button></div>
-      <div className="alert warn">Prototype measurements on synthetic incidents. Scenario ambulances drive faster than real time, so arrival and delivery times here say nothing about real service levels.</div>
+      <div className="alert warn">Prototype measurements on synthetic incidents. In fast-forward demos the units drive faster than real time, so arrival and delivery times of those cases are too short. Nothing here shows real service levels.</div>
       {err && <div className="alert error" role="alert">{err}</div>}
 
       <section className="tiles" aria-label="Summary">

@@ -1,6 +1,6 @@
 """Play scripted scenarios (data/scenarios/*.json) through the real HTTP API, as SIMULATED actors.
 
-Usage: python simulator/scenario_runner/runner.py 1 5 [--speed 60] [--pause 1]   (the API must be running)
+Usage: python simulator/scenario_runner/runner.py 1 5 [--speed 1] [--pause 1]   (the API must be running)
 
 A step may hold: say, include (another file), set (variables), as (username), call ("METHOD /path"), body,
 status (expected HTTP status, default any 2xx), expect ({path: value or {"contains": [...]}}), save ({name: path}),
@@ -50,21 +50,19 @@ def holds(actual: Any, want: Any) -> bool:
     return actual == want
 
 
-def along(line: list[list[float]], fraction: float) -> list[float]:
-    """Point at a fraction of the length of a [lat, lon] line."""
-    legs = [math.dist((a[0], a[1] * 0.94), (b[0], b[1] * 0.94)) for a, b in zip(line, line[1:])]  # 0.94 = cos(20 deg)
-    left = fraction * sum(legs)
-    for a, b, d in zip(line, line[1:], legs):
-        if d and left <= d:
-            return [a[0] + (b[0] - a[0]) * left / d, a[1] + (b[1] - a[1]) * left / d]
-        left -= d
+def along(line: list[list[float]], times: list[float], t: float) -> list[float]:
+    """Point of a [lat, lon] line after t seconds, given the driving time to each of its points."""
+    for a, b, ta, tb in zip(line, line[1:], times, times[1:]):
+        if ta <= t < tb:
+            return [a[0] + (b[0] - a[0]) * (t - ta) / (tb - ta), a[1] + (b[1] - a[1]) * (t - ta) / (tb - ta)]
     return line[-1]
 
 
 class Runner:
-    def __init__(self, client: httpx.Client, password: str, speed: float = 60, pause: float = 0,
-                 sleep: Callable[[float], None] = time.sleep) -> None:
+    def __init__(self, client: httpx.Client, password: str, speed: float = 1, pause: float = 0,
+                 sleep: Callable[[float], None] = time.sleep, now: Callable[[], float] = time.monotonic) -> None:
         self.client, self.password, self.speed, self.pause, self.sleep = client, password, speed, pause, sleep
+        self.now = now
         self.tokens: dict[str, str] = {}
         self.vars: dict[str, Any] = {}
 
@@ -138,8 +136,15 @@ class Runner:
             self.tokens[user] = r.json()["token"]
         return self.tokens[user]
 
+    def playback(self, speed: float) -> None:
+        """Tell the app, which shows a fast-forward badge unless the speed is 1."""
+        code, data = self.call("admin1", "PATCH /admin/playback", {"speed": speed})
+        if code != 200:
+            raise ScenarioError(f"Playback speed refused: {json.dumps(data)}")
+
     def drive(self, unit: str, to: list[float]) -> None:
-        """Move a unit along the computed road route, `speed` times faster than its static-speed ETA."""
+        """Move a unit along the computed road route at the speed of each road, so that it arrives after its ETA
+        (divided by `speed`; 1 = real time). The gap between a point and the mapped road takes no time, as in the ETA."""
         crew = f"resp-{unit}"
         r = pick(self.call(crew, "GET /resources")[1], f"code={unit}")
         here = [r["last_lat"], r["last_lon"]]
@@ -148,31 +153,37 @@ class Runner:
         if code != 200:
             raise ScenarioError(f"No route for {unit}: {json.dumps(route)}")
         line = [here, *([lat, lon] for lon, lat in route["geometry"]), to]
+        times = [0.0, *route["times_s"], route["eta_s"]]
         fixes = max(2, round(route["eta_s"] / self.speed / TICK_S))
-        print(f"  {unit} drives {route['distance_m'] / 1000:.1f} km at {self.speed:g}x playback", flush=True)
+        mode = "in real time" if self.speed == 1 else f"in {self.speed:g}x fast-forward"
+        print(f"  {unit} drives {route['distance_m'] / 1000:.1f} km, ETA {route['eta_s'] / 60:.1f} min, {mode}", flush=True)
+        start = self.now()
         for k in range(1, fixes + 1):
-            lat, lon = along(line, k / fixes)
+            lat, lon = along(line, times, route["eta_s"] * k / fixes)
             code, data = self.call(crew, f"PATCH /resources/{r['id']}/location", {"lat": lat, "lon": lon})
             if code != 200:
                 raise ScenarioError(f"GPS fix for {unit} refused: {json.dumps(data)}")
-            self.sleep(TICK_S)
+            self.sleep(max(0.0, start + k * TICK_S - self.now()))  # by the clock, so API time does not add up
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Play SIMULATED scenarios through the RoadResQ API")
     ap.add_argument("scenarios", nargs="+", help="scenario numbers, e.g. 1 2 5 8")
     ap.add_argument("--url", default="http://127.0.0.1:8000")
-    ap.add_argument("--speed", type=float, default=60, help="how many times faster than the ETA units move")
+    ap.add_argument("--speed", type=float, default=1, help="1 = real time (default); up to 60 = fast-forward, shown as a badge in the app")
     ap.add_argument("--pause", type=float, default=1, help="seconds after each caption")
     a = ap.parse_args()
     with httpx.Client(base_url=a.url, timeout=30) as client:
         runner = Runner(client, os.environ.get("DEMO_PASSWORD", "demo1234"), a.speed, a.pause)
         try:
+            runner.playback(a.speed)
             for n in a.scenarios:
                 runner.play(n)
         except ScenarioError as e:
             print(f"FAILED: {e}", file=sys.stderr)
             return 1
+        finally:
+            runner.playback(1)
     print("\nAll scenarios finished as expected.")
     return 0
 

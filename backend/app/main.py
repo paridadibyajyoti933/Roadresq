@@ -6,14 +6,15 @@ import logging
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
 
 from app import errors
 from app.api import admin, adapters, cameras, sos, analytics, auth, incidents, referrals, resources, response, routes, stream
 from app.config import settings
-from app.db import SessionLocal, init_db
-from app.services import admin_config, metrics, routing
+from app.db import SessionLocal, get_db, init_db
+from app.services import admin_config, metrics, playback, routing
 from app.services.bus import bus
 
 logging.basicConfig(level=logging.INFO, format='{"t":"%(asctime)s","lvl":"%(levelname)s","log":"%(name)s","msg":"%(message)s"}')
@@ -64,5 +65,5 @@ for r in (auth.router, incidents.router, adapters.router, resources.router, resp
 
 
 @app.get("/api/health", tags=["meta"])
-def health() -> dict:
-    return {"ok": True, "simulated": True, "notice": "SIMULATED DEMO / SYNTHETIC DATA"}
+def health(db: Session = Depends(get_db)) -> dict:
+    return {"ok": True, "simulated": True, "playback_speed": playback.speed(db), "notice": "SIMULATED DEMO / SYNTHETIC DATA"}

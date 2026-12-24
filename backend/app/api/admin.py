@@ -13,8 +13,8 @@ from app.auth.deps import actor_of
 from app.config import settings
 from app.errors import conflict, not_found
 from app.models import Camera, Facility, Resource
-from app.schemas import ConfigIn, FacilityEditIn, KillSwitchIn, UnitStatusIn
-from app.services import admin_config, cameras, alerts, analytics, decision, views
+from app.schemas import ConfigIn, FacilityEditIn, KillSwitchIn, PlaybackIn, UnitStatusIn
+from app.services import admin_config, cameras, alerts, analytics, decision, playback, views
 from app.services.bus import enqueue
 from app.services.clock import clock
 from app.services.views import row
@@ -58,6 +58,17 @@ def set_kill_switch(body: KillSwitchIn, db: Session = Depends(get_db), user: Use
 
 def _audit(db: Session, user: User, target: str, old: object, new: object) -> None:
     db.add(AuditLog(at=clock.now(), actor=user.username, target=target, old_value=str(old), new_value=str(new)))
+
+
+@router.patch("/playback")
+def set_playback(body: PlaybackIn, db: Session = Depends(get_db), user: User = Depends(require("admin"))) -> dict:
+    """Demo control: how fast the scenario runner moves SIMULATED units. Shown on every screen when it is not 1."""
+    if (old := playback.speed(db)) != body.speed:
+        db.merge(AppSetting(key=playback.KEY, value=str(body.speed)))
+        _audit(db, user, playback.KEY, old, body.speed)
+        enqueue(db, "playback.updated", {"speed": body.speed})
+        db.commit()
+    return {"speed": body.speed}
 
 
 @router.get("/overview")

@@ -130,6 +130,10 @@ class KillSwitchIn(Strict):
     on: bool
 
 
+class PlaybackIn(Strict):
+    speed: float = Field(ge=1, le=60)  # 1 = real time
+
+
 class FeedbackIn(Strict):
     useful: bool
 
