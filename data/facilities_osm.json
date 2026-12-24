@@ -1,0 +1,1841 @@
+{
+ "_note": "Hospitals, ambulance stations and fire stations tagged in OpenStreetMap inside the corridor, fetched 2026-12-24. Unverified: names, positions and emergency tags may be wrong or out of date. Review by hand before use. Data © OpenStreetMap contributors, ODbL 1.0.",
+ "facilities": [
+  {
+   "kind": "fire_station",
+   "osm": "way/490263013",
+   "name": "Baramunda Fire Station",
+   "lat": 20.27905,
+   "lon": 85.7993,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/8870030863",
+   "name": "AIIMS Hospital",
+   "lat": 20.23174,
+   "lon": 85.77367,
+   "emergency_tag": "no",
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/490265841",
+   "name": "AIIMS, Bhubaneswar",
+   "lat": 20.23125,
+   "lon": 85.77407,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/4568155202",
+   "name": "ARC Hospital",
+   "lat": 20.54565,
+   "lon": 85.90397,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970660",
+   "name": "ASG Eye Hospital",
+   "lat": 20.27465,
+   "lon": 85.8456,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085481899",
+   "name": "Add Hospital Pvt Ltd",
+   "lat": 20.46796,
+   "lon": 85.89524,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085481906",
+   "name": "Aditya Ashwini Hospital",
+   "lat": 20.33021,
+   "lon": 85.82248,
+   "emergency_tag": "yes",
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755707",
+   "name": "Advanced Eye Care Hospital",
+   "lat": 20.27854,
+   "lon": 85.79482,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071253",
+   "name": "Ama Clinic",
+   "lat": 20.47469,
+   "lon": 85.83949,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970679",
+   "name": "Amri Hospitals",
+   "lat": 20.28809,
+   "lon": 85.84665,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7087304436",
+   "name": "Ananta Jyot Eye Hospital",
+   "lat": 20.31491,
+   "lon": 85.82162,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970700",
+   "name": "Ananya Hospital",
+   "lat": 20.26101,
+   "lon": 85.85136,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085358079",
+   "name": "Annapurna Memorial Hospital",
+   "lat": 20.24646,
+   "lon": 85.83661,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7079232025",
+   "name": "Annapurnanursing Homeand Disgonstic Centre",
+   "lat": 20.47673,
+   "lon": 85.88931,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755732",
+   "name": "Apex Hospital and Maternity Centre",
+   "lat": 20.27309,
+   "lon": 85.79863,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/3777142424",
+   "name": "Apollo Hospitals",
+   "lat": 20.30564,
+   "lon": 85.83164,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071274",
+   "name": "Asha Nursing Home",
+   "lat": 20.49683,
+   "lon": 85.91524,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071310",
+   "name": "Ashwini Hospital",
+   "lat": 20.45047,
+   "lon": 85.88952,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/489994956",
+   "name": "Ashwini Hospital",
+   "lat": 20.47376,
+   "lon": 85.84944,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970657",
+   "name": "Astang Ayurvedic Hospital",
+   "lat": 20.24158,
+   "lon": 85.80608,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755768",
+   "name": "Ayurprakruthi Ayurveda Hospital",
+   "lat": 20.26014,
+   "lon": 85.78575,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081686541",
+   "name": "Ayush Hospital",
+   "lat": 20.29614,
+   "lon": 85.83412,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/11742948991",
+   "name": "BP LABS",
+   "lat": 20.47267,
+   "lon": 85.88613,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755715",
+   "name": "Baidyanath Memorial Hospital",
+   "lat": 20.34235,
+   "lon": 85.82337,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/1428930775",
+   "name": "Baimundi Nursing Home",
+   "lat": 20.48589,
+   "lon": 85.83988,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755759",
+   "name": "Baramunda Homeopathy Hospital",
+   "lat": 20.26709,
+   "lon": 85.7994,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755746",
+   "name": "Baramunda Hospital",
+   "lat": 20.27217,
+   "lon": 85.80273,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071283",
+   "name": "Barsha Hospital",
+   "lat": 20.45877,
+   "lon": 85.88765,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755713",
+   "name": "Bhubaneshwar Hospital",
+   "lat": 20.33396,
+   "lon": 85.80974,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7087304446",
+   "name": "Bhubaneswar Medical Research Institute and Nursing Home",
+   "lat": 20.32191,
+   "lon": 85.81986,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081843195",
+   "name": "Bibhuti Bhusan Memorial Dental Hospital and Research Center",
+   "lat": 20.46994,
+   "lon": 85.88842,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071258",
+   "name": "Blue Line Hospital",
+   "lat": 20.47581,
+   "lon": 85.85222,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/340644738",
+   "name": "Capital Hospital (Bhubaneswar)",
+   "lat": 20.26012,
+   "lon": 85.82271,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/4794225133",
+   "name": "Care hospital unit 2",
+   "lat": 20.32143,
+   "lon": 85.81286,
+   "emergency_tag": "yes",
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755742",
+   "name": "Central Hospital",
+   "lat": 20.32118,
+   "lon": 85.83556,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7048463726",
+   "name": "Chanakya Hospital",
+   "lat": 20.46852,
+   "lon": 85.89343,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7210922180",
+   "name": "Chandralaya Hospital",
+   "lat": 20.47275,
+   "lon": 85.87349,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755724",
+   "name": "Chandrasekharpur Hospital",
+   "lat": 20.32942,
+   "lon": 85.81777,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071288",
+   "name": "Children Hospital",
+   "lat": 20.46328,
+   "lon": 85.88298,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/489211717",
+   "name": "City Hospital, Cuttack",
+   "lat": 20.46733,
+   "lon": 85.86811,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755749",
+   "name": "City Primary Hospital",
+   "lat": 20.32859,
+   "lon": 85.83856,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085410058",
+   "name": "Cuttack Laparoscopic Hospital",
+   "lat": 20.4525,
+   "lon": 85.88565,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/11691543911",
+   "name": "DR AGARWAL SKINCARE",
+   "lat": 20.47015,
+   "lon": 85.89624,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071261",
+   "name": "Das Hospital",
+   "lat": 20.46697,
+   "lon": 85.88366,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081842631",
+   "name": "Deepak Clinic And Nursing Home",
+   "lat": 20.29223,
+   "lon": 85.84472,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085146034",
+   "name": "Department Of Cardiology",
+   "lat": 20.47119,
+   "lon": 85.89313,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085654900",
+   "name": "Devi Nursing Home",
+   "lat": 20.46949,
+   "lon": 85.89586,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970637",
+   "name": "Dr. Agarwal's Eye Hospital",
+   "lat": 20.28703,
+   "lon": 85.84658,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/292410137",
+   "name": "Dr. Agarwal's Eye Hospital",
+   "lat": 20.44836,
+   "lon": 85.89854,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/11691668230",
+   "name": "Dr. S Rajkumar Clinic",
+   "lat": 20.47795,
+   "lon": 85.87999,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7087305348",
+   "name": "Drishti Eye care",
+   "lat": 20.47632,
+   "lon": 85.88589,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755720",
+   "name": "ECOS Rotary Royal Eye Hospital",
+   "lat": 20.35841,
+   "lon": 85.83193,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/4568155198",
+   "name": "ESI Hospital",
+   "lat": 20.54235,
+   "lon": 85.91119,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071249",
+   "name": "ESI Hospital",
+   "lat": 20.54379,
+   "lon": 85.90438,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/466594727",
+   "name": "ESI Hospital",
+   "lat": 20.30033,
+   "lon": 85.8208,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071263",
+   "name": "ESIC Hospital",
+   "lat": 20.51347,
+   "lon": 85.88376,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755704",
+   "name": "Eye Hospital",
+   "lat": 20.35196,
+   "lon": 85.82654,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970642",
+   "name": "Gastro and Kidney Care Hospital",
+   "lat": 20.28783,
+   "lon": 85.81065,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755726",
+   "name": "Gastro and Kidney Hospital",
+   "lat": 20.32496,
+   "lon": 85.82026,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071289",
+   "name": "Geeta Memorial Hospital",
+   "lat": 20.47641,
+   "lon": 85.89964,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/14040461150",
+   "name": "Genesis Healing Centre",
+   "lat": 20.36334,
+   "lon": 85.82624,
+   "emergency_tag": "no",
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970662",
+   "name": "Global Health Care",
+   "lat": 20.26093,
+   "lon": 85.83882,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970658",
+   "name": "Global Hospital",
+   "lat": 20.27275,
+   "lon": 85.83578,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7079216286",
+   "name": "Good Luck Hospital Pvt Ltd",
+   "lat": 20.47526,
+   "lon": 85.88664,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7208902737",
+   "name": "Goverment hospital,Bhingarpur",
+   "lat": 20.2611,
+   "lon": 85.93128,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755697",
+   "name": "Government Ayurvedic Hospital",
+   "lat": 20.26084,
+   "lon": 85.78702,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970708",
+   "name": "Government Ayurvedic Hospital",
+   "lat": 20.25253,
+   "lon": 85.83802,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701747908",
+   "name": "Government Hospital",
+   "lat": 20.3779,
+   "lon": 85.88845,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755743",
+   "name": "Government Hospital",
+   "lat": 20.32867,
+   "lon": 85.81804,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755755",
+   "name": "Government Hospital",
+   "lat": 20.33026,
+   "lon": 85.81422,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970682",
+   "name": "Government Hospital",
+   "lat": 20.2462,
+   "lon": 85.80812,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970718",
+   "name": "Government Hospital",
+   "lat": 20.29431,
+   "lon": 85.81368,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081521254",
+   "name": "HCG Panda Cancer Hospital",
+   "lat": 20.38724,
+   "lon": 85.88669,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7078980206",
+   "name": "Health Care Nurshing Home",
+   "lat": 20.46075,
+   "lon": 85.88757,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7079232000",
+   "name": "Health Line",
+   "lat": 20.46658,
+   "lon": 85.88747,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755731",
+   "name": "Health Point Hospital",
+   "lat": 20.32575,
+   "lon": 85.81914,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7079268142",
+   "name": "Hemlata Hospitals and Research Centre",
+   "lat": 20.31594,
+   "lon": 85.81688,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7079232145",
+   "name": "Hi Tech Medical College, Bhubaneswar",
+   "lat": 20.30391,
+   "lon": 85.87846,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7206421468",
+   "name": "Hosp. Nuabanta",
+   "lat": 20.36887,
+   "lon": 85.85734,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/13546459613",
+   "name": "IGKC Multispecialty Hospital",
+   "lat": 20.27434,
+   "lon": 85.76403,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/2445342986",
+   "name": "IMS SUM Hospital",
+   "lat": 20.28348,
+   "lon": 85.76966,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/2445343009",
+   "name": "Institute of Dental Sciences",
+   "lat": 20.28285,
+   "lon": 85.76737,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7051098081",
+   "name": "Jagannath Hospital",
+   "lat": 20.28995,
+   "lon": 85.84486,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7051124622",
+   "name": "Jagannath Seva Sadan",
+   "lat": 20.26058,
+   "lon": 85.83729,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701568085",
+   "name": "Janani Hospital",
+   "lat": 20.2169,
+   "lon": 85.85243,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071282",
+   "name": "Janasevak Hospital",
+   "lat": 20.52823,
+   "lon": 85.91627,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/489998729",
+   "name": "Jpm Rotary Eye Hospital and Research Institute",
+   "lat": 20.47353,
+   "lon": 85.84612,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/289349935",
+   "name": "Kalinga Hospital",
+   "lat": 20.31329,
+   "lon": 85.81862,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085703183",
+   "name": "Kanungo Insitute Of Diabetes Specialities",
+   "lat": 20.24505,
+   "lon": 85.78513,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085479263",
+   "name": "Kar Vision Eye Hospital",
+   "lat": 20.27978,
+   "lon": 85.84423,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071292",
+   "name": "Kidy Care Hospital",
+   "lat": 20.48502,
+   "lon": 85.8511,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071266",
+   "name": "Krishna Hospital",
+   "lat": 20.44793,
+   "lon": 85.89707,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755721",
+   "name": "L V Prasad Eye Hospital",
+   "lat": 20.35109,
+   "lon": 85.8253,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970648",
+   "name": "Lath ENT Centre",
+   "lat": 20.28147,
+   "lon": 85.85541,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701747944",
+   "name": "Laxmi Hospital",
+   "lat": 20.41476,
+   "lon": 85.85871,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970695",
+   "name": "Laxmi Hospital",
+   "lat": 20.23648,
+   "lon": 85.81308,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7213919111",
+   "name": "Leprosy Home & Hospital",
+   "lat": 20.46093,
+   "lon": 85.91804,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7053682407",
+   "name": "Lilima Hospital and Research Centre",
+   "lat": 20.46713,
+   "lon": 85.88412,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/2928932109",
+   "name": "Lion's Eye Hospital",
+   "lat": 20.29323,
+   "lon": 85.81142,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7053681974",
+   "name": "Lions Eye Hospital, Khordha",
+   "lat": 20.29328,
+   "lon": 85.81172,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071276",
+   "name": "Lipsa Hospital",
+   "lat": 20.44957,
+   "lon": 85.90023,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081686566",
+   "name": "Lv Prasad Eye Institute",
+   "lat": 20.34641,
+   "lon": 85.81617,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081686574",
+   "name": "M. M. Medicare",
+   "lat": 20.45037,
+   "lon": 85.90211,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/11742921120",
+   "name": "MEDPLUS",
+   "lat": 20.46832,
+   "lon": 85.8959,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071273",
+   "name": "Mahapatra Hospital",
+   "lat": 20.46694,
+   "lon": 85.883,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071285",
+   "name": "Mahima Nursing Home",
+   "lat": 20.46258,
+   "lon": 85.89076,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755769",
+   "name": "Mamata Hospital",
+   "lat": 20.32163,
+   "lon": 85.8175,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/236359578",
+   "name": "Manipal Hospital Bhubaneswar",
+   "lat": 20.26018,
+   "lon": 85.77748,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7059164419",
+   "name": "Matrenity Care Hospital",
+   "lat": 20.29433,
+   "lon": 85.84415,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755745",
+   "name": "Maxfort Hospital",
+   "lat": 20.33978,
+   "lon": 85.82107,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7059175549",
+   "name": "Medi-Era Hospitals and Research Institute",
+   "lat": 20.47099,
+   "lon": 85.89637,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7078980398",
+   "name": "Melvin Jones Lions Eye Hospital",
+   "lat": 20.4821,
+   "lon": 85.85664,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7051296367",
+   "name": "Millenium Hospitals Private Limited",
+   "lat": 20.28597,
+   "lon": 85.80732,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7051329498",
+   "name": "Moon Hospitals Pvt. Ltd.",
+   "lat": 20.46379,
+   "lon": 85.91097,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701568099",
+   "name": "Muncipal Hospital",
+   "lat": 20.23095,
+   "lon": 85.84204,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/1428305062",
+   "name": "Munna medicine store",
+   "lat": 20.23997,
+   "lon": 85.83329,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701747918",
+   "name": "NDRF Hospital",
+   "lat": 20.43315,
+   "lon": 85.77374,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/11742949134",
+   "name": "NEW LIFE",
+   "lat": 20.4741,
+   "lon": 85.88783,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/11691500034",
+   "name": "NURSING HOME",
+   "lat": 20.46689,
+   "lon": 85.89715,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970665",
+   "name": "National City Medical",
+   "lat": 20.28132,
+   "lon": 85.8481,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081843200",
+   "name": "Neelachal Hospital Pvt Ltd - Bhubaneshwar",
+   "lat": 20.27079,
+   "lon": 85.84543,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755730",
+   "name": "Netralaya Eye Hospital",
+   "lat": 20.31495,
+   "lon": 85.82144,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071260",
+   "name": "Nigam Hospital",
+   "lat": 20.46623,
+   "lon": 85.88419,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071256",
+   "name": "Nilachala Hospital",
+   "lat": 20.48298,
+   "lon": 85.81772,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071259",
+   "name": "Nityananda Hospital",
+   "lat": 20.45773,
+   "lon": 85.89293,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081521239",
+   "name": "Om Suvam Hospital",
+   "lat": 20.46838,
+   "lon": 85.89284,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081521244",
+   "name": "Padhi Medical and Research Centre",
+   "lat": 20.47469,
+   "lon": 85.88805,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7081521249",
+   "name": "Padma Hospital",
+   "lat": 20.27182,
+   "lon": 85.84931,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071252",
+   "name": "Parvati Nursing Home",
+   "lat": 20.47037,
+   "lon": 85.8967,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755718",
+   "name": "Pen Hospital",
+   "lat": 20.34745,
+   "lon": 85.82401,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970704",
+   "name": "Police Hospital",
+   "lat": 20.29374,
+   "lon": 85.82591,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071298",
+   "name": "Police Hospital",
+   "lat": 20.48412,
+   "lon": 85.84545,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071257",
+   "name": "Poly Hospital",
+   "lat": 20.4848,
+   "lon": 85.84792,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970677",
+   "name": "Power Hospital",
+   "lat": 20.29409,
+   "lon": 85.83659,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085744413",
+   "name": "Prachi Institute of mother and child care",
+   "lat": 20.47667,
+   "lon": 85.83162,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7078964748",
+   "name": "Pradyumna Bal Memorial Hospital (Kalinga Inst Of Medical Sciences)",
+   "lat": 20.35347,
+   "lon": 85.81549,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085203023",
+   "name": "Prime Hopital",
+   "lat": 20.44874,
+   "lon": 85.89438,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071312",
+   "name": "Railway Hospital",
+   "lat": 20.46461,
+   "lon": 85.89872,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7068378015",
+   "name": "Riverine Hospital",
+   "lat": 20.4744,
+   "lon": 85.82947,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071278",
+   "name": "Riverine Hospital",
+   "lat": 20.47241,
+   "lon": 85.84026,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755761",
+   "name": "Rotary Eye Hospital",
+   "lat": 20.35779,
+   "lon": 85.83293,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071250",
+   "name": "Royal Hospital",
+   "lat": 20.49226,
+   "lon": 85.83972,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701747914",
+   "name": "Rudra Hospital",
+   "lat": 20.41456,
+   "lon": 85.87974,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/11742919629",
+   "name": "SANGAM MEDICINES",
+   "lat": 20.46899,
+   "lon": 85.88978,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/289339580",
+   "name": "SWARNA HOSPITAL",
+   "lat": 20.29945,
+   "lon": 85.82068,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7068378002",
+   "name": "Sabarmati General Hospital And Research Centre",
+   "lat": 20.46527,
+   "lon": 85.91293,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7087641247",
+   "name": "Sadguru Medical And Research Centre Pvt Ltd",
+   "lat": 20.49518,
+   "lon": 85.93234,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071306",
+   "name": "Sai Hospital",
+   "lat": 20.45843,
+   "lon": 85.87257,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071281",
+   "name": "Sai Kalinga Hospital",
+   "lat": 20.46424,
+   "lon": 85.88808,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701747930",
+   "name": "Sai Kiran Hospital",
+   "lat": 20.41372,
+   "lon": 85.87961,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7068857191",
+   "name": "Sai Sanjibani Hospital",
+   "lat": 20.45493,
+   "lon": 85.91529,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071251",
+   "name": "Sai Shraddha Hospital",
+   "lat": 20.45907,
+   "lon": 85.91108,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071270",
+   "name": "SaiSonali Hospital",
+   "lat": 20.45435,
+   "lon": 85.88919,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7053772988",
+   "name": "Sanjeevani Medicare",
+   "lat": 20.23223,
+   "lon": 85.84141,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970667",
+   "name": "Sanjeevani Panchakarma Center and Piles Clinic",
+   "lat": 20.28732,
+   "lon": 85.85938,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7053773770",
+   "name": "Sanjukta Curatives",
+   "lat": 20.46443,
+   "lon": 85.88657,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970675",
+   "name": "Santosh Memorial Hospital and Rehabilitation Centre",
+   "lat": 20.29839,
+   "lon": 85.82018,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701568138",
+   "name": "Sara Gastro & Laparoscopic Hospital",
+   "lat": 20.2375,
+   "lon": 85.84036,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/1139255374",
+   "name": "Sara Gastro & Laparoscopic Hospital",
+   "lat": 20.25398,
+   "lon": 85.84584,
+   "emergency_tag": "no",
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7701568125",
+   "name": "Sara Hospital",
+   "lat": 20.23493,
+   "lon": 85.84294,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071303",
+   "name": "Sarp Hospital",
+   "lat": 20.46749,
+   "lon": 85.88541,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7068857140",
+   "name": "Satayu Hospital and Diabetic Research Centre",
+   "lat": 20.2636,
+   "lon": 85.84679,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970640",
+   "name": "Satyam Hospital",
+   "lat": 20.25904,
+   "lon": 85.83664,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970720",
+   "name": "Satyam Hospital",
+   "lat": 20.29734,
+   "lon": 85.81654,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7212038213",
+   "name": "Secretariate Zonal Dispensary",
+   "lat": 20.27394,
+   "lon": 85.83846,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7053878070",
+   "name": "Shakti Hospital",
+   "lat": 20.46402,
+   "lon": 85.91056,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7053891246",
+   "name": "Shanti Memorial Hospital, Cuttack",
+   "lat": 20.46909,
+   "lon": 85.88295,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970685",
+   "name": "Shharc Homeopathy Hospital",
+   "lat": 20.28253,
+   "lon": 85.8575,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071302",
+   "name": "Shifa Hospital",
+   "lat": 20.48939,
+   "lon": 85.85206,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970706",
+   "name": "Shishu Bhavan Hospital",
+   "lat": 20.2546,
+   "lon": 85.83204,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/3777142895",
+   "name": "Shree Hospitals",
+   "lat": 20.24837,
+   "lon": 85.84152,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7059199672",
+   "name": "Shree Maa Hospital",
+   "lat": 20.47682,
+   "lon": 85.88571,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755694",
+   "name": "Shrushti Hospital",
+   "lat": 20.26249,
+   "lon": 85.79554,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071291",
+   "name": "Silicon Nursing Home",
+   "lat": 20.45193,
+   "lon": 85.90159,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7078980384",
+   "name": "Sonar Hospital",
+   "lat": 20.46465,
+   "lon": 85.88643,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071267",
+   "name": "South Point Hospital",
+   "lat": 20.4511,
+   "lon": 85.88626,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7079216302",
+   "name": "Spandan Hospital and Research Centre, Cuttack",
+   "lat": 20.46767,
+   "lon": 85.88109,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7079057896",
+   "name": "Sparsh Hospital & Critical Care Pvt. Ltd.",
+   "lat": 20.2954,
+   "lon": 85.84332,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7062480771",
+   "name": "Sreeram Hospital",
+   "lat": 20.52636,
+   "lon": 85.9117,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7079057923",
+   "name": "Sriram Hospital",
+   "lat": 20.47441,
+   "lon": 85.90126,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071305",
+   "name": "Sriram Hospital",
+   "lat": 20.47451,
+   "lon": 85.90169,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/489218218",
+   "name": "Srirama Chandra Bhanja Medical College and Hospital",
+   "lat": 20.47342,
+   "lon": 85.89095,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755763",
+   "name": "Sun Hospital Information Centre",
+   "lat": 20.33206,
+   "lon": 85.81854,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7078978769",
+   "name": "Sun Hospital Pvt Ltd",
+   "lat": 20.48042,
+   "lon": 85.8589,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970693",
+   "name": "Sundarpada Hospital",
+   "lat": 20.23198,
+   "lon": 85.81569,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970654",
+   "name": "Sunshine Hospital",
+   "lat": 20.26906,
+   "lon": 85.84837,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7051222587",
+   "name": "Susruta Hospital",
+   "lat": 20.46654,
+   "lon": 85.88359,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071284",
+   "name": "Swastik Hospital",
+   "lat": 20.46069,
+   "lon": 85.88855,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071311",
+   "name": "Swetha Hospital",
+   "lat": 20.4684,
+   "lon": 85.88439,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7078978783",
+   "name": "The Child",
+   "lat": 20.4671,
+   "lon": 85.8879,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970631",
+   "name": "Trinity Neuro Hospital and Trauma Centre",
+   "lat": 20.29504,
+   "lon": 85.83974,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7062208483",
+   "name": "Ultra Hospital & Diagnostic Center",
+   "lat": 20.49706,
+   "lon": 85.93399,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7710071301",
+   "name": "Unique Hospital",
+   "lat": 20.51068,
+   "lon": 85.9146,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "way/585873952",
+   "name": "Unit-4 Govt. Hospital",
+   "lat": 20.27989,
+   "lon": 85.82719,
+   "emergency_tag": "yes",
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7062152957",
+   "name": "Utkal Ayurveda Pratisthan",
+   "lat": 20.26545,
+   "lon": 85.83309,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755738",
+   "name": "Utkal Hospital",
+   "lat": 20.32277,
+   "lon": 85.80049,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/11742968419",
+   "name": "VLCC BEAUTY",
+   "lat": 20.47648,
+   "lon": 85.88158,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709970678",
+   "name": "Vikash Hospital",
+   "lat": 20.25812,
+   "lon": 85.84618,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085744484",
+   "name": "Vision Care Eye Hospital",
+   "lat": 20.28468,
+   "lon": 85.84962,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7709755734",
+   "name": "Vision Care Eye Hospital",
+   "lat": 20.36422,
+   "lon": 85.7971,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/8870030865",
+   "name": "Vivekananda Hospital",
+   "lat": 20.2793,
+   "lon": 85.80023,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/7085652269",
+   "name": "Westend Hospital",
+   "lat": 20.47694,
+   "lon": 85.84152,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/3134943544",
+   "name": "Zenith Clinic",
+   "lat": 20.261,
+   "lon": 85.78631,
+   "emergency_tag": null,
+   "last_verified": "never"
+  },
+  {
+   "kind": "hospital",
+   "osm": "node/2935070101",
+   "name": "kids hospital ground",
+   "lat": 20.24428,
+   "lon": 85.78514,
+   "emergency_tag": null,
+   "last_verified": "never"
+  }
+ ]
+}

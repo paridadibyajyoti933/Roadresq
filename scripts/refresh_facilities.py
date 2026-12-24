@@ -1,4 +1,4 @@
-"""One-off: list corridor hospitals from OpenStreetMap (Overpass API). Run by hand; never used at runtime.
+"""One-off: list corridor hospitals, ambulance stations and fire stations from OpenStreetMap (Overpass API). Run by hand; never used at runtime.
 
 Writes data/facilities_osm.json for a person to review. It does NOT replace data/seed_facilities.json.
 Every entry gets last_verified = never and no capability: OSM tags say nothing reliable about trauma care.
@@ -11,6 +11,7 @@ import json
 import sys
 import urllib.parse
 import urllib.request
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -22,24 +23,29 @@ UA = "RoadResQ-demo-facility-refresh/1.0 (educational prototype; run by hand)"
 
 def main() -> int:
     s, w, n, e = BBOX
-    q = f'[out:json][timeout:60];nwr["amenity"="hospital"]({s},{w},{n},{e});out center tags;'
+    box = f"({s},{w},{n},{e})"
+    q = (f'[out:json][timeout:60];(nwr["amenity"="hospital"]{box};nwr["emergency"="ambulance_station"]{box};'
+         f'nwr["amenity"="fire_station"]{box};);out center tags;')
     req = urllib.request.Request(URL, data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=90) as r:
         elements = json.load(r)["elements"]
-    out = []
+    out, unnamed = [], 0
     for el in elements:
         lat, lon = (el["lat"], el["lon"]) if "lat" in el else (el["center"]["lat"], el["center"]["lon"])
-        name = el.get("tags", {}).get("name")
-        if not name:
+        tags = el.get("tags", {})
+        kind = ("ambulance_station" if tags.get("emergency") == "ambulance_station" else tags["amenity"])
+        if not tags.get("name"):
+            unnamed += 1
             continue
-        out.append({"osm": f"{el['type']}/{el['id']}", "name": name, "lat": round(lat, 5), "lon": round(lon, 5),
-                    "emergency_tag": el["tags"].get("emergency"), "last_verified": "never"})
-    out.sort(key=lambda f: f["name"])
-    doc = {"_note": f"Hospitals tagged in OpenStreetMap inside the corridor, fetched {date.today()}. Unverified: "
+        out.append({"kind": kind, "osm": f"{el['type']}/{el['id']}", "name": tags["name"], "lat": round(lat, 5), "lon": round(lon, 5),
+                    "emergency_tag": tags.get("emergency"), "last_verified": "never"})
+    out.sort(key=lambda f: (f["kind"], f["name"]))
+    doc = {"_note": f"Hospitals, ambulance stations and fire stations tagged in OpenStreetMap inside the corridor, fetched "
+                    f"{date.today()}. Unverified: "
                     "names, positions and emergency tags may be wrong or out of date. Review by hand before use. "
                     "Data © OpenStreetMap contributors, ODbL 1.0.", "facilities": out}
     (ROOT / "data" / "facilities_osm.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"{len(out)} named hospitals written to data/facilities_osm.json (of {len(elements)} OSM objects)")
+    print(f"{dict(Counter(f['kind'] for f in out))} written to data/facilities_osm.json; {unnamed} unnamed objects skipped")
     return 0
 
 

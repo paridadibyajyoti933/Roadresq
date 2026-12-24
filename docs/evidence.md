@@ -1,6 +1,6 @@
 # Evidence
 
-Published sources behind the problem statement. Every row was checked on 2026-12-23 by opening the source and reading the part that holds the claim. Claims are paraphrased; short quotes are marked. "Unverified" means the source could not be opened or does not say it: such a row is not stated as fact anywhere in this project.
+Published sources behind the problem statement. Every row was checked on 2026-12-23 (rows under "Data used for calibration" on 2026-12-24) by opening the source and reading the part that holds the claim. Claims are paraphrased; short quotes are marked. "Unverified" means the source could not be opened or does not say it: such a row is not stated as fact anywhere in this project.
 
 No field data, interviews or pilot results yet.
 
@@ -23,12 +23,30 @@ No field data, interviews or pilot results yet.
 | India 2023: 4,80,583 road accidents and 1,72,890 deaths. National Highways had 1,50,177 accidents (31.2% of accidents) and 63,112 deaths (36.5% of deaths). Note: 31.2% is the share of accidents, not of deaths. | MoRTH Transport Research Wing, "Road Accidents in India 2024" (tables compare 2023 and 2024), <https://morth.gov.in/backend/documents/uploaded/1781177676_V1gUW8tJWT.pdf> | Government report | 2024 report (2023 figures) | yes |
 | Same 2023 figures in the 2023 edition. | MoRTH, "Road Accidents in India 2023", <https://morth.nic.in/sites/default/files/Road-Accident-in-India-2023-Publications.pdf> | Government report | 2025-08 (per news reports) | unverified: the link now opens the ministry's web app, not the PDF |
 
+## Data used for calibration
+
+Aggregates only, no personal data. "Licence" is what the publisher states; where nothing is stated, only single figures are quoted with credit and no table is copied into this repository.
+
+| Data | Source | Licence | Date | Checked |
+|---|---|---|---|---|
+| Police-reported road accidents 2024: Khurda 1,189 (374 deaths), Cuttack 855 (339 deaths), Odisha 12,375 (6,142 deaths). 2022: Odisha 11,663 (5,467 deaths). | Odisha Commerce and Transport Department, "Road accidents in Odisha-2024", <https://odishatransport.gov.in/Application/uploadDocuments/YearlyReport/YearlyReport_1762449257.pdf>; 2022: <https://odishatransport.gov.in/Application/uploadDocuments/YearlyReport/YearlyReport_1762449114.pdf> | none stated | 2024 | yes |
+| Accidents by 3-hour interval, India 2024 (Table 7.3): highest 18:00 to 21:00 with 1,02,897 (21.1%). Deaths on National Highways in Odisha 2024: 2,358 (Table 5.10). National Highways had 31.0% of all accidents. | MoRTH, "Road Accidents in India 2024", <https://morth.gov.in/backend/documents/uploaded/1781177676_V1gUW8tJWT.pdf> | none stated | 2024 report | yes |
+| Odisha 108 service: 26% of calls unattended (10.22 of 39.48 lakh, 2017-18 to December 2021); response time above 30 minutes in 6.21 of 19.97 lakh attended cases (2019-22); 624 ambulances, of which Khurda 31 and Cuttack 28 (March 2022). | Comptroller and Auditor General of India, Report No. 7 of 2024, Odisha, para 3.9.3.1 and Appendix 3.12, <https://cag.gov.in/uploads/download_audit_report/2024/Report-No.-7,-2024,-Odisha-06a2bddfc267485.54946769.pdf> | none stated | 2024 | yes |
+| Maharashtra 108 service, emergency cases, averages: call to departure 3.53 min, base to scene 23.15, on scene 12.12, scene to hospital 39.41, handover 10.85. | Jana et al., "Examining district-level disparity and determinants of timeliness of emergency medical services in Maharashtra, India", Scientific Reports 13:21239, <https://pmc.ncbi.nlm.nih.gov/articles/PMC10692338> (read through the Europe PMC API) | CC BY 4.0 | 2023 | yes |
+| Karnataka 108 service: ambulances left within 1 minute in 5,703 of 38,737 cases (15%), after 2 to 10 minutes in 9,761 and after 11 to 50 minutes in 23,219; the call centre software had recorded one minute for every case. 30-minute response met in 72% of cases. | Comptroller and Auditor General of India, Report No. 3 of 2020, Karnataka, para 2.1.9, <https://cag.gov.in/uploads/icisa_it_reports/f081103b45fccc4748d202e6c6ea7fbe-06245a65d635d22-75261345.pdf> | none stated | 2020 | yes |
+| Hospitals and stations on the corridor: 203 named hospitals, 1 fire station, 0 ambulance stations. The file is for review; the app does not load it. | OpenStreetMap through the Overpass API, `scripts/refresh_facilities.py`, `data/facilities_osm.json` | ODbL 1.0 | 2026-12-24 | names and positions unverified; last verified = never |
+
+**Looked for and not used**
+- Location-level accident data for the corridor: none found under an open licence. The black-spot list on data.gov.in (<https://data.gov.in/resource/states-wise-list-top-ten-black-spots-2016-2018>) refused the request (HTTP 403), so its content and licence are unknown.
+- Odisha TV, 28 May 2019, names five police black spots between Bhubaneswar and Cuttack without counts or a data licence: <https://odishatv.in/odisha-news/traffic-police-identifies-5-black-spots-on-cuttack-bhubaneswar-highway-374098>.
+- OMMCOM News, 18 May 2024, reports 11,663 accidents and 5,467 deaths in 2022 "on NH-16": <https://ommcomnews.com/odisha-news/nh-16-turns-deathtrap-for-commuters-sees-11000-accidents-every-year/>. These are exactly the state totals for all roads in the Transport Department table above, so the article is **mislabelled. Do not quote it for NH-16.**
+
 ## Note on the NHAI 1033 upgrade
 
 Ranked suggestions are not unique to RoadResQ. The difference is confirmation at each step, a record that cannot be edited, and the human decision.
 
 ## What this evidence does not show
 
-- None of these sources measures RoadResQ. The comparison figures in this project come from a simulation ([simulation.md](simulation.md)).
+- None of these sources measures RoadResQ. The comparison figures in this project come from simulations ([simulation.md](simulation.md), [simulation_sensitivity.md](simulation_sensitivity.md)).
 - Response-time figures from officials (Odisha) are reported claims, not audited data, and use different definitions.
 - The Victorian and Irish reports are from other countries' dispatch systems; they show how calls get lost or closed early, not how often this happens in India.
