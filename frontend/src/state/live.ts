@@ -75,3 +75,22 @@ export function useLiveStatus(): Status {
 }
 
 export const reconnectLive = ensure;
+
+/** Merge reloads: one live change sends several messages, and under load they arrive faster than the answers.
+ *  At most one reload runs; messages that arrive meanwhile cause exactly one more. */
+export function coalesce(load: () => Promise<unknown>): () => Promise<void> {
+  let busy = false, again = false;
+  return async () => {
+    if (busy) return void (again = true);
+    busy = true;
+    try {
+      do {
+        await new Promise((r) => setTimeout(r, 200));
+        again = false;
+        await load();
+      } while (again);
+    } finally {
+      busy = false;
+    }
+  };
+}

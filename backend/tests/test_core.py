@@ -127,3 +127,16 @@ def test_sse_event_published_after_commit(client, op, monkeypatch):
 
 def test_stream_requires_login(client):
     assert client.get("/api/stream").status_code == 401
+
+
+def test_many_open_connections_never_stop_the_api(client, op):
+    """Load test finding: with a full connection pool the API stood still. 30 held connections must not matter."""
+    from app.db import SessionLocal
+    held = [SessionLocal() for _ in range(30)]
+    try:
+        for s in held:
+            s.connection()
+        assert client.post("/api/stream/ticket", headers=op).status_code == 200
+    finally:
+        for s in held:
+            s.close()

@@ -48,8 +48,20 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_cr
                    allow_methods=["*"], allow_headers=["*"])
 
 
+def refuse_body(request: Request):
+    """Refuse a large or unannounced body before reading it: the SOS endpoints are open to anyone."""
+    size = request.headers.get("content-length", "")
+    if "transfer-encoding" in request.headers and not size:
+        return errors.reply(411, "length_required", "Send a Content-Length header")
+    if size.isdigit() and int(size) > MAX_BODY_BYTES:
+        return errors.reply(413, "too_large", f"The request is larger than {MAX_BODY_BYTES // 1_000_000} MB")
+    return None
+
+
 @app.middleware("http")
 async def latency(request: Request, call_next):
+    if refused := refuse_body(request):  # here, not in a second middleware: each one costs time on every request
+        return refused
     t0 = time.perf_counter()
     resp = await call_next(request)
     route = request.scope.get("route")
@@ -58,17 +70,6 @@ async def latency(request: Request, call_next):
         metrics.observe("api_latency", (time.perf_counter() - t0) * 1000,
                         {"route": f"{request.method} {path}", "status": resp.status_code})
     return resp
-
-
-@app.middleware("http")
-async def body_limit(request: Request, call_next):
-    """Refuse a large or unannounced body before reading it: the SOS endpoints are open to anyone."""
-    size = request.headers.get("content-length", "")
-    if "transfer-encoding" in request.headers and not size:
-        return errors.reply(411, "length_required", "Send a Content-Length header")
-    if size.isdigit() and int(size) > MAX_BODY_BYTES:
-        return errors.reply(413, "too_large", f"The request is larger than {MAX_BODY_BYTES // 1_000_000} MB")
-    return await call_next(request)
 
 
 for r in (auth.router, incidents.router, adapters.router, resources.router, response.router, referrals.router,

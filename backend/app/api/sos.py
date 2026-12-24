@@ -69,7 +69,7 @@ def sos_details(key: str, body: SosDetailsIn, db: Session = Depends(get_db)) -> 
 @router.post("/public/sos/{key}/media", status_code=201, dependencies=[Depends(upload_rate_limit)])
 async def sos_media(key: str, kind: Literal["photo", "voice"], request: Request, db: Session = Depends(get_db)) -> dict:
     """Raw body upload (one file per request). Validated, photos re-encoded without metadata."""
-    data = await request.body()  # shortcut: whole body in memory; capped by main.body_limit, stream if caps grow
+    data = await request.body()  # shortcut: whole body in memory; capped by main.refuse_body, stream if caps grow
     if not data:
         raise ApiError(400, "empty", "No file received")
     m = media.add(db, _by_key(db, key), kind, data, PUBLIC)

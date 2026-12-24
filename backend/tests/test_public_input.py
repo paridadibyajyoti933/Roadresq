@@ -51,11 +51,10 @@ def test_large_or_unannounced_bodies_are_refused_unread(client):
     assert client.post("/api/public/sos", content=iter([b"{", b"}"])).status_code == 411
 
 
-def test_locked_database_gives_a_clear_error_and_saves_nothing(client, op, monkeypatch):
+def test_locked_database_gives_a_clear_error_and_saves_nothing(client, op):
     path = app_db.engine.url.database
     with app_db.engine.connect() as c:
         c.exec_driver_sql("PRAGMA busy_timeout=100")  # this pooled connection serves the next request
-    monkeypatch.setattr(app_db.engine.pool, "_timeout", 1, raising=False)
     other = sqlite3.connect(path, isolation_level=None)
     other.execute("BEGIN IMMEDIATE")
     try:

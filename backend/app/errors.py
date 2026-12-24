@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
@@ -45,9 +46,10 @@ def install(app: FastAPI) -> None:
     async def _api(_: Request, e: ApiError) -> JSONResponse:
         return JSONResponse(_body(e.code, e.message, e.details), status_code=e.status)
 
+    @app.exception_handler(PoolTimeout)
     @app.exception_handler(OperationalError)
-    async def _db(_: Request, e: OperationalError) -> JSONResponse:
-        log.error("database unavailable: %s", e.orig)
+    async def _db(_: Request, e: Exception) -> JSONResponse:
+        log.error("database unavailable: %s", getattr(e, "orig", e))
         return reply(503, "database_unavailable", "The database did not answer in time. Nothing was saved; try again.")
 
     @app.exception_handler(StarletteHTTPException)

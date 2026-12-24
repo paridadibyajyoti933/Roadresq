@@ -5,7 +5,7 @@ import { DueChip, FCOLOR, freshnessNow, PriorityChip, StateChip, useNow } from "
 import { LazyMap as MapView } from "../components/LazyMap";
 import type { MapPoint } from "../components/MapView";
 import { Escalations } from "../components/Tasks";
-import { useLive } from "../state/live";
+import { coalesce, useLive } from "../state/live";
 import { go } from "../state/router";
 
 const PCOLOR: Record<string, string> = { P1: "#d55e00", P2: "#e69f00", P3: "#0072b2" };
@@ -75,11 +75,13 @@ export function Dashboard({ mapOnly = false, focusUnit }: { mapOnly?: boolean; f
     }
   }, []);
   useEffect(() => void loadEscs(), [loadEscs]);
+  const unitsSoon = useMemo(() => coalesce(loadUnits), [loadUnits]);
+  const escsSoon = useMemo(() => coalesce(loadEscs), [loadEscs]);
 
   // Live: fetch only the incident that changed and upsert it.
   useLive(async (m) => {
-    if (m.topic === "resource.updated") return loadUnits();
-    if (m.topic === "escalation.created" || m.topic === "task.updated") return loadEscs();
+    if (m.topic === "resource.updated") return unitsSoon();
+    if (m.topic === "escalation.created" || m.topic === "task.updated") return escsSoon();
     if (m.topic !== "incident.updated") return;
     const id = Number(m.data.id);
     try {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
 import type { Incident, Reroute } from "../api/types";
 import { EtaSource } from "../components/Candidates";
@@ -7,7 +7,7 @@ import { PhoneGps } from "../components/PhoneGps";
 import { ReasonForm } from "../components/ReasonForm";
 import { MistForm } from "../components/Referral";
 import { ASSIGNMENTS_KEY, useSession } from "../state/auth";
-import { useLive, useLiveStatus } from "../state/live";
+import { coalesce, useLive, useLiveStatus } from "../state/live";
 import { dismiss, onDelivered, send, useOutbox, type Pending } from "../state/outbox";
 
 // The one next step for each assignment status, and the status it leads to.
@@ -149,8 +149,9 @@ export function Responder() {
   }, [username]);
   useEffect(() => void load(), [load, connected]);
   useEffect(() => onDelivered(load), [load]);
+  const loadSoon = useMemo(() => coalesce(load), [load]);
   useLive((m) => {
-    if (m.topic === "incident.updated") load();
+    if (m.topic === "incident.updated") loadSoon();
   });
 
   return (

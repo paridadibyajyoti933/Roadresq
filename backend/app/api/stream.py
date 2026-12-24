@@ -26,8 +26,9 @@ def stream_ticket(user: User = Depends(current_user)) -> dict:
 
 
 @router.get("/stream")
-async def stream(request: Request, ticket: str = "", db: Session = Depends(get_db)) -> StreamingResponse:
-    """Open with ?ticket= (from POST /api/stream/ticket) or an Authorization header."""
+def stream(request: Request, ticket: str = "", db: Session = Depends(get_db)) -> StreamingResponse:
+    """Open with ?ticket= (from POST /api/stream/ticket) or an Authorization header.
+    Not async: the login check waits for the database, which must never block the event loop."""
     uid = use_ticket(ticket) if ticket else None
     if uid is None:
         current_user(request, db)  # raises 401 without a valid bearer token

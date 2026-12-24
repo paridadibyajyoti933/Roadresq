@@ -14,7 +14,10 @@ class Base(DeclarativeBase):
 
 def make_engine(url: str):
     is_sqlite = url.startswith("sqlite")
-    eng = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30} if is_sqlite else {})
+    # No upper limit on SQLite connections (they are file handles): with a full pool, requests that hold a connection
+    # wait for a thread while the threads wait for a connection, and the API stands still (found by scripts/load_test.py).
+    eng = create_engine(url, **({"connect_args": {"check_same_thread": False, "timeout": 30}, "pool_size": 20,
+                                 "max_overflow": -1} if is_sqlite else {}))
     if is_sqlite:
         @event.listens_for(eng, "connect")
         def _pragmas(dbapi_conn, _rec) -> None:

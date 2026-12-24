@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
 import type { Incident } from "../api/types";
 import { EtaSource } from "../components/Candidates";
@@ -6,7 +6,7 @@ import { DueChip, PriorityChip, StateChip } from "../components/Chips";
 import { ReasonForm } from "../components/ReasonForm";
 import { MistView, ReferralStatus } from "../components/Referral";
 import { useSession } from "../state/auth";
-import { useLive, useLiveStatus } from "../state/live";
+import { coalesce, useLive, useLiveStatus } from "../state/live";
 
 function ReferralCard({ inc, fetchedAt, onChanged }: { inc: Incident; fetchedAt: number; onChanged: () => void }) {
   const [decision, setDecision] = useState("ACCEPTED");
@@ -100,8 +100,9 @@ export function Hospital() {
     }
   }, []);
   useEffect(() => void load(), [load, connected]);
+  const loadSoon = useMemo(() => coalesce(load), [load]);
   useLive((m) => {
-    if (m.topic === "incident.updated") load();
+    if (m.topic === "incident.updated") loadSoon();
   });
   return (
     <div className="mobile stack">
