@@ -8,6 +8,7 @@ import { IncidentPage } from "./pages/IncidentPage";
 import { Login } from "./pages/Login";
 import { PublicSOS } from "./pages/PublicSOS";
 import { Responder } from "./pages/Responder";
+import { allowed, OPS } from "./state/access";
 import { LANDING, logout, ROLE_LABEL, useSession } from "./state/auth";
 import { reconnectLive, useLive, useLiveStatus } from "./state/live";
 import { type Lang, reloadPrefs, setDark, setLang, t, usePrefs } from "./state/prefs";
@@ -15,28 +16,20 @@ import { go, useRoute } from "./state/router";
 
 // Loaded on demand: analytics, admin and help are rarely the first screen.
 const Analytics = lazy(() => import("./pages/Analytics").then((m) => ({ default: m.Analytics })));
+const Shift = lazy(() => import("./pages/Shift").then((m) => ({ default: m.Shift })));
 const Admin = lazy(() => import("./pages/Admin").then((m) => ({ default: m.Admin })));
 const Cameras = lazy(() => import("./pages/Cameras").then((m) => ({ default: m.Cameras })));
 const Help = lazy(() => import("./pages/Help").then((m) => ({ default: m.Help })));
 const HowHumansDecide = lazy(() => import("./pages/Help").then((m) => ({ default: m.HowHumansDecide })));
 
 type Role = User["role"];
-const OPS: Role[] = ["operator", "admin"];
-// Frontend route guard; the API checks the same roles on every endpoint.
-function allowed(route: string, role: Role): boolean {
-  if (route.startsWith("/incidents/")) return route.endsWith("/facility") ? OPS.includes(role) : true;
-  if (route.startsWith("/map") || route.startsWith("/cameras")) return OPS.includes(role);
-  const need: Record<string, Role[]> = { "/": OPS, "/analytics": OPS, "/responder": ["responder", "admin"],
-    "/hospital": ["hospital", "admin"], "/admin": ["admin"] };
-  return (need[route] ?? OPS).includes(role);
-}
-
 const NAV: { label: string; icon: string; href: (r: Role) => string; roles: Role[] }[] = [
   { label: "Ops", icon: "◉", href: (r) => LANDING[r] === "/admin" ? "/" : LANDING[r], roles: ["operator", "responder", "hospital", "admin"] },
   { label: "Map", icon: "⌖", href: () => "/map", roles: OPS },
   { label: "Cams", icon: "▣", href: () => "/cameras", roles: OPS },
   { label: "Care", icon: "✚", href: () => "/hospital", roles: ["hospital", "admin"] },
   { label: "Data", icon: "▤", href: () => "/analytics", roles: OPS },
+  { label: "Shift", icon: "◷", href: () => "/shift", roles: OPS },
   { label: "Help", icon: "?", href: () => "/help", roles: ["operator", "responder", "hospital", "admin"] },
   { label: "Admin", icon: "⚙", href: () => "/admin", roles: ["admin"] },
 ];
@@ -137,6 +130,7 @@ export function App() {
   else if (route === "/responder") page = <Responder />;
   else if (route === "/hospital") page = <Hospital />;
   else if (route === "/analytics") page = <Analytics />;
+  else if (route === "/shift") page = <Shift />;
   else if (route === "/admin") page = <Admin />;
   else page = <Dashboard />;
 

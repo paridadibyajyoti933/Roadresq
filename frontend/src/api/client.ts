@@ -34,6 +34,20 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   return data as T;
 }
 
+/** Save a file from the API; a plain link cannot send the login token. */
+export async function download(path: string): Promise<void> {
+  const res = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${getToken()}` } }).catch(() => { throw unreachable(); });
+  if (!res.ok) {
+    const e = (await res.json().catch(() => null))?.error;
+    if (res.status === 401) logout(true);
+    throw new ApiError(res.status, e?.code ?? "http_error", e?.message ?? res.statusText, e?.details);
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const name = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "download";
+  Object.assign(document.createElement("a"), { href: url, download: name }).click();
+  URL.revokeObjectURL(url);
+}
+
 /** Readable one-line message, including field-level validation details. */
 export function errorText(e: unknown): string {
   if (!(e instanceof ApiError)) return String(e);

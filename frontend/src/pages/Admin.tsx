@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, errorText } from "../api/client";
+import { api, download, errorText } from "../api/client";
 import type { Facility, Resource, User } from "../api/types";
 import { ROLE_LABEL } from "../state/auth";
 
@@ -143,6 +143,10 @@ export function Admin() {
           </section>
           <details className="card stack" aria-label="Audit log">
             <summary><h2 style={{ display: "inline" }}>Audit log ({ov.audit.length})</h2></summary>
+            <form className="row" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); download(`/admin/record.csv?incident_id=${f.get("id")}`).catch((x) => setErr(errorText(x))); }}>
+              <label>Case number<input name="id" type="number" min={1} required /></label><button className="secondary">Export case record (CSV)</button></form>
+            <form className="row" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const at = (k: string) => new Date(String(f.get(k))).toISOString(); download(`/admin/record.csv?${new URLSearchParams({ from: at("from"), to: at("to") })}`).catch((x) => setErr(errorText(x))); }}>
+              <label>From<input name="from" type="datetime-local" required /></label><label>To<input name="to" type="datetime-local" required /></label><button className="secondary">Export period record (CSV)</button></form>
             <table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Old</th><th>New</th></tr></thead>
               <tbody>{ov.audit.map((a) => <tr key={a.id}><td className="nowrap">{new Date(a.at).toLocaleString()}</td><td>{a.actor}</td><td className="mono small">{a.target}</td><td className="small">{a.old_value}</td><td className="small">{a.new_value}</td></tr>)}</tbody></table>
           </details>

@@ -1,7 +1,10 @@
 """Admin panel endpoints (admin role only)."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+import json
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import func, update
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,12 +14,12 @@ from app.db import get_db
 from app.models import Alert, AppSetting, AuditLog, User
 from app.auth.deps import actor_of
 from app.config import settings
-from app.errors import conflict, not_found
+from app.errors import bad_request, conflict, not_found
 from app.models import Camera, Facility, Resource
 from app.schemas import ConfigIn, FacilityEditIn, KillSwitchIn, PlaybackIn, UnitStatusIn
-from app.services import admin_config, cameras, alerts, analytics, decision, playback, views
+from app.services import admin_config, cameras, alerts, analytics, decision, playback, shift_report, views
 from app.services.bus import enqueue
-from app.services.clock import clock
+from app.services.clock import clock, naive_utc
 from app.services.views import row
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require("admin"))])
@@ -69,6 +72,23 @@ def set_playback(body: PlaybackIn, db: Session = Depends(get_db), user: User = D
         enqueue(db, "playback.updated", {"speed": body.speed})
         db.commit()
     return {"speed": body.speed}
+
+
+@router.get("/record.csv")
+def record_csv(incident_id: int | None = None, start: datetime | None = Query(None, alias="from"),
+               end: datetime | None = Query(None, alias="to"), db: Session = Depends(get_db),
+               user: User = Depends(require("admin"))) -> Response:
+    """Audit export: the append-only record of one case, or of a period (UTC, end excluded). The export itself is logged."""
+    if incident_id is None and not (start and end):
+        raise bad_request("Give incident_id, or both from and to")
+    evs = shift_report.events(db, start and naive_utc(start), end and naive_utc(end), incident_id)
+    rows = [row(e) for e in evs]
+    head = ["id", "incident_id", "at", "actor", "role", "event_type", "field", "prev_value", "new_value", "source", "note", "data"]
+    _audit(db, user, "record.export", None, f"case {incident_id}" if incident_id is not None else f"{start} to {end}")
+    db.commit()
+    text = shift_report.to_csv([head, *[[json.dumps(r[k], ensure_ascii=False) if k == "data" and r[k] else r[k] for k in head] for r in rows]])
+    return Response(text, media_type="text/csv; charset=utf-8", headers={
+        "Content-Disposition": f'attachment; filename="record-{f"case-{incident_id}" if incident_id is not None else "period"}.csv"'})
 
 
 @router.get("/overview")
